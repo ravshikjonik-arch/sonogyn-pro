@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClinicalBrain, type BrainSession } from "@repo/medical-calculations";
 import { createDefaultBus, fmfLikeToPack, visionChecklist, type KnowledgeCitation } from "@repo/knowledge-bus";
@@ -371,9 +372,9 @@ export function ClinicalBrainClient() {
       {evidenceMode ? (
         <p style={{ margin: 0, fontSize: 11, color: "var(--clinical-foreground-muted, #8a94a6)" }}>
           Evidence: расчёты остаются локальными в движке; PubMed/КР подмешиваются для справочных вопросов.{" "}
-          <a href="/tools/refs/evidence-assistant" style={{ color: "#9fe3d4" }}>
+          <Link href="/tools/refs/evidence-assistant" style={{ color: "#9fe3d4" }}>
             Открыть Evidence Assistant
-          </a>
+          </Link>
         </p>
       ) : null}
 
