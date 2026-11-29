@@ -4,13 +4,13 @@
  * новые нозологии (orads-us, tirads-acr, birads-us, iota-models и т.д.) подключаются
  * через registerTool() без изменения ядра — 3 артефакта: движок + knowledge-пак + тул.
  */
-import { bishopScore } from "./bishop.js";
-import { assessVbacPreLabor } from "./vbac.js";
-import { estimateFetalWeight } from "./estimatedFetalWeight.js";
-import { fmfScreening } from "./fmfScreening.js";
-import { classifyMyomaFigo, FIGO_CITATION } from "./myomaFigo.js";
-import { cerebroplacentalRatio, datingFromCrl, ntReference } from "./fmfAssessment.js";
-import { STANDARD_DISCLAIMER, validateSlots } from "./toolContract.js";
+import { bishopScore } from "./bishop";
+import { assessVbacPreLabor } from "./vbac";
+import { estimateFetalWeight } from "./estimatedFetalWeight";
+import { fmfScreening } from "./fmfScreening";
+import { classifyMyomaFigo, FIGO_CITATION } from "./myomaFigo";
+import { cerebroplacentalRatio, datingFromCrl, ntReference } from "./fmfAssessment";
+import { STANDARD_DISCLAIMER, validateSlots } from "./toolContract";
 import type {
   CalcContract,
   Citation,
@@ -18,7 +18,7 @@ import type {
   ToolDefinition,
   ToolFailure,
   ToolResult,
-} from "./toolContract.js";
+} from "./toolContract";
 
 const FMF_COURSE: Citation = {
   organization: "FMF",

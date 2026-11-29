@@ -36,6 +36,8 @@ PODS:
     - Yoga
   - ExpoAsset (57.0.19):
     - ExpoModulesCore
+  - ExpoAudio (57.0.5):
+    - ExpoModulesCore
   - ExpoClipboard (57.0.2):
     - ExpoModulesCore
   - ExpoCrypto (57.0.4):
@@ -101,6 +103,8 @@ PODS:
   - ExpoSecureStore (57.0.4):
     - ExpoModulesCore
   - ExpoSharing (57.0.23):
+    - ExpoModulesCore
+  - ExpoSpeech (57.0.3):
     - ExpoModulesCore
   - ExpoSplashScreen (57.0.10):
     - ExpoModulesCore
@@ -2183,6 +2187,7 @@ DEPENDENCIES:
   - EXManifests (from `../../../node_modules/expo-manifests/ios`)
   - Expo (from `../../../node_modules/expo`)
   - ExpoAsset (from `../../../node_modules/expo-asset/ios`)
+  - ExpoAudio (from `../../../node_modules/expo-audio/ios`)
   - ExpoClipboard (from `../../../node_modules/expo-clipboard/ios`)
   - ExpoCrypto (from `../../../node_modules/expo-crypto/ios`)
   - ExpoDevice (from `../../../node_modules/expo-device/ios`)
@@ -2203,6 +2208,7 @@ DEPENDENCIES:
   - ExpoPrint (from `../../../node_modules/expo-print/ios/ExpoPrint.podspec`)
   - ExpoSecureStore (from `../../../node_modules/expo-secure-store/ios`)
   - ExpoSharing (from `../../../node_modules/expo-sharing/ios`)
+  - ExpoSpeech (from `../../../node_modules/expo-speech/ios`)
   - ExpoSplashScreen (from `../../../node_modules/expo-splash-screen/ios`)
   - ExpoWebBrowser (from `../../../node_modules/expo-web-browser/ios`)
   - EXStructuredHeaders (from `../../../node_modules/expo-structured-headers/ios`)
@@ -2312,6 +2318,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/expo"
   ExpoAsset:
     :path: "../../../node_modules/expo-asset/ios"
+  ExpoAudio:
+    :path: "../../../node_modules/expo-audio/ios"
   ExpoClipboard:
     :path: "../../../node_modules/expo-clipboard/ios"
   ExpoCrypto:
@@ -2352,6 +2360,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/expo-secure-store/ios"
   ExpoSharing:
     :path: "../../../node_modules/expo-sharing/ios"
+  ExpoSpeech:
+    :path: "../../../node_modules/expo-speech/ios"
   ExpoSplashScreen:
     :path: "../../../node_modules/expo-splash-screen/ios"
   ExpoWebBrowser:
@@ -2534,6 +2544,7 @@ SPEC CHECKSUMS:
   EXManifests: 4c53b2602e03ccf44d0b4ff9c5d655b2c5acba3f
   Expo: 2658b9ba5c146836a6f50e92a5163f6cfad0ec0f
   ExpoAsset: 78dbecc7bc9f60d839fb37ba8b10317b64779685
+  ExpoAudio: edc9230b788be6f65238a53907d5c176b57a7ce0
   ExpoClipboard: 15b8cc88075d7c50af165ed8fca0a76915903bba
   ExpoCrypto: 20c5dfad9f2c0b7831591fb75397d0c248cf7f8b
   ExpoDevice: 5c638e530304a51992263ab5c1cab726f992b9dc
@@ -2554,6 +2565,7 @@ SPEC CHECKSUMS:
   ExpoPrint: 460476a4b6291114e4d515e8df4c0225b92161b0
   ExpoSecureStore: ff1fd5e073957417ba8f9dec0bebcbd55a60e747
   ExpoSharing: a717847b4fff66f008f884329f1af9fe74c7f4ce
+  ExpoSpeech: ab83f97ede99c65a23fd4c228122deadc430de01
   ExpoSplashScreen: 856060f5724dc4fca4d69a2d18a161e3baa37019
   ExpoWebBrowser: a4d7c382116fbe33c1ec7f60293f02b7e97042e4
   EXStructuredHeaders: 07c88ee9f7dfcbafeaaab0e78ea276dfe0eb332e

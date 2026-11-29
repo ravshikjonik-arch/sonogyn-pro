@@ -11,9 +11,9 @@
  * Guardrails: модель/роутер не считают и не «вспоминают» пороги — движки считают,
  * пороги из knowledge-bus с атрибуцией, дисклеймер в каждом ответе.
  */
-import { getTool, listTools, runTool, buildContract } from "./toolRegistry.js";
-import { STANDARD_DISCLAIMER } from "./toolContract.js";
-import type { CalcContract, ToolDefinition, ToolFailure, ToolResult } from "./toolContract.js";
+import { getTool, listTools, runTool, buildContract } from "./toolRegistry";
+import { STANDARD_DISCLAIMER } from "./toolContract";
+import type { CalcContract, ToolDefinition, ToolFailure, ToolResult } from "./toolContract";
 
 /* ---------- структурные интерфейсы (без cross-package импортов) ---------- */
 
