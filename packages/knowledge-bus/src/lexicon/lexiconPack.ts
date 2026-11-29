@@ -2,21 +2,21 @@
  * Единый лексикон УЗИ → knowledge-паки для Clinical Brain (не публичные страницы).
  */
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import type { KnowledgePack } from "../types.js";
+import bundledLexicon from "./ultrasound-lexicon.json" with { type: "json" };
 import { LexiconEntrySchema, UltrasoundLexiconSchema, type LexiconEntry, type UltrasoundLexicon } from "./schema.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_JSON = path.join(__dirname, "ultrasound-lexicon.json");
-
-export function defaultLexiconPath(): string {
-  return process.env.ULTRASOUND_LEXICON_PATH?.trim() || DEFAULT_JSON;
+export function defaultLexiconPath(): string | null {
+  const env = process.env.ULTRASOUND_LEXICON_PATH?.trim();
+  return env || null;
 }
 
-export function loadUltrasoundLexicon(filePath = defaultLexiconPath()): UltrasoundLexicon {
-  const raw = JSON.parse(readFileSync(filePath, "utf-8")) as unknown;
+export function loadUltrasoundLexicon(filePath?: string | null): UltrasoundLexicon {
+  const override = filePath ?? defaultLexiconPath();
+  const raw = override
+    ? (JSON.parse(readFileSync(override, "utf-8")) as unknown)
+    : (bundledLexicon as unknown);
   return UltrasoundLexiconSchema.parse(raw);
 }
 
@@ -50,7 +50,7 @@ export function lexiconPacksBySystem(lexicon: UltrasoundLexicon): KnowledgePack[
   }));
 }
 
-export function lexiconKnowledgePacks(filePath?: string): KnowledgePack[] {
+export function lexiconKnowledgePacks(filePath?: string | null): KnowledgePack[] {
   const lexicon = loadUltrasoundLexicon(filePath);
   return lexiconPacksBySystem(lexicon);
 }

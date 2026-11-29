@@ -112,17 +112,24 @@ export function ClinicalBrainClient() {
   const [vaultOn, setVaultOn] = useState<boolean | null>(null);
   const [ollamaOk, setOllamaOk] = useState<boolean | null>(null);
   const [privateBooksLoaded, setPrivateBooksLoaded] = useState(0);
+  const [lexiconChunks, setLexiconChunks] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     const refreshMeta = () =>
       fetch("/api/ai/brain")
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-        .then((j: { ollama?: boolean; evidenceVault?: { enabled?: boolean }; privateBooksLoaded?: number }) => {
+        .then((j: {
+          ollama?: boolean;
+          evidenceVault?: { enabled?: boolean };
+          privateBooksLoaded?: number;
+          lexiconChunks?: number;
+        }) => {
           if (!cancelled) {
             setOllamaOk(Boolean(j?.ollama));
             setVaultOn(Boolean(j?.evidenceVault?.enabled));
             setPrivateBooksLoaded(typeof j?.privateBooksLoaded === "number" ? j.privateBooksLoaded : 0);
+            setLexiconChunks(typeof j?.lexiconChunks === "number" ? j.lexiconChunks : 0);
           }
         })
         .catch(() => {
@@ -273,8 +280,8 @@ export function ClinicalBrainClient() {
           >
             {evidenceMode
               ? "СЕРВЕР + EVIDENCE (PubMed, КР)"
-              : privateBooksLoaded > 0
-                ? `СЕРВЕРНЫЙ МОЗГ · книги: ${privateBooksLoaded}`
+              : privateBooksLoaded > 0 || lexiconChunks > 0
+                ? `СЕРВЕРНЫЙ МОЗГ · лексикон ${lexiconChunks}${privateBooksLoaded > 0 ? ` · книги ${privateBooksLoaded}` : ""}`
                 : "ЛОКАЛЬНО · движки + FMF"}
           </span>
           <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>

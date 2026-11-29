@@ -124,6 +124,7 @@ const nextConfig: NextConfig = {
       "../../packages/knowledge-engine/packs/**/*.json",
       "../../packages/knowledge-bus/src/lexicon/**/*.json",
     ],
+    "/api/ai/lexicon/term": ["../../packages/knowledge-bus/src/lexicon/**/*.json"],
   },
   assetPrefix: productionAssetPrefix(),
   /** Custom domain also breaks optimized images (proxy bootstrap HTML + truncation); optimize on the asset host. */

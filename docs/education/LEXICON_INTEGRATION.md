@@ -19,6 +19,7 @@ cd packages/knowledge-bus && node --import tsx --test src/lexicon/lexiconPack.te
 
 - **Серверный brain** (`prepareBrainBundle`) — BM25 lookup по терминам.
 - **GET /api/ai/brain** — поле `lexiconChunks`.
+- **GET /api/ai/lexicon/term?q=...** — краткая выдержка для кнопки «i» (без публичной страницы).
 - **Не публично** — отдельных SEO-страниц лексикона нет; цитаты ≤200 симв. в ответе API.
 
 ## Дальше (отдельные этапы)
