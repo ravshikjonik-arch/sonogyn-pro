@@ -120,7 +120,10 @@ const nextConfig: NextConfig = {
   },
   /** Локальные book-паки в serverless trace (fallback, если нет Supabase bucket). */
   outputFileTracingIncludes: {
-    "/api/ai/brain": ["../../packages/knowledge-engine/packs/**/*.json"],
+    "/api/ai/brain": [
+      "../../packages/knowledge-engine/packs/**/*.json",
+      "../../packages/knowledge-bus/src/lexicon/**/*.json",
+    ],
   },
   assetPrefix: productionAssetPrefix(),
   /** Custom domain also breaks optimized images (proxy bootstrap HTML + truncation); optimize on the asset host. */

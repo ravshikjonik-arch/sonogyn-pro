@@ -9,6 +9,7 @@
 | **Движки** | `packages/medical-calculations` | КТР, NT, FIGO, O-RADS tools, `ClinicalBrain` роутер |
 | **Шина знаний** | `packages/knowledge-bus` | BM25, builtin packs, FMF (`createClinicalKnowledgeBus`) |
 | **Приватные книги** | `bookLoader` + Supabase `clinical-book-packs` | Только сервер, `private: true` |
+| **Единый лексикон** | `@repo/knowledge-bus/lexicon` + `ultrasound-lexicon.json` | IOTA/IETA/MUSA/O-RADS… в шине brain (git, не публичный атлас) |
 | **Evidence** | `packages/evidence-retrieval` + orchestrator | PubMed, КР МЗ РФ, vault (опция `+ Evidence`) |
 | **LLM слоты** | `@repo/edge-llm` | Ollama localhost, не на prod |
 | **Сборка** | `apps/web/lib/edge/brain-server.ts` | Singleton bus + brain + llmBrain |

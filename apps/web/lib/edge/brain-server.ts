@@ -23,6 +23,8 @@ import { FMF_KNOWLEDGE_CHUNKS } from "@repo/evidence-retrieval";
 import { LlmClinicalBrain, OllamaProvider } from "@repo/edge-llm";
 import type { BrainLike } from "@repo/edge-llm";
 
+import { lexiconKnowledgePacks } from "@repo/knowledge-bus/lexicon";
+
 import { wireClinicalBrainVision } from "@/lib/ai/brain-vision";
 
 type Bundle = {
@@ -57,8 +59,15 @@ function registerBookPacks(bus: KnowledgeBus, packs: KnowledgePack[]) {
   for (const pack of packs) bus.registerPack(pack);
 }
 
+function attachLexiconPacks(bus: KnowledgeBus): number {
+  const packs = lexiconKnowledgePacks();
+  for (const pack of packs) bus.registerPack(pack);
+  return packs.reduce((n, p) => n + p.chunks.length, 0);
+}
+
 function build(): Bundle {
   const bus = createClinicalKnowledgeBus(FMF_KNOWLEDGE_CHUNKS as never);
+  attachLexiconPacks(bus);
   const brain = new ClinicalBrain(bus);
   wireClinicalBrainVision(brain);
 

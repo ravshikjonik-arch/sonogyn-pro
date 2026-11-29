@@ -10,6 +10,13 @@ const UA = "SonoGyn-brain-verify";
 
 const CASES = [
   {
+    name: "Unified lexicon lookup",
+    body: { text: "пять простых правил IOTA B1 M1", mode: "local" },
+    expectIntent: "lookup_kr",
+    maxMs: 8000,
+    assert: (j) => (j.reply?.length ?? 0) > 25 && j.contract?.disclaimer,
+  },
+  {
     name: "CRL calculate",
     body: { text: "КТР 63", mode: "local" },
     expectIntent: "calculate",
@@ -96,6 +103,8 @@ console.log(
   getJson.evidenceCapable,
   "privateBooksLoaded=",
   getJson.privateBooksLoaded,
+  "lexiconChunks=",
+  getJson.lexiconChunks,
 );
 
 if (typeof getJson.privateBooksLoaded === "number" && getJson.privateBooksLoaded > 0) {

@@ -79,6 +79,7 @@
     "brain:verify": "node scripts/brain-assistant-verify.mjs",
     "transfer:compare": "node scripts/compare-transfer-bundle.mjs",
     "ingest:books": "python3 scripts/ingest/ingest.py _ingest/",
+    "lexicon:build": "node scripts/lexicon/build-from-faq-md.mjs",
     "upload:book-packs": "node scripts/upload-book-packs-supabase.mjs",
     "test:e2e:brain": "pnpm --filter @repo/web test:e2e:brain",
     "test:e2e:iota": "pnpm --filter @repo/web test:e2e:iota"

@@ -46,12 +46,21 @@ export async function GET() {
   const { provider } = brainMod.getBrainBundle();
   const health = await provider.health();
   const vault = getMedicalVaultStatus();
+  let lexiconChunks = 0;
+  try {
+    const { loadUltrasoundLexicon } = await import("@repo/knowledge-bus/lexicon");
+    lexiconChunks = loadUltrasoundLexicon().entries.length;
+  } catch {
+    lexiconChunks = 0;
+  }
+
   return NextResponse.json({
     ollama: health.ok,
     models: health.models ?? [],
     model: provider.model,
     evidenceCapable: true,
     privateBooksLoaded,
+    lexiconChunks,
     evidenceVault: { enabled: vault.enabled, flag: vault.flag },
     corpusModes: ["all", "rf_kr", "rf_npa", "rf_all", "rcog"],
   });

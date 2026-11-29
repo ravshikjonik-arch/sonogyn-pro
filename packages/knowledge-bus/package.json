@@ -8,7 +8,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./bookLoader": "./src/bookLoader.ts",
-    "./clinicalBus": "./src/clinicalBus.ts"
+    "./clinicalBus": "./src/clinicalBus.ts",
+    "./lexicon": "./src/lexicon/lexiconPack.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.4"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
