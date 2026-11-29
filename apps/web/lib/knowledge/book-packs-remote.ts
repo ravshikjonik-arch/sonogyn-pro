@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   knowledgePackFromBookJson,
   type LoadBookPacksResult,
-} from "@repo/knowledge-bus";
+} from "@repo/knowledge-bus/bookLoader";
 
 const DEFAULT_BUCKET = "clinical-book-packs";
 

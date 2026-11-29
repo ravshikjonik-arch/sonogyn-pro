@@ -4,7 +4,7 @@ export * from "./bus.js";
 export * from "./packs.js";
 export * from "./visionChecklists.js";
 export * from "./pubmed.js";
-export * from "./bookLoader.js";
+/** bookLoader — только сервер (node:fs); импорт: `@repo/knowledge-bus/bookLoader` */
 
 import { KnowledgeBus } from "./bus.js";
 import { BUILTIN_PACKS } from "./packs.js";

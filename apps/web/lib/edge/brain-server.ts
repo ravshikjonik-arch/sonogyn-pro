@@ -14,14 +14,16 @@ import {
 } from "@repo/medical-calculations";
 import {
   createDefaultBus,
-  defaultBookPacksDir,
   fmfLikeToPack,
-  loadBookPacksFromDir,
-  mergeBookPackResults,
   visionChecklist,
   type KnowledgeBus,
   type KnowledgePack,
 } from "@repo/knowledge-bus";
+import {
+  defaultBookPacksDir,
+  loadBookPacksFromDir,
+  mergeBookPackResults,
+} from "@repo/knowledge-bus/bookLoader";
 import { FMF_KNOWLEDGE_CHUNKS } from "@repo/evidence-retrieval";
 import { LlmClinicalBrain, OllamaProvider } from "@repo/edge-llm";
 import type { BrainLike } from "@repo/edge-llm";
