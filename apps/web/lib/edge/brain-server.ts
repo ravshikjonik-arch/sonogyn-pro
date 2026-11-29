@@ -12,7 +12,16 @@ import {
   runTool,
   STANDARD_DISCLAIMER,
 } from "@repo/medical-calculations";
-import { createDefaultBus, fmfLikeToPack, visionChecklist } from "@repo/knowledge-bus";
+import {
+  createDefaultBus,
+  defaultBookPacksDir,
+  fmfLikeToPack,
+  loadBookPacksFromDir,
+  mergeBookPackResults,
+  visionChecklist,
+  type KnowledgeBus,
+  type KnowledgePack,
+} from "@repo/knowledge-bus";
 import { FMF_KNOWLEDGE_CHUNKS } from "@repo/evidence-retrieval";
 import { LlmClinicalBrain, OllamaProvider } from "@repo/edge-llm";
 import type { BrainLike } from "@repo/edge-llm";
@@ -21,13 +30,35 @@ type Bundle = {
   brain: ClinicalBrain;
   llmBrain: LlmClinicalBrain;
   provider: OllamaProvider;
+  bus: KnowledgeBus;
 };
 
-const globalForBrain = globalThis as unknown as { __sonogynBrainBundle?: Bundle };
+const globalForBrain = globalThis as unknown as {
+  __sonogynBrainBundle?: Bundle;
+  __sonogynBookPacksPromise?: Promise<number>;
+};
+
+async function loadAllBookPacks() {
+  const { loadBookPacksFromSupabase } = await import("@/lib/knowledge/book-packs-remote");
+  const remote = await loadBookPacksFromSupabase();
+  const local = await loadBookPacksFromDir(defaultBookPacksDir() ?? "__none__");
+  return mergeBookPackResults(remote, local);
+}
+
+function registerBookPacks(bus: KnowledgeBus, packs: KnowledgePack[]) {
+  for (const pack of packs) bus.registerPack(pack);
+}
+
+function attachBookPacks(bus: KnowledgeBus): void {
+  void loadAllBookPacks().then(({ packs }) => registerBookPacks(bus, packs));
+}
 
 function build(): Bundle {
   const bus = createDefaultBus();
   bus.registerPack(fmfLikeToPack("fmf-pack", FMF_KNOWLEDGE_CHUNKS as never));
+  if (process.env.NODE_ENV === "development") {
+    attachBookPacks(bus);
+  }
 
   const brain = new ClinicalBrain(bus);
   brain.setVisionResolver((nosology) => {
@@ -55,7 +86,19 @@ function build(): Bundle {
   };
   const llmBrain = new LlmClinicalBrain(brainLike, provider, { classifyTimeoutMs: 30000 });
 
-  return { brain, llmBrain, provider };
+  return { brain, llmBrain, provider, bus };
+}
+
+/** Один раз за жизнь prod-сервера — дожидается приватных паков книг. */
+export function ensureBookPacks(): Promise<number> {
+  const bundle = getBrainBundle();
+  globalForBrain.__sonogynBookPacksPromise ??= loadAllBookPacks()
+    .then(({ packs }) => {
+      registerBookPacks(bundle.bus, packs);
+      return packs.length;
+    })
+    .catch(() => 0);
+  return globalForBrain.__sonogynBookPacksPromise;
 }
 
 export function getBrainBundle(): Bundle {
@@ -64,6 +107,7 @@ export function getBrainBundle(): Bundle {
   }
   if (!globalForBrain.__sonogynBrainBundle) {
     globalForBrain.__sonogynBrainBundle = build();
+    void ensureBookPacks();
   }
   return globalForBrain.__sonogynBrainBundle;
 }

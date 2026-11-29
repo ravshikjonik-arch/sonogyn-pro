@@ -1,0 +1,21 @@
+{
+  "_comment": "Положите books в _ingest/manifest.json (эта схема). file = имя PDF в _ingest/.",
+  "books": [
+    {
+      "file": "ultrasound-obstetrics-2024.pdf",
+      "title": "Практическое руководство по УЗИ в акушерстве",
+      "authors": "Иванов А.Б., Петрова В.Г.",
+      "year": 2024,
+      "publisher": "Медицина",
+      "nosology": "obstetrics"
+    },
+    {
+      "file": "gyn-imaging-atlas.pdf",
+      "title": "Атлас визуализации в гинекологии",
+      "authors": "Смирнова Д.Е.",
+      "year": 2023,
+      "publisher": "ГЭОТАР",
+      "nosology": "adnexa,uterus"
+    }
+  ]
+}

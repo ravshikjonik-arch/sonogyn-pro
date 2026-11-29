@@ -1,0 +1,29 @@
+---
+description: Когда пользователь скидывает книги — приватный ingest в мозг, без страниц и без git.
+alwaysApply: true
+---
+
+# Приватные книги → клинический мозг
+
+Когда пользователь **положил книги** (`_ingest/`), **прикрепил PDF/TXT/MD в чат** или пишет *залей в мозг / ingest книг*:
+
+## Действия (без лишних вопросов)
+
+1. Сохранить файлы в `_ingest/` (из чата — копировать в репо, не цитировать целые книги в ответе).
+2. При необходимости дополнить `manifest.json` (title, authors, year, nosology).
+3. `pip install pymupdf` (если нет).
+4. `python3 scripts/ingest/ingest.py _ingest/`
+5. `cd packages/knowledge-bus && node --import tsx --test src/*.test.ts` → 17/17.
+6. Краткий отчёт: книга → N чанков; **не** создавать маршруты/страницы с текстом.
+
+## Запрещено
+
+- Коммитить `_ingest/`, `packages/knowledge-engine/packs/*.json`, полный текст книги в чат.
+- Публичные страницы, SEO, atlas для сырых книг.
+- Fine-tune LLM на книгах.
+
+## Архитектура
+
+`_ingest` → `scripts/ingest/ingest.py` → `packages/knowledge-engine/packs/` → `bookLoader` → `brain-server` → lookup с усечением текста.
+
+Док: `docs/integrations/private-book-brain.md`

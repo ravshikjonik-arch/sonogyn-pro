@@ -41,14 +41,17 @@ const PostBodySchema = z.object({
 });
 
 export async function GET() {
-  const { provider } = (await import("@/lib/edge/brain-server")).getBrainBundle();
+  const brainMod = await import("@/lib/edge/brain-server");
+  const { provider } = brainMod.getBrainBundle();
   const health = await provider.health();
   const vault = getMedicalVaultStatus();
+  const privateBooksLoaded = await brainMod.ensureBookPacks().catch(() => 0);
   return NextResponse.json({
     ollama: health.ok,
     models: health.models ?? [],
     model: provider.model,
     evidenceCapable: true,
+    privateBooksLoaded,
     evidenceVault: { enabled: vault.enabled, flag: vault.flag },
     corpusModes: ["all", "rf_kr", "rf_npa", "rf_all", "rcog"],
   });

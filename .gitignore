@@ -88,7 +88,13 @@ services/docling-ingest/open-text/*.txt
 USTri/
 apps/web/app/api/ustri_inference/
 
+# Local book ingest sources (scripts/ingest) — never commit
+_ingest/
+packages/knowledge-engine/packs/*
+!packages/knowledge-engine/packs/.gitkeep
+
 # Local transfer kit (sonogyn-pro-changes.zip unpack)
 _transfer/
+.tmp-zip-review/
 PROMPT_KURSOR.md
 MASTER_PROMPT.md

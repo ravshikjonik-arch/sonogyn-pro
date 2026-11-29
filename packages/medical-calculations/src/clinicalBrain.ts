@@ -271,6 +271,13 @@ function mainResultLine(result: Record<string, unknown>): string {
   return JSON.stringify(result).slice(0, 220);
 }
 
+/** Книги и приватные паки — в ответе только укороченная выдержка (не публикация). */
+function excerptForReply(text: string, max = 200): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  return `${t.slice(0, max)}…`;
+}
+
 function dedupeCitations(contract: CalcContract, extra: Array<{ organization: string; document: string; year: number; status: string; url?: string }>): CalcContract {
   const seen = new Set(contract.citations.map((c) => `${c.organization}|${c.document}`));
   for (const c of extra) {
@@ -402,7 +409,10 @@ export class ClinicalBrain {
     }
     const flagLine = flags.length > 0 ? `\n⚠ Флаги: ${[...new Set(flags)].join(", ")}` : "";
     const reply = `По базе знаний:\n${hits
-      .map((h) => `• ${h.chunk.topic}: ${h.chunk.text} — [${h.chunk.citation.organization}, ${h.chunk.citation.year}]`)
+      .map((h) => {
+        const body = excerptForReply(h.chunk.text);
+        return `• ${h.chunk.topic}: ${body} — [${h.chunk.citation.organization}, ${h.chunk.citation.year}]`;
+      })
       .join("\n")}${flagLine}\n${STANDARD_DISCLAIMER}`;
     s0.history.push({ role: "brain", text: reply });
     return { reply, intent: "lookup_kr", contract, session: s0 };
