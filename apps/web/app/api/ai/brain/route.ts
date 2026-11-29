@@ -42,10 +42,10 @@ const PostBodySchema = z.object({
 
 export async function GET() {
   const brainMod = await import("@/lib/edge/brain-server");
-  const { provider } = await brainMod.prepareBrainBundle();
+  const privateBooksLoaded = await brainMod.ensureBookPacks().catch(() => 0);
+  const { provider } = brainMod.getBrainBundle();
   const health = await provider.health();
   const vault = getMedicalVaultStatus();
-  const privateBooksLoaded = await brainMod.ensureBookPacks().catch(() => 0);
   return NextResponse.json({
     ollama: health.ok,
     models: health.models ?? [],

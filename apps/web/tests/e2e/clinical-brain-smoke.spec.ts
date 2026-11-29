@@ -9,17 +9,33 @@ test.describe("Clinical brain smoke", () => {
     expect(res.status()).toBe(200);
     const html = await res.text();
     expect(html).toMatch(/ИИ-ассистент|клиническ/i);
-    expect(html).toMatch(/Локальный|ЛОКАЛЬНО/i);
+    expect(html).toMatch(/Локальный|ЛОКАЛЬНО|СЕРВЕРНЫЙ МОЗГ/i);
   });
 
   test("GET /api/ai/brain returns model metadata", async ({ request }) => {
     const res = await request.get(BRAIN_API);
     expect(res.status()).toBe(200);
-    const json = (await res.json()) as { model?: string; ollama?: boolean; evidenceCapable?: boolean };
+    const json = (await res.json()) as {
+      model?: string;
+      ollama?: boolean;
+      evidenceCapable?: boolean;
+      privateBooksLoaded?: number;
+    };
     expect(typeof json.model).toBe("string");
     expect(json.model!.length).toBeGreaterThan(0);
     expect(typeof json.ollama).toBe("boolean");
     expect(json.evidenceCapable).toBe(true);
+    expect(typeof json.privateBooksLoaded).toBe("number");
+  });
+
+  test("POST lookup can use knowledge bus (server)", async ({ request }) => {
+    const res = await request.post(BRAIN_API, {
+      data: { text: "синдром опущения тазового дна", mode: "local" },
+    });
+    expect(res.status()).toBe(200);
+    const json = (await res.json()) as { intent?: string; reply?: string };
+    expect(json.intent).toBe("lookup_kr");
+    expect(json.reply?.length).toBeGreaterThan(10);
   });
 
   test("POST local mode returns calculate reply for CRL prompt", async ({ request }) => {

@@ -88,7 +88,25 @@ console.log("brain verify", API);
 const get0 = performance.now();
 const getRes = await fetch(API, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
 const getJson = await getRes.json().catch(() => ({}));
-console.log("GET", getRes.status, `${Math.round(performance.now() - get0)}ms`, "evidenceCapable=", getJson.evidenceCapable);
+console.log(
+  "GET",
+  getRes.status,
+  `${Math.round(performance.now() - get0)}ms`,
+  "evidenceCapable=",
+  getJson.evidenceCapable,
+  "privateBooksLoaded=",
+  getJson.privateBooksLoaded,
+);
+
+if (typeof getJson.privateBooksLoaded === "number" && getJson.privateBooksLoaded > 0) {
+  await runCase({
+    name: "Book lookup (private packs)",
+    body: { text: "синдром опущения тазового дна POP-Q", mode: "local" },
+    expectIntent: "lookup_kr",
+    maxMs: 8000,
+    assert: (j) => (j.reply?.length ?? 0) > 20 && j.contract?.disclaimer,
+  });
+}
 
 for (const c of CASES) {
   await runCase(c);

@@ -115,20 +115,24 @@ export function ClinicalBrainClient() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/ai/brain")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j: { ollama?: boolean; evidenceVault?: { enabled?: boolean }; privateBooksLoaded?: number }) => {
-        if (!cancelled) {
-          setOllamaOk(Boolean(j?.ollama));
-          setVaultOn(Boolean(j?.evidenceVault?.enabled));
-          setPrivateBooksLoaded(typeof j?.privateBooksLoaded === "number" ? j.privateBooksLoaded : 0);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setOllamaOk(false);
-      });
+    const refreshMeta = () =>
+      fetch("/api/ai/brain")
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((j: { ollama?: boolean; evidenceVault?: { enabled?: boolean }; privateBooksLoaded?: number }) => {
+          if (!cancelled) {
+            setOllamaOk(Boolean(j?.ollama));
+            setVaultOn(Boolean(j?.evidenceVault?.enabled));
+            setPrivateBooksLoaded(typeof j?.privateBooksLoaded === "number" ? j.privateBooksLoaded : 0);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setOllamaOk(false);
+        });
+    void refreshMeta();
+    const timer = setInterval(refreshMeta, 5 * 60 * 1000);
     return () => {
       cancelled = true;
+      clearInterval(timer);
     };
   }, []);
   const [messages, setMessages] = useState<Message[]>([

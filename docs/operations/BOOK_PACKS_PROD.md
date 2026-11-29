@@ -7,7 +7,7 @@ ingest → packages/knowledge-engine/packs/*.json (локально, gitignore)
               ↓
    upload-book-packs-supabase.mjs  →  Supabase Storage (private bucket)
               ↓
-   brain-server ensureBookPacks()  →  KnowledgeBus (только сервер)
+   prepareBrainBundle() + ensureBookPacks()  →  KnowledgeBus (только сервер, reload ~5 мин)
               ↓
    ответ врачу: выдержка ≤200 симв. + атрибуция
 ```
@@ -55,7 +55,15 @@ node scripts/upload-book-packs-supabase.mjs
 curl -s https://sonogyn-pro.ru/api/ai/brain -H "User-Agent: Mozilla/5.0" | jq '.privateBooksLoaded'
 ```
 
-Ожидаем `≥ 1`.
+Ожидаем `≥ 1` (после upload без деплоя — до 5 мин или новый инстанс).
+
+## UI
+
+При `privateBooksLoaded ≥ 1` страница `/ai/consultants/brain` шлёт запросы на сервер (бейдж «СЕРВЕРНЫЙ МОЗГ»). Архитектура: `docs/architecture/clinical-brain-engine.md`.
+
+```bash
+SONOGYN_BRAIN_URL=https://sonogyn-pro.ru pnpm brain:verify
+```
 
 ## Безопасность
 

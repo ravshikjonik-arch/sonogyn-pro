@@ -36,6 +36,7 @@ const globalForBrain = globalThis as unknown as {
   __sonogynBrainBundle?: Bundle;
   __sonogynBookPacksPromise?: Promise<number>;
   __sonogynBookPacksLoadedAt?: number;
+  __sonogynBookPackIds?: Set<string>;
 };
 
 const DEFAULT_BOOK_RELOAD_MS = 5 * 60 * 1000;
@@ -77,7 +78,12 @@ function build(): Bundle {
 
 async function loadAndRegisterBookPacks(bus: KnowledgeBus): Promise<number> {
   const { packs } = await loadAllBookPacks();
+  const nextIds = new Set(packs.map((p) => p.id));
+  for (const oldId of globalForBrain.__sonogynBookPackIds ?? []) {
+    if (!nextIds.has(oldId)) bus.removePack(oldId);
+  }
   registerBookPacks(bus, packs);
+  globalForBrain.__sonogynBookPackIds = nextIds;
   return packs.length;
 }
 
