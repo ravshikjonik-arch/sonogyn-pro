@@ -12,13 +12,8 @@ import {
   runTool,
   STANDARD_DISCLAIMER,
 } from "@repo/medical-calculations";
-import {
-  createDefaultBus,
-  fmfLikeToPack,
-  visionChecklist,
-  type KnowledgeBus,
-  type KnowledgePack,
-} from "@repo/knowledge-bus";
+import { createClinicalKnowledgeBus } from "@repo/knowledge-bus/clinicalBus";
+import { type KnowledgeBus, type KnowledgePack } from "@repo/knowledge-bus";
 import {
   defaultBookPacksDir,
   loadBookPacksFromDir,
@@ -27,6 +22,8 @@ import {
 import { FMF_KNOWLEDGE_CHUNKS } from "@repo/evidence-retrieval";
 import { LlmClinicalBrain, OllamaProvider } from "@repo/edge-llm";
 import type { BrainLike } from "@repo/edge-llm";
+
+import { wireClinicalBrainVision } from "@/lib/ai/brain-vision";
 
 type Bundle = {
   brain: ClinicalBrain;
@@ -38,7 +35,15 @@ type Bundle = {
 const globalForBrain = globalThis as unknown as {
   __sonogynBrainBundle?: Bundle;
   __sonogynBookPacksPromise?: Promise<number>;
+  __sonogynBookPacksLoadedAt?: number;
 };
+
+const DEFAULT_BOOK_RELOAD_MS = 5 * 60 * 1000;
+
+function bookPacksReloadMs(): number {
+  const raw = Number(process.env.KNOWLEDGE_PACKS_RELOAD_MS);
+  return Number.isFinite(raw) && raw >= 30_000 ? raw : DEFAULT_BOOK_RELOAD_MS;
+}
 
 async function loadAllBookPacks() {
   const { loadBookPacksFromSupabase } = await import("@/lib/knowledge/book-packs-remote");
@@ -51,31 +56,10 @@ function registerBookPacks(bus: KnowledgeBus, packs: KnowledgePack[]) {
   for (const pack of packs) bus.registerPack(pack);
 }
 
-function attachBookPacks(bus: KnowledgeBus): void {
-  void loadAllBookPacks().then(({ packs }) => registerBookPacks(bus, packs));
-}
-
 function build(): Bundle {
-  const bus = createDefaultBus();
-  bus.registerPack(fmfLikeToPack("fmf-pack", FMF_KNOWLEDGE_CHUNKS as never));
-  if (process.env.NODE_ENV === "development") {
-    attachBookPacks(bus);
-  }
-
+  const bus = createClinicalKnowledgeBus(FMF_KNOWLEDGE_CHUNKS as never);
   const brain = new ClinicalBrain(bus);
-  brain.setVisionResolver((nosology) => {
-    const cl = visionChecklist(nosology);
-    return cl
-      ? {
-          nosology: cl.nosology,
-          title: cl.title,
-          instruction: cl.instruction,
-          note: cl.note,
-          citation: cl.citation,
-          items: cl.items.map((i) => ({ id: i.id, label: i.label })),
-        }
-      : undefined;
-  });
+  wireClinicalBrainVision(brain);
 
   const provider = new OllamaProvider();
   const brainLike: BrainLike = {
@@ -91,25 +75,36 @@ function build(): Bundle {
   return { brain, llmBrain, provider, bus };
 }
 
-/** Один раз за жизнь prod-сервера — дожидается приватных паков книг. */
-export function ensureBookPacks(): Promise<number> {
+async function loadAndRegisterBookPacks(bus: KnowledgeBus): Promise<number> {
+  const { packs } = await loadAllBookPacks();
+  registerBookPacks(bus, packs);
+  return packs.length;
+}
+
+/** Дожидается приватных паков книг (remote Storage + локальный каталог). Периодически перечитывает. */
+export async function ensureBookPacks(): Promise<number> {
   const bundle = getBrainBundle();
-  globalForBrain.__sonogynBookPacksPromise ??= loadAllBookPacks()
-    .then(({ packs }) => {
-      registerBookPacks(bundle.bus, packs);
-      return packs.length;
-    })
-    .catch(() => 0);
+  const now = Date.now();
+  const loadedAt = globalForBrain.__sonogynBookPacksLoadedAt ?? 0;
+  const stale = now - loadedAt > bookPacksReloadMs();
+  if (!globalForBrain.__sonogynBookPacksPromise || stale) {
+    globalForBrain.__sonogynBookPacksPromise = loadAndRegisterBookPacks(bundle.bus)
+      .then((n) => {
+        globalForBrain.__sonogynBookPacksLoadedAt = Date.now();
+        return n;
+      })
+      .catch(() => 0);
+  }
   return globalForBrain.__sonogynBookPacksPromise;
 }
 
 export function getBrainBundle(): Bundle {
-  if (process.env.NODE_ENV === "development") {
-    return build();
-  }
-  if (!globalForBrain.__sonogynBrainBundle) {
-    globalForBrain.__sonogynBrainBundle = build();
-    void ensureBookPacks();
-  }
+  globalForBrain.__sonogynBrainBundle ??= build();
   return globalForBrain.__sonogynBrainBundle;
+}
+
+/** API: один singleton + книги в шине до handle(). */
+export async function prepareBrainBundle(): Promise<Bundle> {
+  await ensureBookPacks();
+  return getBrainBundle();
 }

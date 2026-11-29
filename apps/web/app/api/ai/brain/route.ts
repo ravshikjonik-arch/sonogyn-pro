@@ -42,7 +42,7 @@ const PostBodySchema = z.object({
 
 export async function GET() {
   const brainMod = await import("@/lib/edge/brain-server");
-  const { provider } = brainMod.getBrainBundle();
+  const { provider } = await brainMod.prepareBrainBundle();
   const health = await provider.health();
   const vault = getMedicalVaultStatus();
   const privateBooksLoaded = await brainMod.ensureBookPacks().catch(() => 0);
@@ -88,7 +88,9 @@ export async function POST(request: Request) {
     }
   }
 
-  const { brain, llmBrain, provider } = (await import("@/lib/edge/brain-server")).getBrainBundle();
+  const { brain, llmBrain, provider } = await (
+    await import("@/lib/edge/brain-server")
+  ).prepareBrainBundle();
 
   try {
     let usedLlm = false;

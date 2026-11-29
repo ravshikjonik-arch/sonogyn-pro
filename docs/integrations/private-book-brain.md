@@ -37,10 +37,10 @@ cd packages/knowledge-bus && node --import tsx --test src/*.test.ts
 
 | Режим UI | Книги |
 |----------|--------|
-| **Локальный мозг в браузере** | Нет (только FMF chunks в bundle) |
-| **POST /api/ai/brain** (сервер) | Да — `brain-server` грузит `bookLoader` |
+| **Офлайн fallback** | Нет (только FMF + встроенные паки) |
+| **Серверный мозг** (`privateBooksLoaded ≥ 1`) | Да — единый `prepareBrainBundle()` |
 
-Для книг используйте запрос через API: переключатель **«+ Evidence»** или любой режим, уходящий на сервер.
+При загруженных книгах UI сам шлёт запросы на `/api/ai/brain` (бейдж «СЕРВЕРНЫЙ МОЗГ»). См. `docs/architecture/clinical-brain-engine.md`.
 
 ## Проверка
 

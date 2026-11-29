@@ -7,7 +7,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./bookLoader": "./src/bookLoader.ts"
+    "./bookLoader": "./src/bookLoader.ts",
+    "./clinicalBus": "./src/clinicalBus.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClinicalBrain, type BrainSession } from "@repo/medical-calculations";
-import { createDefaultBus, fmfLikeToPack, visionChecklist, type KnowledgeCitation } from "@repo/knowledge-bus";
+import { createClinicalKnowledgeBus, type KnowledgeCitation } from "@repo/knowledge-bus/clinicalBus";
 import { FMF_KNOWLEDGE_CHUNKS } from "@repo/evidence-retrieval";
+import { preferOfflineEngines, shouldUseServerBrain } from "@/lib/ai/brain-routing";
+import { wireClinicalBrainVision } from "@/lib/ai/brain-vision";
 
 /**
  * ClinicalBrainClient — живая страница «ИИ-ассистент платформы» (изменение №8, этап 2).
@@ -95,22 +97,9 @@ function ResultView({ result }: { result: Record<string, unknown> }) {
 
 export function ClinicalBrainClient() {
   const brainBundle = useMemo(() => {
-    const bus = createDefaultBus();
-    bus.registerPack(fmfLikeToPack("fmf-pack", FMF_KNOWLEDGE_CHUNKS as never));
+    const bus = createClinicalKnowledgeBus(FMF_KNOWLEDGE_CHUNKS as never);
     const brain = new ClinicalBrain(bus);
-    brain.setVisionResolver((nosology) => {
-      const cl = visionChecklist(nosology);
-      return cl
-        ? {
-            nosology: cl.nosology,
-            title: cl.title,
-            instruction: cl.instruction,
-            note: cl.note,
-            citation: cl.citation,
-            items: cl.items.map((i) => ({ id: i.id, label: i.label })),
-          }
-        : undefined;
-    });
+    wireClinicalBrainVision(brain);
     return brain;
   }, []);
 
@@ -122,15 +111,17 @@ export function ClinicalBrainClient() {
   const [corpusPick, setCorpusPick] = useState<CorpusPick>("auto");
   const [vaultOn, setVaultOn] = useState<boolean | null>(null);
   const [ollamaOk, setOllamaOk] = useState<boolean | null>(null);
+  const [privateBooksLoaded, setPrivateBooksLoaded] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/ai/brain")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j: { ollama?: boolean; evidenceVault?: { enabled?: boolean } }) => {
+      .then((j: { ollama?: boolean; evidenceVault?: { enabled?: boolean }; privateBooksLoaded?: number }) => {
         if (!cancelled) {
           setOllamaOk(Boolean(j?.ollama));
           setVaultOn(Boolean(j?.evidenceVault?.enabled));
+          setPrivateBooksLoaded(typeof j?.privateBooksLoaded === "number" ? j.privateBooksLoaded : 0);
         }
       })
       .catch(() => {
@@ -144,8 +135,8 @@ export function ClinicalBrainClient() {
     {
       role: "brain",
       text:
-        "Клинический ассистент: движки + база знаний с цитатами (FMF, FIGO…).\n" +
-        "Локально — PHI не уходит с устройства. «+ Evidence» — PubMed, КР МЗ РФ, реестр стандартов на сервере.\n" +
+        "Клинический ассистент: движки + единая шина знаний (FMF, FIGO…).\n" +
+        "При книгах на сервере запросы идут через защищённый мозг (короткие цитаты, без PDF). «+ Evidence» — PubMed, КР, реестр.\n" +
         "Полный EBM-кабинет: /tools/refs/evidence-assistant",
     },
   ]);
@@ -162,7 +153,12 @@ export function ClinicalBrainClient() {
     ]);
     try {
       let turn: Awaited<ReturnType<typeof brainBundle.handle>> | null = null;
-      const useServer = evidenceMode || mode === "llm";
+      const useServer = shouldUseServerBrain({
+        evidenceMode,
+        llmMode: mode === "llm",
+        privateBooksLoaded,
+        text: trimmed,
+      });
       if (useServer) {
         const res = await fetch("/api/ai/brain", {
           method: "POST",
@@ -198,11 +194,12 @@ export function ClinicalBrainClient() {
           });
           return;
         }
-        if (evidenceMode) {
+        const hardFail = evidenceMode || !preferOfflineEngines(trimmed);
+        if (hardFail) {
           const msg =
             res.status === 429
               ? "Лимит запросов Evidence. Подождите минуту или отключите «+ Evidence»."
-              : j.message || j.error || `Сервер Evidence (${res.status})`;
+              : j.message || j.error || `Сервер мозга (${res.status})`;
           throw new Error(msg);
         }
       }
@@ -270,7 +267,11 @@ export function ClinicalBrainClient() {
               whiteSpace: "nowrap",
             }}
           >
-            {evidenceMode ? "СЕРВЕР + EVIDENCE (PubMed, КР)" : "ЛОКАЛЬНО · PHI НЕ ПОКИДАЕТ УСТРОЙСТВО"}
+            {evidenceMode
+              ? "СЕРВЕР + EVIDENCE (PubMed, КР)"
+              : privateBooksLoaded > 0
+                ? `СЕРВЕРНЫЙ МОЗГ · книги: ${privateBooksLoaded}`
+                : "ЛОКАЛЬНО · движки + FMF"}
           </span>
           <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
             <button
