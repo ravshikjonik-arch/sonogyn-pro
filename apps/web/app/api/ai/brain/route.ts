@@ -18,7 +18,7 @@ import { createClient } from "@/utils/supabase/server";
 
 /**
  * /api/ai/brain — единая точка ассистента платформы.
- * GET  → { ollama: boolean, models?: string[], model: string, evidenceCapable: true }
+ * GET  → { ollama, models?, model, evidenceCapable, privateBooksLoaded, lexiconChunks }
  * POST { text, session?, mode?, evidence?, useLlmEvidence?, corpusMode? }
  * mode "llm": Ollama-классификатор слотов (guardrails: модель не считает; числа — движки).
  * evidence: true — после движка подмешать PubMed/КР/реестр (сеть, rate limit как Evidence Assistant).

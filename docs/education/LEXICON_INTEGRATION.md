@@ -18,9 +18,12 @@ cd packages/knowledge-bus && node --import tsx --test src/lexicon/lexiconPack.te
 ## Где работает
 
 - **Серверный brain** (`prepareBrainBundle`) — BM25 lookup по терминам.
-- **GET /api/ai/brain** — поле `lexiconChunks`.
+- **GET /api/ai/brain** — поле `lexiconChunks` (prod: **87** на 2026-11-29).
 - **GET /api/ai/lexicon/term?q=...** — краткая выдержка для кнопки «i» (без публичной страницы).
+- **UI** — при `lexiconChunks > 0` все запросы brain на сервер (`brain-routing`).
 - **Не публично** — отдельных SEO-страниц лексикона нет; цитаты ≤200 симв. в ответе API.
+
+Prod smoke: `docs/operations/LEXICON_BRAIN_PROD.md`.
 
 ## Дальше (отдельные этапы)
 

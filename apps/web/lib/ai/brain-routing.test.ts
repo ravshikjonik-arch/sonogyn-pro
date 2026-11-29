@@ -15,6 +15,7 @@ describe("brain-routing", () => {
         evidenceMode: false,
         llmMode: false,
         privateBooksLoaded: 2,
+        lexiconChunks: 87,
         text: "фетометрия",
       }),
       true,
@@ -24,6 +25,17 @@ describe("brain-routing", () => {
         evidenceMode: false,
         llmMode: false,
         privateBooksLoaded: 0,
+        lexiconChunks: 87,
+        text: "MUSA зона соединения",
+      }),
+      true,
+    );
+    assert.equal(
+      shouldUseServerBrain({
+        evidenceMode: false,
+        llmMode: false,
+        privateBooksLoaded: 0,
+        lexiconChunks: 0,
         text: "КТР 63",
       }),
       false,

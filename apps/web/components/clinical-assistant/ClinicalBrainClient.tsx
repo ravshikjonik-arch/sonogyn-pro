@@ -168,6 +168,7 @@ export function ClinicalBrainClient() {
         evidenceMode,
         llmMode: mode === "llm",
         privateBooksLoaded,
+        lexiconChunks,
         text: trimmed,
       });
       if (useServer) {

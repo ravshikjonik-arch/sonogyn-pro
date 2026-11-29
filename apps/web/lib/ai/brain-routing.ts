@@ -17,9 +17,11 @@ export function shouldUseServerBrain(opts: {
   evidenceMode: boolean;
   llmMode: boolean;
   privateBooksLoaded: number;
+  lexiconChunks?: number;
   text: string;
 }): boolean {
   if (opts.evidenceMode || opts.llmMode) return true;
+  if ((opts.lexiconChunks ?? 0) > 0) return true;
   if (opts.privateBooksLoaded > 0) return true;
   return false;
 }

@@ -26,6 +26,19 @@ test.describe("Clinical brain smoke", () => {
     expect(typeof json.ollama).toBe("boolean");
     expect(json.evidenceCapable).toBe(true);
     expect(typeof json.privateBooksLoaded).toBe("number");
+    expect(typeof json.lexiconChunks).toBe("number");
+    if (process.env.SONOGYN_LEXICON_STRICT === "1") {
+      expect((json.lexiconChunks ?? 0) as number).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  test("GET /api/ai/lexicon/term returns excerpt", async ({ request }) => {
+    const res = await request.get("/api/ai/lexicon/term?q=color%20score%20IOTA");
+    expect(res.status()).toBe(200);
+    const json = (await res.json()) as { found?: boolean; excerpt?: string; citation?: { organization?: string } };
+    expect(json.found).toBe(true);
+    expect((json.excerpt?.length ?? 0) > 10).toBe(true);
+    expect(json.citation?.organization).toBeTruthy();
   });
 
   test("POST lookup can use knowledge bus (server)", async ({ request }) => {
