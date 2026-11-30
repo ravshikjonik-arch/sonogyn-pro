@@ -6,28 +6,6 @@ export const metadata = calculatorPageMetadata("/tools/calc/gyn");
 
 const GROUPS: DomainHubGroup[] = [
   {
-    title: "Приём АГ",
-    cards: [
-      {
-        href: "/tools/contraception",
-        title: "Контрацепция · MEC / SPR",
-        description: "Категории метода, пропуск КОК, беременность исключена",
-        primary: true,
-        badge: "MEC",
-      },
-      {
-        href: "/tools/pharmacy",
-        title: "Аптека врача",
-        description: "Безопасность препаратов",
-      },
-      {
-        href: "/tools/calc/appointment",
-        title: "Стол приёма",
-        description: "Все калькуляторы и справочники приёма",
-      },
-    ],
-  },
-  {
     title: "Срок и риски",
     cards: [
       {
@@ -116,6 +94,27 @@ const GROUPS: DomainHubGroup[] = [
         href: "/tools/calc/gyn/ultrasound-10-steps",
         title: "УЗИ малого таза · 10 шагов",
         description: "Пошаговый осмотр",
+      },
+    ],
+  },
+  {
+    title: "Калькуляторы 2.0",
+    cards: [
+      {
+        href: "/tools/calc/gyn/figo",
+        title: "FIGO-стадирование",
+        description: "Шейка 2018 · эндометрий 2023 · яичники 2014",
+        primary: true,
+      },
+      {
+        href: "/tools/calc/gyn/roma",
+        title: "ROMA",
+        description: "HE4 + CA125 + менопаузальный статус",
+      },
+      {
+        href: "/tools/calc/gyn/lab-indices",
+        title: "HOMA-IR · FAI · ClCr · СКФ",
+        description: "Лабораторные индексы",
       },
     ],
   },

@@ -7,6 +7,7 @@
  */
 import {
   buildContract,
+  calc2Pack,
   ClinicalBrain,
   listTools,
   runTool,
@@ -70,6 +71,7 @@ function build(): Bundle {
   const bus = createClinicalKnowledgeBus(FMF_KNOWLEDGE_CHUNKS as never);
   attachLexiconPacks(bus);
   bus.registerPack(mecPack() as never);
+  bus.registerPack(calc2Pack() as never);
   const brain = new ClinicalBrain(bus);
   wireClinicalBrainVision(brain);
 
