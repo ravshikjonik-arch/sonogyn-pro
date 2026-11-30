@@ -144,7 +144,7 @@ function appendEvidenceBlock(reply: string, answer: AssistantAnswer, registryLin
   const parts = [reply];
   if (answer.summary?.trim()) {
     parts.push(
-      "\n\n— Evidence (PubMed, Europe PMC, КР, vault) —\n" +
+      "\n\n— Evidence (сначала КР, затем исследования, затем корпус платформы) —\n" +
         answer.summary.trim() +
         `\n\nСила доказательств: ${answer.gradeLabel}.`,
     );

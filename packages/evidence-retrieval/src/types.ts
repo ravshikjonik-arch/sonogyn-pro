@@ -92,6 +92,12 @@ export type EvidenceRecord = {
   guidelineShelf?: string;
 };
 
+/**
+ * - cascade_kr_first (default for unrestricted search): guidelines → international → platform
+ * - parallel: legacy fan-out of all adapters at once
+ */
+export type EvidenceRetrievalStrategy = "parallel" | "cascade_kr_first";
+
 export type EvidenceSearchQuery = {
   query: string;
   limit?: number;
@@ -103,6 +109,11 @@ export type EvidenceSearchQuery = {
   maxAgeYears?: number;
   /** Boost guidelines and systematic reviews. */
   preferHighEvidence?: boolean;
+  /**
+   * Unrestricted (`corpusMode` all / unset) default is cascade_kr_first.
+   * Restricted corpus modes and explicit `providers` always use parallel subset.
+   */
+  retrievalStrategy?: EvidenceRetrievalStrategy;
 };
 
 export type ProviderStatus = "ok" | "error" | "timeout" | "skipped" | "rate_limited";
@@ -115,12 +126,23 @@ export type ProviderSearchResult = {
   latencyMs: number;
 };
 
+export type CascadeStageReport = {
+  id: "guidelines" | "international" | "platform";
+  label: string;
+  recordCount: number;
+  degraded: boolean;
+  latencyMs: number;
+};
+
 export type UnifiedSearchResult = {
   query: string;
   records: EvidenceRecord[];
   providers: ProviderSearchResult[];
   totalBeforeDedup: number;
   searchedAt: string;
+  /** Present when cascade_kr_first ran (fault-tolerant staged retrieval). */
+  retrievalStrategy?: EvidenceRetrievalStrategy;
+  cascadeStages?: CascadeStageReport[];
 };
 
 export type AssistantEvidenceStrength = "high" | "moderate" | "low" | "insufficient";
@@ -162,6 +184,10 @@ export type AssistantAnswer = {
   insufficient?: boolean;
   /** Optional RU translations of international citation titles (LLM or fallback). */
   sourceTranslations?: { id: string; titleRu: string; keyPointRu: string }[];
+  /** Echo of retrieval strategy when cascade ran. */
+  retrievalStrategy?: EvidenceRetrievalStrategy;
+  /** Per-stage health for cascade_kr_first (fault-tolerant UI). */
+  cascadeStages?: CascadeStageReport[];
 };
 
 export type RetrievalConfig = {

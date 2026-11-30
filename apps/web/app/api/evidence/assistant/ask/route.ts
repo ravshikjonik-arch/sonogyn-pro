@@ -151,7 +151,7 @@ export async function GET() {
       runbook: medicalVault.runbook,
     },
     disclaimer:
-      "Evidence Assistant — CDS. Использует PubMed, Europe PMC, Cochrane (via EPMC), Semantic Scholar, ClinicalTrials.gov, КР МЗ РФ, SonoEvidence, OpenFDA, DailyMed. Не диагноз; интерпретация — специалист.",
+      "Evidence Assistant — CDS. Каскад: КР/гайдлайны → международные исследования → корпус платформы. Не диагноз; интерпретация — специалист.",
     rateLimit: {
       limit: RL.evidenceAssistant.limit,
       windowSec: Math.round(RL.evidenceAssistant.windowMs / 1000),
