@@ -10,7 +10,17 @@ bash scripts/repo/verify-clean-deps.sh
 
 Ожидание: `duplicate_iCloud_files: 0`.
 
-## Разовый перенос (ручной, ~15–30 мин)
+## Рекомендуемый перенос (GitHub, без rsync с Desktop)
+
+rsync с iCloud Desktop иногда падает на `.git/index` (timeout). Надёжнее:
+
+```bash
+bash scripts/repo/migrate-off-icloud.sh
+```
+
+Скрипт: `git clone` / `reset --hard origin/main` → `pnpm install:deps` → `verify-clean-deps.sh`.
+
+## Альтернатива: rsync с Desktop (~15–30 мин)
 
 | # | Действие |
 |---|----------|
@@ -34,6 +44,16 @@ corepack pnpm install:deps
 bash scripts/repo/verify-clean-deps.sh
 cd apps/mobile/ios && pod install
 ```
+
+## Если старый `~/Developer/sonogyn-pro` с битым `.git`
+
+iCloud создаёт `index 10`, `index 100` в `.git` — `git fetch` не работает. Используйте чистый клон:
+
+```bash
+SONOGYN_DEV_ROOT=~/Developer/sonogyn-pro-clean bash scripts/repo/migrate-off-icloud.sh
+```
+
+После клона: `pnpm install:deps` (если `pnpm` нет — `npm i -g pnpm` или установка через Homebrew).
 
 ## Smoke после переноса
 
