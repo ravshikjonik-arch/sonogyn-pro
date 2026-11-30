@@ -25,6 +25,7 @@ import {
 
 import type { RootStackParamList } from "../../../navigation/AppStack";
 import { applyProtocolTextToUs2022 } from "../applyProtocolTextToUs2022";
+import { LexiconTermHint } from "../../../components/clinical/LexiconTermHint";
 import SelectChip from "../components/SelectChip";
 import OradsUnifiedResultPanel from "../components/OradsUnifiedResultPanel";
 import { appendUnifiedCaseToHistory, loadUXMetric, pushTimeToResult } from "../storage/oradsStorage";
@@ -422,7 +423,10 @@ export default function OradsUnifiedScreen({ navigation, route }: Props) {
 
               {needsColor ? (
                 <View style={styles.fieldBlock}>
-                  <FieldLabel>Цветовой балл IOTA (worst lesion)</FieldLabel>
+                  <View style={styles.labelRow}>
+                    <FieldLabel>Цветовой балл IOTA (worst lesion)</FieldLabel>
+                    <LexiconTermHint query="color score IOTA" accessibilityLabel="Лексикон: color score" />
+                  </View>
                   <View style={styles.rowWrap}>
                     {([1, 2, 3, 4] as ColorScoreUs2022[]).map((n) => (
                       <SelectChip
@@ -563,6 +567,7 @@ const styles = StyleSheet.create({
   checkTitle: { fontSize: 14, fontWeight: "700", color: "#0f172a" },
   checkSub: { fontSize: 12, color: "#64748b" },
   fieldBlock: { gap: 6 },
+  labelRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   fieldLabel: { fontSize: 13, fontWeight: "700", color: "#334155" },
   fieldSub: { fontSize: 12, fontWeight: "600", color: "#64748b", marginTop: 4 },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

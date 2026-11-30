@@ -25,9 +25,14 @@ cd packages/knowledge-bus && node --import tsx --test src/lexicon/lexiconPack.te
 
 Prod smoke: `docs/operations/LEXICON_BRAIN_PROD.md`.
 
+## UI «i» (пилот)
+
+- Web O-RADS: `LexiconTermHint` → `GET /api/ai/lexicon/term?q=...` (color score, шаги step5 wizard).
+- Учебные case-01…10: `OradsReferatExampleGallery` — группы по `sectionId` реферата, в wizard / стратификации.
+
 ## Дальше (отдельные этапы)
 
-- Кнопка «i» в O-RADS/BI-RADS → `termId`.
+- BI-RADS / TI-RADS — такой же `LexiconTermHint`.
 - Lint «нежелательных формулировок» в structured report.
 - Quiz-bank из `entries`.
 

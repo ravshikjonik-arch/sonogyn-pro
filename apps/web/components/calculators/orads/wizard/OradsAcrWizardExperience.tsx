@@ -8,7 +8,9 @@ import { useMemo, useState } from "react";
 
 import { OradsAssistPanel } from "@/components/calculators/orads/wizard/OradsAssistPanel";
 import { OradsAcrResultBadge } from "@/components/calculators/orads/wizard/OradsAcrResultBadge";
+import { OradsReferatExampleGallery } from "@/components/calculators/orads/OradsReferatExampleGallery";
 import { OradsResultExamples } from "@/components/calculators/orads/wizard/OradsResultExamples";
+import { LexiconTermHint } from "@/components/clinical/LexiconTermHint";
 import { OradsWizardOptionButton } from "@/components/calculators/orads/wizard/OradsWizardOptionButton";
 import { OradsWizardResultTabs } from "@/components/calculators/orads/wizard/OradsWizardResultTabs";
 import { ClinicalCdssDisclaimer } from "@/components/clinical/ClinicalCdssDisclaimer";
@@ -185,9 +187,14 @@ export function OradsAcrWizardExperience({
         ) : (
           <div className="space-y-5">
             <div>
-              <h2 className="text-xl font-semibold leading-snug text-[var(--clinical-foreground)]">
-                {locale.t(view.node.questionKey)}
-              </h2>
+              <div className="flex items-start gap-2">
+                <h2 className="flex-1 text-xl font-semibold leading-snug text-[var(--clinical-foreground)]">
+                  {locale.t(view.node.questionKey)}
+                </h2>
+                {view.node.id.startsWith("step5") ? (
+                  <LexiconTermHint query="color score IOTA O-RADS" ariaLabel="Лексикон: color score IOTA" />
+                ) : null}
+              </div>
               {view.node.helpKey ? (
                 <p className="mt-3 rounded-lg bg-[var(--clinical-muted)]/50 px-3 py-2 text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">
                   {locale.t(view.node.helpKey)}
@@ -205,6 +212,15 @@ export function OradsAcrWizardExperience({
                 />
               ))}
             </div>
+
+            <details className="rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-muted)]/20">
+              <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-[var(--clinical-foreground)]">
+                Учебные эхограммы (пример)
+              </summary>
+              <div className="border-t border-[var(--clinical-border)] p-3">
+                <OradsReferatExampleGallery wizardNodeId={view.node.id} compact />
+              </div>
+            </details>
           </div>
         )}
       </main>

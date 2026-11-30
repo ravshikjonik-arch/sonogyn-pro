@@ -1,6 +1,6 @@
 # Единый лексикон + brain + книги — prod checklist
 
-**Статус:** `main` @ `85b75813+` · **prod OK** (2026-11-29).
+**Статус:** `main` · **prod OK** · лексикон **87** записей · UI «i» в O-RADS web/mobile.
 
 ## Smoke
 
@@ -28,6 +28,11 @@ SONOGYN_BRAIN_URL=https://sonogyn-pro.ru pnpm brain:verify
 
 ## Расширение до 168 записей
 
-Подставить полный `ultrasound-lexicon.json` v1.1 (если есть отдельный файл) — без смены API.
+| Источник | Результат |
+|----------|-----------|
+| `pnpm lexicon:build` из `UNIFIED_LEXICON_FAQ.md` | **87** entries (2026-11-30) |
+| Цель FAQ в шапке | **168** — нужен **полный** `ultrasound-lexicon.json` v1.1 вне репо или расширение FAQ |
+
+Действие: подставить полный JSON в `packages/knowledge-bus/src/lexicon/ultrasound-lexicon.json` → тесты → push (API без смены).
 
 Док: `docs/education/LEXICON_INTEGRATION.md` · FAQ: `docs/education/UNIFIED_LEXICON_FAQ.md`

@@ -23,6 +23,7 @@ import OradsWizardIotaPanel from "./OradsWizardIotaPanel";
 import OradsWizardProgress from "./OradsWizardProgress";
 import OradsWizardResultPanel from "./OradsWizardResultPanel";
 import { useOradsLocaleStrings } from "./useOradsLocale";
+import { LexiconTermHint } from "../../components/clinical/LexiconTermHint";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ORADSWizard">;
 
@@ -188,6 +189,9 @@ export default function OradsWizardScreen({ navigation, route }: Props) {
                     <Text style={[styles.question, rtl && styles.textRtl, { flex: 1 }]}>
                       {locale.t(view.node.questionKey)}
                     </Text>
+                    {view.node.id.startsWith("step5") ? (
+                      <LexiconTermHint query="color score IOTA O-RADS" accessibilityLabel="Лексикон: color score" />
+                    ) : null}
                     <Pressable onPress={openReferatHelp} hitSlop={10} style={styles.helpBtn}>
                       <Text style={styles.helpBtnText}>?</Text>
                     </Pressable>

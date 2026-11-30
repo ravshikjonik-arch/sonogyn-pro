@@ -23,7 +23,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { parseOradsText } from "@/lib/orads-pro/text-parser";
 import { cn } from "@/lib/utils/cn";
+import { OradsReferatExampleGallery } from "@/components/calculators/orads/OradsReferatExampleGallery";
 import { OradsReferoSection } from "@/components/calculators/orads/OradsReferoSection";
+import { LexiconTermHint } from "@/components/clinical/LexiconTermHint";
 import { OradsUnifiedProtocolPreview } from "@/components/calculators/orads/OradsUnifiedProtocolPreview";
 
 const selectClass =
@@ -412,7 +414,10 @@ export function OradsUnifiedCalculator() {
 
             {needsColor ? (
               <label className="block text-sm">
-                <FieldLabel>Цветовой балл IOTA (worst lesion)</FieldLabel>
+                <span className="flex items-center gap-1">
+                  <FieldLabel>Цветовой балл IOTA (worst lesion)</FieldLabel>
+                  <LexiconTermHint query="color score IOTA" ariaLabel="Лексикон: color score" />
+                </span>
                 <select
                   className={selectClass}
                   value={input.colorScore ?? ""}
@@ -461,6 +466,10 @@ export function OradsUnifiedCalculator() {
           </div>
               </OradsReferoSection>
             ) : null}
+
+            <OradsReferoSection title="Учебные эхограммы · пример по шагам" defaultOpen={false}>
+              <OradsReferatExampleGallery compact />
+            </OradsReferoSection>
 
             <OradsReferoSection title="Дифф. диагноз · карточки опухолей" defaultOpen={false}>
               <p className="rounded-xl border border-dashed border-[var(--clinical-border)] bg-[var(--clinical-surface)] p-3 text-[11px] leading-relaxed text-[var(--clinical-foreground-muted)]">

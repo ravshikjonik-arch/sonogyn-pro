@@ -29,6 +29,12 @@ export {
 } from "./nosologyAtlas";
 export { getOradsResultExamples } from "./resultExamples";
 export {
+  getOradsReferatCaseGroups,
+  getReferatCasesForWizardNode,
+  ORADS_REFERAT_SECTION_LABELS_RU,
+  type OradsReferatCaseGroup,
+} from "./referatCaseGroups";
+export {
   getOradsCategoryPhotoCards,
   listOradsCategoryPhotoCards,
   ORADS_ACR_CATEGORY_META,

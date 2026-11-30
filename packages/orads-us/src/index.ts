@@ -74,6 +74,9 @@ export {
   getOradsNosologyPracticeImages,
   getOradsNosologyPreviewImage,
   getOradsResultExamples,
+  getOradsReferatCaseGroups,
+  getReferatCasesForWizardNode,
+  ORADS_REFERAT_SECTION_LABELS_RU,
   isOradsNosologyPending,
   isOradsOwnCaseImage,
   ORADS_ACR_CATEGORY_META,
@@ -102,6 +105,7 @@ export type {
 } from "../education";
 export type {
   OradsReferatCase,
+  OradsReferatCaseGroup,
   OradsReferatCategoryRow,
   OradsReferatDocument,
   OradsReferatSection,

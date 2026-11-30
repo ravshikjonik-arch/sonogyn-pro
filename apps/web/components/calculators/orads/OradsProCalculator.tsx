@@ -10,7 +10,10 @@ import { saveCalculatorEntry } from "@/app/actions/calculator-actions";
 import { AdnexConsensusPanel } from "@/components/calculators/orads/AdnexConsensusPanel";
 import { IotaConsensusWebPanel } from "@/components/calculators/orads/IotaConsensusWebPanel";
 import { OradsNosologyPreview } from "@/components/calculators/orads/OradsNosologyPreview";
+import { OradsReferatExampleGallery } from "@/components/calculators/orads/OradsReferatExampleGallery";
+import { OradsReferoSection } from "@/components/calculators/orads/OradsReferoSection";
 import { OradsVisualSubtypePicker } from "@/components/calculators/orads/OradsVisualSubtypePicker";
+import { LexiconTermHint } from "@/components/clinical/LexiconTermHint";
 import { OradsOvarySideField } from "@/components/calculators/orads/OradsOvarySideField";
 import { OradsSizeTripletInput } from "@/components/calculators/orads/OradsSizeTripletInput";
 import { useOradsProForm } from "@/components/calculators/orads/OradsProFormContext";
@@ -183,6 +186,10 @@ export function OradsProCalculator({ onCrumb }: { onCrumb?: (label: string) => v
   return (
     <div className="space-y-4 px-4 py-4 lg:px-10">
       <OradsHero />
+
+      <OradsReferoSection title="Учебные эхограммы · пример по шагам алгоритма" defaultOpen={false}>
+        <OradsReferatExampleGallery compact />
+      </OradsReferoSection>
       <div className="mx-auto max-w-3xl space-y-2">
         <p className="text-sm font-bold text-[var(--clinical-foreground)]">
           {ORADS_VERSION_LABEL} + IOTA Simple Rules / IOTA 2026
@@ -529,7 +536,10 @@ export function OradsProCalculator({ onCrumb }: { onCrumb?: (label: string) => v
                 </CalcStepCard>
 
                 <CalcStepCard title="7. ЦДК и осложнения">
-                  <CalcSubLabel>Цветовой балл IOTA (worst-case в образовании)</CalcSubLabel>
+                  <div className="flex items-center gap-1">
+                    <CalcSubLabel>Цветовой балл IOTA (worst-case в образовании)</CalcSubLabel>
+                    <LexiconTermHint query="color score IOTA" ariaLabel="Лексикон: color score" />
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {(["1", "2", "3", "4"] as IotaColorScore[]).map((v) => (
                       <CalcChip

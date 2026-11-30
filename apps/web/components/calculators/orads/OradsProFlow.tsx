@@ -6,6 +6,7 @@ import { useState } from "react";
 import { OradsAcrWizardExperience } from "@/components/calculators/orads/wizard/OradsAcrWizardExperience";
 import { OradsCategoryAtlas } from "@/components/calculators/orads/OradsCategoryAtlas";
 import { OradsCategoryGrid } from "@/components/calculators/orads/grids/OradsCategoryGrid";
+import { OradsReferatExampleGallery } from "@/components/calculators/orads/OradsReferatExampleGallery";
 import { OradsRussianCriteriaPanel } from "@/components/calculators/orads/OradsRussianCriteriaPanel";
 import { CalculatorLiteraturePanel } from "@/components/pubmed/CalculatorLiteraturePanel";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ import {
   type OradsMriRow,
 } from "@/lib/orads-pro";
 
-type SidePanel = "tables" | "resources" | "category-atlas" | "tumors" | null;
+type SidePanel = "tables" | "resources" | "category-atlas" | "referat-examples" | "tumors" | null;
 
 /** O-RADS US — ACR-style wizard + таблицы/справка/дифф. диагноз. */
 export function OradsProFlow() {
@@ -54,7 +55,9 @@ export function OradsProFlow() {
             ? "Таблицы O-RADS 0–5"
             : panel === "category-atlas"
               ? "Учебная сетка категорий"
-              : panel === "tumors"
+              : panel === "referat-examples"
+                ? "Эхограммы по шагам алгоритма"
+                : panel === "tumors"
                 ? "Дифф. диагноз · карточки опухолей"
                 : "Справка O-RADS US"
         }
@@ -98,12 +101,19 @@ export function OradsProFlow() {
                 ))}
               </div>
             </section>
-            <Button type="button" variant="outline" size="sm" onClick={() => setPanel("category-atlas")}>
-              Учебная сетка категорий
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setPanel("category-atlas")}>
+                Учебная сетка категорий
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setPanel("referat-examples")}>
+                Эхограммы по шагам
+              </Button>
+            </div>
           </div>
         ) : panel === "category-atlas" ? (
           <OradsCategoryGrid />
+        ) : panel === "referat-examples" ? (
+          <OradsReferatExampleGallery />
         ) : panel === "tumors" ? (
           <div className="space-y-3 text-sm">
             <p className="font-semibold">Дифференциальный диагноз</p>
