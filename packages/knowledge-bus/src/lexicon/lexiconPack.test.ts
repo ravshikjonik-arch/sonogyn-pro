@@ -5,11 +5,11 @@ import { lexiconKnowledgePacks, loadUltrasoundLexicon } from "./lexiconPack.js";
 import { KnowledgeBus } from "../bus.js";
 
 describe("ultrasound lexicon → knowledge packs", () => {
-  it("loads v1.1 JSON with ≥11 systems", () => {
+  it("loads v1.3 JSON with ≥11 systems and ≥150 entries", () => {
     const lex = loadUltrasoundLexicon();
-    assert.equal(lex.version, "1.1.0");
-    assert.ok(lex.entries.length >= 80);
-    assert.ok(lex.systems.length >= 10);
+    assert.equal(lex.version, "1.3.0");
+    assert.ok(lex.entries.length >= 150, `entries: ${lex.entries.length}`);
+    assert.ok(lex.systems.length >= 11);
   });
 
   it("search hits MUSA / IOTA terms", () => {

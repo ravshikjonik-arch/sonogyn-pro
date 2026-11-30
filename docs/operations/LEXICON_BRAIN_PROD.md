@@ -1,6 +1,6 @@
 # Единый лексикон + brain + книги — prod checklist
 
-**Статус:** `main` · **prod OK** · лексикон **87** записей · UI «i» в O-RADS web/mobile.
+**Статус:** `main` · лексикон **v1.3.0** (~**173** записи после нормализации) · UI «i» в O-RADS web/mobile.
 
 ## Smoke
 
@@ -14,7 +14,7 @@ curl -s "https://sonogyn-pro.ru/api/ai/lexicon/term?q=MUSA%20JZ" -H "User-Agent:
 SONOGYN_BRAIN_URL=https://sonogyn-pro.ru pnpm brain:verify
 ```
 
-Ожидание: `lexiconChunks` ≥ **87**, `privateBooksLoaded` ≥ **1**, verify **All checks passed**.
+Ожидание: `lexiconChunks` ≥ **150**, `privateBooksLoaded` ≥ **1**, verify **All checks passed**.
 
 ## UI
 
@@ -22,7 +22,7 @@ SONOGYN_BRAIN_URL=https://sonogyn-pro.ru pnpm brain:verify
 
 ## Обновление лексикона
 
-1. Редактировать `packages/knowledge-bus/src/lexicon/ultrasound-lexicon.json` или FAQ → `pnpm lexicon:build`.
+1. Редактировать `packages/knowledge-bus/src/lexicon/ultrasound-lexicon.json` (v1.3: `systems`/`common`) **или** FAQ → `pnpm lexicon:build` (только плоский v1.1, **перезапишет** v1.3).
 2. `cd packages/knowledge-bus && node --import tsx --test src/lexicon/lexiconPack.test.ts`
 3. Push → CI → Vercel.
 

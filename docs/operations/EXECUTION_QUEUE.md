@@ -6,7 +6,7 @@
 | 1b | Физический перенос на `~/Developer` | ⏳ **вручную** | `docs/operations/REPO_OFF_ICLOUD.md` |
 | 2 | EAS Android preview APK | 🔄 в очереди EAS | `docs/operations/EAS_BUILD_REMINDER.md` |
 | 3 | Лексикон **87** в prod + UI «i» | ✅ Web/Mobile O-RADS, API term, группы FAQ в JSON | `LEXICON_INTEGRATION.md` |
-| 3b | Лексикон **168** | ⏸ нужен полный JSON v1.1 вне FAQ | `docs/operations/LEXICON_BRAIN_PROD.md` |
+| 3b | Лексикон **v1.3** (~173 записи) | ✅ из `sonogyn-pro-changes-4.zip` | `LEXICON_BRAIN_PROD.md` |
 | 4 | Mobile O-RADS «i» | ✅ wizard step5 + Unified ЦДК | `LexiconTermHint.tsx` |
 | 5 | Smoke mobile | 📋 чеклист | `docs/operations/MOBILE_SMOKE_BRAIN.md` |
 

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import type { KnowledgePack } from "../types.js";
 import bundledLexicon from "./ultrasound-lexicon.json" with { type: "json" };
 import { LexiconEntrySchema, UltrasoundLexiconSchema, type LexiconEntry, type UltrasoundLexicon } from "./schema.js";
+import { isUltrasoundLexiconV13, normalizeV13Lexicon } from "./v13-normalize.js";
 
 export function defaultLexiconPath(): string | null {
   const env = process.env.ULTRASOUND_LEXICON_PATH?.trim();
@@ -17,7 +18,8 @@ export function loadUltrasoundLexicon(filePath?: string | null): UltrasoundLexic
   const raw = override
     ? (JSON.parse(readFileSync(override, "utf-8")) as unknown)
     : (bundledLexicon as unknown);
-  return UltrasoundLexiconSchema.parse(raw);
+  const normalized = isUltrasoundLexiconV13(raw) ? normalizeV13Lexicon(raw) : raw;
+  return UltrasoundLexiconSchema.parse(normalized);
 }
 
 export function lexiconEntryToChunk(entry: LexiconEntry) {

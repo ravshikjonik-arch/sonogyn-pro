@@ -15,13 +15,15 @@
 - `clinicalBrain.ts`, `/api/ai/brain`, `ClinicalBrainClient`, **Clinical Copilot**
 - 24 файла с отличиями — см. `TRANSFER_IMPORT_REPORT.md`
 
-## Проверка
+## Проверка (2026-11-30)
 
 ```bash
-node scripts/compare-transfer-bundle.mjs
+bash scripts/repo/verify-clean-deps.sh   # duplicate_iCloud_files=0
 cd packages/knowledge-bus && node --import tsx --test src/*.test.ts
-pnpm brain:verify
+SONOGYN_BRAIN_URL=https://sonogyn-pro.ru pnpm brain:verify
 ```
+
+`compare-transfer-bundle.mjs` — при наличии `.tmp-zip-review/_transfer/files-final`.
 
 ## Ingest книг (локально)
 
