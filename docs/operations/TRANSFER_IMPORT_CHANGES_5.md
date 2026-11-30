@@ -22,7 +22,16 @@
 ```bash
 cd packages/medical-calculations && node --import tsx --test src/clinical2.test.ts
 # → 37/37
+pnpm --filter @repo/web exec playwright test tests/e2e/calcs2-smoke.spec.ts
+bash scripts/smoke/calcs2-prod-smoke.sh
 ```
+
+## Закрытие хвостов (SEO / e2e)
+
+- `calculator-seo-registry.ts` + `indexable-routes.ts` — 7 маршрутов Calc 2.0
+- `layout.tsx` с `calculatorPageMetadata` у каждой страницы
+- `tests/e2e/calcs2-smoke.spec.ts`, a11y — `/tools/calc/ob/pul`
+- Prod: deploy `327306f7`+ после пуша хвостов
 
 Дисклеймер CDS на страницах и в результатах движков — не удалять.
 

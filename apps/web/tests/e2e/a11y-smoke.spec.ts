@@ -15,6 +15,7 @@ const ROUTES = [
   { path: "/pricing", name: "pricing" },
   { path: "/login", name: "login" },
   { path: "/tools/contraception", name: "tools-contraception" },
+  { path: "/tools/calc/ob/pul", name: "tools-calc2-pul" },
 ] as const;
 
 test.describe("A11y smoke (axe)", () => {
