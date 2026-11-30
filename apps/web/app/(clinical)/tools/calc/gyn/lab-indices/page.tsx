@@ -14,6 +14,9 @@ function isHom(x: Result): x is Hom & { attribution?: string } {
 function isCg(x: Result): x is Cg & { attribution?: string } {
   return "clCrMlMin" in x;
 }
+function isEp(x: Result): x is Ep & { attribution?: string } {
+  return "eGfrMlMin173" in x;
+}
 
 export default function LabIndicesPage() {
   const [ins, setIns] = useState("");
@@ -141,7 +144,7 @@ export default function LabIndicesPage() {
           >
             Считать
           </button>
-          {r.ckdepi && (
+          {r.ckdepi && isEp(r.ckdepi) && (
             <p className="mt-2 text-sm">
               <b className="text-sky-400">{r.ckdepi.eGfrMlMin173} мл/мин/1.73 м²</b> — стадия {r.ckdepi.stage}
             </p>

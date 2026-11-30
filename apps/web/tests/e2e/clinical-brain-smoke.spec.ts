@@ -20,6 +20,7 @@ test.describe("Clinical brain smoke", () => {
       ollama?: boolean;
       evidenceCapable?: boolean;
       privateBooksLoaded?: number;
+      lexiconChunks?: number;
     };
     expect(typeof json.model).toBe("string");
     expect(json.model!.length).toBeGreaterThan(0);

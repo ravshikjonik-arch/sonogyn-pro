@@ -108,10 +108,7 @@ export function evaluatePul(input: PulInput): PulResult {
 
   actions.push("Пациентка информирована: при боли, кровотечении, головокружении — немедленно в стационар.");
 
-  const ratioLabel =
-    category === "incomplete"
-      ? "—"
-      : `×${ratio.toFixed(2)} (интервал 0/48 ч: рост ≥1.66 / падение <0.5)`;
+  const ratioLabel = `×${ratio.toFixed(2)} (интервал 0/48 ч: рост ≥1.66 / падение <0.5)`;
 
   return {
     ratio: Number(ratio.toFixed(3)),
