@@ -249,6 +249,17 @@ export const APPOINTMENT_CALCULATORS: AppointmentCalculator[] = [
     icon: "ovary",
     searchTerms: ["яичник", "brca", "o-rads"],
   },
+  {
+    id: "contraception-mec",
+    title: "Контрацепция · MEC / SPR",
+    description: "Категории метода по состоянию, пропуск КОК, исключение беременности",
+    category: "gynecologic",
+    status: "implemented",
+    webHref: "/tools/contraception",
+    icon: "pill",
+    frequentAtAppointment: true,
+    searchTerms: ["контрацепция", "кок", "mec", "spr", "вмс", "дмпа", "импланон", "пропуск таблетки", "экстренная"],
+  },
 
   // —— Справочники ——
   {

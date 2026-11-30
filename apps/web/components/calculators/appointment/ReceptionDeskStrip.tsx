@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Library,
   Search,
+  Shield,
   Users,
 } from "lucide-react";
 
@@ -70,6 +71,12 @@ export function ReceptionDeskStrip() {
           title="Библиотека знаний"
           subtitle="Опубликованные источники"
         />
+        <DeskLink
+          href="/tools/contraception"
+          icon={<Shield className="h-4 w-4" aria-hidden />}
+          title="Контрацепция · MEC"
+          subtitle="Метод по состоянию · пропуск КОК"
+        />
       </div>
 
       <form onSubmit={goEvidence} className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -105,7 +112,8 @@ function DeskLink({
   return (
     <Link
       href={href}
-      className="flex items-start gap-3 rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2.5 transition hover:border-[var(--clinical-primary)]"
+      className="flex items-start gap-3 rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2.5 transition hover:border-[var(--clinical-primary)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--clinical-primary)]"
+      aria-label={`${title}. ${subtitle}`}
     >
       <span className="mt-0.5 text-[var(--clinical-primary)]">{icon}</span>
       <span className="min-w-0">

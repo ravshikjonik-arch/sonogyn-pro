@@ -24,6 +24,7 @@ import { LlmClinicalBrain, OllamaProvider } from "@repo/edge-llm";
 import type { BrainLike } from "@repo/edge-llm";
 
 import { lexiconKnowledgePacks } from "@repo/knowledge-bus/lexicon";
+import { mecPack } from "@repo/contraception-engine";
 
 import { wireClinicalBrainVision } from "@/lib/ai/brain-vision";
 
@@ -68,6 +69,7 @@ function attachLexiconPacks(bus: KnowledgeBus): number {
 function build(): Bundle {
   const bus = createClinicalKnowledgeBus(FMF_KNOWLEDGE_CHUNKS as never);
   attachLexiconPacks(bus);
+  bus.registerPack(mecPack() as never);
   const brain = new ClinicalBrain(bus);
   wireClinicalBrainVision(brain);
 

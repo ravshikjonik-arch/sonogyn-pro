@@ -22,6 +22,12 @@ const GROUPS: DomainHubGroup[] = [
         description: "Препараты для практики",
       },
       {
+        href: "/tools/contraception",
+        title: "Контрацепция · MEC / SPR",
+        description: "Подбор метода, пропуск КОК, исключение беременности",
+        primary: true,
+      },
+      {
         href: "/tools/consensus",
         title: "Международные стандарты",
         description: "Консенсусы: комнаты, калькуляторы, статусы",

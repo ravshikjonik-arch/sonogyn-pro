@@ -47,6 +47,7 @@ import {
   Microscope,
   RotateCcw,
   Search,
+  Shield,
   Sparkles,
   Stethoscope,
 } from "lucide-react";
@@ -334,6 +335,42 @@ export function AmbulatoryVisitClient() {
                 onClick={() => router.push("/tools/refs/guidelines")}
               />
             </div>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-semibold text-[var(--clinical-foreground-muted)]">Справочники на приёме</h2>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              <li>
+                <Link
+                  href="/tools/contraception"
+                  className="flex items-center gap-3 rounded-2xl border border-[var(--clinical-primary)]/35 bg-[var(--clinical-primary-muted)]/30 px-4 py-3 transition hover:bg-[var(--clinical-primary-muted)]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--clinical-primary)]"
+                >
+                  <Shield className="h-5 w-5 shrink-0 text-[var(--clinical-primary-deep)]" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">Контрацепция · MEC</span>
+                    <span className="mt-0.5 block text-xs text-[var(--clinical-foreground-muted)]">
+                      Метод по состоянию · пропуск КОК
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tools/calc/appointment"
+                  className="flex items-center gap-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-4 py-3 transition hover:bg-[var(--clinical-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--clinical-primary)]"
+                >
+                  <ClipboardList className="h-5 w-5 shrink-0 text-[var(--clinical-foreground-muted)]" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">Стол приёма</span>
+                    <span className="mt-0.5 block text-xs text-[var(--clinical-foreground-muted)]">
+                      Калькуляторы и частые инструменты
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden />
+                </Link>
+              </li>
+            </ul>
           </section>
 
           <section className="space-y-2">

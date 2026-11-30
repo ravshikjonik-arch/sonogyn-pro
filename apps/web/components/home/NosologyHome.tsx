@@ -52,6 +52,7 @@ const groups: Group[] = [
     rows: [
       { title: "O-RADS US", detail: "Комната придатков", href: "/tools/o-rads" },
       { title: "IOTA", detail: "Простые правила и ADNEX", href: "/tools/calc/rads/iota" },
+      { title: "Контрацепция MEC", detail: "Подбор метода на приёме", href: "/tools/contraception" },
       { title: "Калькуляторы", detail: "Эндометрий, POP-Q, шейка", href: "/tools/calc/gyn" },
       { title: "Нозологии", detail: "Миома, эндометрий, яичник", href: "/tools/refs/nosologies" },
       { title: "FIGO · миома", detail: "Тип узла на схеме матки", href: "/tools/mapping/uterus" },
@@ -78,7 +79,10 @@ const groups: Group[] = [
   {
     title: "Аптека",
     icon: Pill,
-    rows: [{ title: "Аптека врача", detail: "Препараты для практики", href: "/tools/pharmacy" }],
+    rows: [
+      { title: "Аптека врача", detail: "Препараты для практики", href: "/tools/pharmacy" },
+      { title: "Контрацепция · MEC", detail: "MEC и SPR на приёме", href: "/tools/contraception" },
+    ],
   },
 ];
 

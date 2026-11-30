@@ -36,7 +36,7 @@ export const TOOLS_HOME_DOMAINS = [
   {
     href: "/tools/gynecology",
     title: "Гинекология",
-    description: "O-RADS, FIGO, эндометрий, шейка, эластография, нозологии",
+    description: "O-RADS, FIGO, контрацепция MEC, эндометрий, шейка, нозологии",
     accent: "from-rose-500 to-pink-400",
   },
   {
@@ -240,6 +240,13 @@ export const GYNECOLOGY_GROUPS: DomainHubGroup[] = [
         title: "Помощник гинеколога",
         description: "Нозология, анализы, УЗИ",
         badge: "AI",
+      },
+      {
+        href: "/tools/contraception",
+        title: "Контрацепция · MEC / SPR",
+        description: "Категории приемлемости «метод × состояние», беременность исключена, пропуск КОК",
+        primary: true,
+        badge: "MEC",
       },
     ],
   },

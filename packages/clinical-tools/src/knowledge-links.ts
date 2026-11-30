@@ -46,6 +46,20 @@ const NOSOLOGY_LINKS: Record<string, KnowledgeLink[]> = {
     { kind: "guideline", title: "КР · миома матки", href: "/tools/refs/guidelines" },
     { kind: "quiz", title: "Exam set-pieces · myometrium", href: "/tools/refs/exam-set-pieces" },
   ],
+  contraception: [
+    {
+      kind: "tool",
+      title: "MEC · контрацепция",
+      href: "/tools/contraception",
+      description: "Категории приемлемости, SPR: беременность / пропуск КОК",
+    },
+    {
+      kind: "tool",
+      title: "Локальный клинический мозг",
+      href: "/ai/consultants/brain",
+      description: "Цитаты из пака MEC по запросу",
+    },
+  ],
   adenomyosis: [
     { kind: "tool", title: "IDEA · эндометриоз", href: "/tools/mapping/endometriosis" },
     { kind: "calculator", title: "Эндометрий · ISUOG", href: "/tools/calc/gyn/endometrium" },

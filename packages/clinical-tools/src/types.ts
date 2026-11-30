@@ -63,7 +63,8 @@ export type MobileToolAction =
   | "acr_rads_hub"
   | "figo_uterus_hub"
   | "isuog_ob_hub"
-  | "gyn_us_morphology_hub";
+  | "gyn_us_morphology_hub"
+  | "contraception_hub";
 
 export type ClinicalTool = {
   id: string;

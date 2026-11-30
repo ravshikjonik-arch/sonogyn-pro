@@ -90,6 +90,7 @@ const navGroups: { title: string; items: { href: string; label: string; icon: ty
       { href: "/tools/o-rads", label: "O-RADS US", icon: ScanLine },
       { href: "/ai/consultants/gynecology", label: "Помощник гинеколога", icon: HandHeart },
       { href: "/tools/calc/gyn", label: "Кальк. гинекологии", icon: Calculator },
+      { href: "/tools/contraception", label: "Контрацепция · MEC", icon: Shield },
     ],
   },
   {
@@ -115,6 +116,7 @@ const navGroups: { title: string; items: { href: string; label: string; icon: ty
     title: "Справочник",
     items: [
       { href: "/tools/pharmacy", label: "Аптека врача", icon: Pill },
+      { href: "/tools/contraception", label: "Контрацепция · MEC", icon: Shield },
       { href: "/tools/refs", label: "Практика", icon: BookMarked },
       { href: "/tools/refs/guidelines", label: "КР и приказы", icon: FileText },
       { href: "/tools/refs/norms", label: "Клин. нормы", icon: BookOpen },

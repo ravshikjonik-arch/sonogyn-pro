@@ -144,6 +144,7 @@ const nextConfig: NextConfig = {
     "@repo/fmf",
     "@repo/obstetric-engine",
     "@repo/medical-calculations",
+    "@repo/contraception-engine",
     "@repo/report-engine",
     "@repo/education-quiz",
     "@repo/evidence-retrieval",

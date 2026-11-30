@@ -6,6 +6,28 @@ export const metadata = calculatorPageMetadata("/tools/calc/gyn");
 
 const GROUPS: DomainHubGroup[] = [
   {
+    title: "Приём АГ",
+    cards: [
+      {
+        href: "/tools/contraception",
+        title: "Контрацепция · MEC / SPR",
+        description: "Категории метода, пропуск КОК, беременность исключена",
+        primary: true,
+        badge: "MEC",
+      },
+      {
+        href: "/tools/pharmacy",
+        title: "Аптека врача",
+        description: "Безопасность препаратов",
+      },
+      {
+        href: "/tools/calc/appointment",
+        title: "Стол приёма",
+        description: "Все калькуляторы и справочники приёма",
+      },
+    ],
+  },
+  {
     title: "Срок и риски",
     cards: [
       {

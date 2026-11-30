@@ -193,6 +193,9 @@ export function openClinicalToolAction(navigation: ClinicalToolNav, action: Mobi
     case "gyn_us_morphology_hub":
       void WebBrowser.openBrowserAsync(webAppUrl("/tools/gyn-us-morphology"));
       return;
+    case "contraception_hub":
+      void WebBrowser.openBrowserAsync(webAppUrl("/tools/contraception"));
+      return;
     default:
       return;
   }

@@ -232,6 +232,9 @@ export default function ToolsScreen({ navigation, route }: ToolsTabScreenProps) 
           <Pressable style={styles.domainChip} onPress={() => void openWebPath("/tools/pharmacy")}>
             <Text style={styles.domainChipText}>Аптека</Text>
           </Pressable>
+          <Pressable style={styles.domainChip} onPress={() => openClinicalToolAction(navigation, "contraception_hub")}>
+            <Text style={styles.domainChipText}>MEC</Text>
+          </Pressable>
           <Pressable style={styles.domainChip} onPress={() => void openWebPath("/tools/calc/ob")}>
             <Text style={styles.domainChipText}>Кальк. Б</Text>
           </Pressable>

@@ -33,6 +33,11 @@ export const PLATFORM_QUICK_LINKS: PlatformQuickLink[] = [
     subtitle: "Быстрый чек-лист приёма АГ · нормы · итог для врача",
   },
   {
+    href: "/tools/contraception",
+    title: "Контрацепция · MEC / SPR",
+    subtitle: "Категории метода по состоянию, пропуск КОК, исключение беременности",
+  },
+  {
     href: "/tools/o-rads",
     title: "O-RADS US",
     subtitle: "Комната: калькулятор · IOTA · эхограммы · протокол",
@@ -65,6 +70,6 @@ export const PLATFORM_QUICK_LINKS: PlatformQuickLink[] = [
   {
     href: "/tools/gynecology",
     title: "Хаб гинекологии",
-    subtitle: "O-RADS, FIGO, эндометрий, шейка матки, эластография",
+    subtitle: "O-RADS, FIGO, контрацепция MEC, эндометрий, шейка матки",
   },
 ];
