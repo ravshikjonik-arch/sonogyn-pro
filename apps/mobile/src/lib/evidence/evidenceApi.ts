@@ -72,8 +72,8 @@ const PROVIDER_LABEL: Record<string, string> = {
 };
 
 export const CORPUS_MODE_LABELS: Record<MobileEvidenceCorpusMode, string> = {
-  all: "Все источники",
-  rf_kr: "КР МЗ РФ",
+  all: "КР РФ → международные",
+  rf_kr: "Только КР МЗ РФ",
   rf_npa: "НПА / приказы",
   rf_all: "КР + НПА РФ",
   rcog: "RCOG Green-top",
@@ -139,7 +139,7 @@ export async function askEvidenceAssistant(
     body: JSON.stringify({
       query,
       useLlm: true,
-      corpusMode: options?.corpusMode ?? "rf_kr",
+      corpusMode: options?.corpusMode ?? "all",
     }),
   });
   const data = (await res.json().catch(() => null)) as MobileAssistantAnswer & { error?: string };
@@ -154,7 +154,7 @@ export async function searchEvidence(
   const params = new URLSearchParams({
     q: query,
     limit: "20",
-    corpusMode: options?.corpusMode ?? "rf_kr",
+    corpusMode: options?.corpusMode ?? "all",
   });
   const res = await fetch(`${apiBase()}/api/evidence/search?${params.toString()}`, {
     headers: await authHeaders(),

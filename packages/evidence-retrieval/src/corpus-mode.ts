@@ -2,12 +2,42 @@ import type { EvidenceCorpusMode, EvidenceProviderId } from "./types";
 
 /** UI / API labels for corpus modes. */
 export const EVIDENCE_CORPUS_MODE_LABELS: Record<EvidenceCorpusMode, string> = {
-  all: "Все источники",
-  rf_kr: "КР МЗ РФ",
+  all: "Сначала КР РФ, затем международные",
+  rf_kr: "Только КР МЗ РФ",
   rf_npa: "НПА / приказы",
   rf_all: "КР + НПА РФ",
   rcog: "RCOG Green-top",
 };
+
+/** Слой 1 — РФ: КР, НПА в vault, ГРЛС, Росздравнадзор, vault. */
+export const RF_EVIDENCE_LAYER_PROVIDERS: EvidenceProviderId[] = [
+  "kr_mz_rf",
+  "rf_regulation",
+  "medical_vault",
+  "grls",
+  "roszdravnadzor",
+  "static_corpus",
+];
+
+/** Слой 2 — международная доказательная база (после КР РФ). */
+export const INTL_EVIDENCE_LAYER_PROVIDERS: EvidenceProviderId[] = [
+  "pubmed",
+  "europe_pmc",
+  "cochrane",
+  "openalex",
+  "doaj",
+  "semantic_scholar",
+  "clinical_trials",
+  "epistemonikos",
+  "who",
+  "nice",
+  "ema",
+  "rcog",
+];
+
+export function isLayeredCorpusMode(mode?: EvidenceCorpusMode): boolean {
+  return mode === "all";
+}
 
 export const EVIDENCE_CORPUS_MODES: EvidenceCorpusMode[] = [
   "all",
@@ -37,9 +67,10 @@ export function shelvesForCorpusMode(mode?: EvidenceCorpusMode): string[] | unde
 export function providersForCorpusMode(mode?: EvidenceCorpusMode): EvidenceProviderId[] | undefined {
   switch (mode) {
     case "rf_kr":
+      return ["kr_mz_rf", "rf_regulation", "medical_vault"];
     case "rf_npa":
     case "rf_all":
-      return ["kr_mz_rf", "rf_regulation"];
+      return ["kr_mz_rf", "rf_regulation", "medical_vault", "grls", "roszdravnadzor"];
     case "rcog":
       return ["rcog"];
     default:
@@ -61,7 +92,7 @@ export function emptyCorpusMessage(query: string, mode?: EvidenceCorpusMode): st
     const hint =
       mode === "rcog"
         ? `RCOG — UK ориентир; для РФ сверьте КР Минздрава. Или откройте хаб /tools/refs/rcog-green-top.`
-        : `Уточните формулировку или переключитесь на «Все источники».`;
+        : `Уточните формулировку или выберите «Сначала КР РФ, затем международные».`;
     return (
       `В режиме «${label}» по запросу «${query}» релевантных документов не найдено. ` +
       `Ответ не сформирован — нет данных в выбранном корпусе. ` +

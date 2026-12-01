@@ -102,7 +102,7 @@ function formatEvidenceFetchError(status: number, message: string): string {
 }
 
 const CORPUS_HINT: Record<EvidenceCorpusMode, string> = {
-  all: "PubMed, Cochrane, КР МЗ РФ, WHO/NICE, RCOG и др.",
+  all: "Сначала КР и НПА РФ; затем PubMed, Cochrane, WHO/NICE и др. — порядок в выдаче сохраняется.",
   rf_kr: "Только клинические рекомендации МЗ РФ — со ссылкой на раздел.",
   rf_npa: "Приказы ДЗМ / МЗ РФ (НПА).",
   rf_all: "КР + приказы + протоколы РФ (без PubMed).",
@@ -354,7 +354,7 @@ export function EvidenceAssistantWorkspace() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [rateLimitHint, setRateLimitHint] = useState<string | null>(null);
   const [translateToRussian, setTranslateToRussian] = useState(true);
-  const [corpusMode, setCorpusMode] = useState<EvidenceCorpusMode>("rf_kr");
+  const [corpusMode, setCorpusMode] = useState<EvidenceCorpusMode>("all");
 
   const loadBookmarks = useCallback(async () => {
     try {

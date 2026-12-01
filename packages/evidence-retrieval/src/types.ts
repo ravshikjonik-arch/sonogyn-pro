@@ -53,7 +53,7 @@ export type EvidenceLevel = "I" | "II" | "III" | "IV" | "V";
 
 /**
  * Corpus mode for IQDOC-like RF navigation + international shelves.
- * - all: default multi-provider search
+ * - all: layered search — КР/НПА РФ first, then PubMed & intl (doctor can pick rf_kr only)
  * - rf_kr: clinical recommendations МЗ РФ only
  * - rf_npa: orders / НПА (ДЗМ, МЗ РФ)
  * - rf_all: КР + НПА + protocols (RF shelf group)

@@ -321,9 +321,9 @@ export function ClinicalBrainClient() {
                     color: "var(--clinical-foreground, #e8ecf3)",
                   }}
                 >
-                  <option value="auto">Авто</option>
-                  <option value="all">Международный</option>
-                  <option value="rf_kr">КР МЗ РФ</option>
+                  <option value="auto">Авто (сначала КР РФ)</option>
+                  <option value="all">КР РФ + международные</option>
+                  <option value="rf_kr">Только КР МЗ РФ</option>
                 </select>
                 {vaultOn === true ? (
                   <span title="Medical vault в цепочке" style={{ fontSize: 9, opacity: 0.85 }}>

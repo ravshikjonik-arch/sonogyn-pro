@@ -18,7 +18,13 @@ import { emaAdapter, niceAdapter, rfRegulationAdapter, whoAdapter } from "./adap
 import { rcogAdapter } from "./adapters/rcog.adapter";
 import { enrichRecordsWithCrossref } from "./adapters/crossref.adapter";
 import type { EvidenceAdapter } from "./adapters/types";
-import { emptyCorpusMessage, providersForCorpusMode } from "./corpus-mode";
+import {
+  emptyCorpusMessage,
+  INTL_EVIDENCE_LAYER_PROVIDERS,
+  isLayeredCorpusMode,
+  providersForCorpusMode,
+  RF_EVIDENCE_LAYER_PROVIDERS,
+} from "./corpus-mode";
 import { dedupeEvidenceRecords } from "./dedup";
 import { createMemoryCacheStore } from "./infra/cache";
 import { buildRulesClaims, withClaims } from "./claims";
@@ -125,10 +131,84 @@ export type SearchOrchestratorOptions = {
   enrichCrossref?: boolean;
 };
 
+async function runAdapterBatch(
+  query: EvidenceSearchQuery,
+  adapters: EvidenceAdapter[],
+  ctx: { config: RetrievalConfig; cache: CacheStore; signal?: AbortSignal },
+  timeoutMs: number,
+): Promise<ProviderSearchResult[]> {
+  const batchCtx = { ...ctx, config: { ...ctx.config, adapterTimeoutMs: timeoutMs } };
+  return Promise.all(adapters.map((adapter) => runAdapterWithTimeout(adapter, query, batchCtx)));
+}
+
+/** Слой 1: КР/НПА РФ (локальный каталог, быстро). Слой 2: PubMed и международные. */
+async function searchEvidenceLayered(
+  query: EvidenceSearchQuery,
+  options: SearchOrchestratorOptions,
+): Promise<UnifiedSearchResult> {
+  const config: RetrievalConfig = {
+    adapterTimeoutMs: 8000,
+    maxRecordsPerProvider: 12,
+    ncbiApiKey: options.config?.ncbiApiKey,
+    ncbiBaseUrl: options.config?.ncbiBaseUrl,
+    semanticScholarApiKey: options.config?.semanticScholarApiKey,
+    crossrefMailto: options.config?.crossrefMailto,
+    enabledProviders: options.config?.enabledProviders,
+    ...options.config,
+  };
+  const cache = options.cache ?? createMemoryCacheStore();
+  const ctx = { config, cache, signal: options.signal };
+
+  const rfSet = new Set(RF_EVIDENCE_LAYER_PROVIDERS);
+  const intlSet = new Set(INTL_EVIDENCE_LAYER_PROVIDERS);
+  const rfAdapters = ALL_ADAPTERS.filter((a) => rfSet.has(a.id));
+  const intlAdapters = ALL_ADAPTERS.filter((a) => intlSet.has(a.id));
+
+  const [rfSettled, intlSettled] = await Promise.all([
+    runAdapterBatch(query, rfAdapters, ctx, 6000),
+    runAdapterBatch(query, intlAdapters, ctx, 9000),
+  ]);
+  const settled = [...rfSettled, ...intlSettled];
+
+  let allRecords = settled.flatMap((r) => r.records);
+  const totalBeforeDedup = allRecords.length;
+
+  if (options.enrichCrossref !== false) {
+    allRecords = await enrichRecordsWithCrossref(allRecords, ctx);
+  }
+
+  const deduped = dedupeEvidenceRecords(allRecords);
+  const ranked = rankEvidenceRecords(deduped, {
+    maxAgeYears: query.maxAgeYears,
+    preferHighEvidence: query.preferHighEvidence,
+    prioritizeRfLayer: true,
+  });
+
+  const limit = query.limit ?? 25;
+  const krQuota = Math.min(12, limit);
+  const rfRecords = ranked.filter((r) => rfSet.has(r.provider));
+  const intlRecords = ranked.filter((r) => intlSet.has(r.provider));
+  const head = [...rfRecords.slice(0, krQuota), ...intlRecords];
+  const tail = ranked.filter((r) => !head.some((h) => h.id === r.id));
+  const merged = [...head, ...tail].slice(0, limit);
+
+  return {
+    query: query.query,
+    records: merged,
+    providers: settled,
+    totalBeforeDedup,
+    searchedAt: new Date().toISOString(),
+  };
+}
+
 export async function searchEvidenceUnified(
   query: EvidenceSearchQuery,
   options: SearchOrchestratorOptions = {},
 ): Promise<UnifiedSearchResult> {
+  if (isLayeredCorpusMode(query.corpusMode)) {
+    return searchEvidenceLayered(query, options);
+  }
+
   const config: RetrievalConfig = {
     adapterTimeoutMs: 8000,
     maxRecordsPerProvider: 12,
@@ -220,17 +300,26 @@ export function synthesizeEvidenceAnswer(
   }
 
   if (guidelines.length > 0) {
-    recommendations.push(`Ориентируйтесь на действующие КР/НПА (${guidelines.length} найдено) — см. разделы в цитатах.`);
+    recommendations.push(`Приоритет для РФ: действующие КР/НПА (${guidelines.length}) — см. разделы в цитатах.`);
   }
 
   if (recommendations.length === 0 && citations.length > 0) {
-    recommendations.push("Используйте цитированные источники для принятия решения; приоритет — обзоры и КР.");
+    recommendations.push(
+      resolvedMode === "all"
+        ? "Сначала сверьте с КР МЗ РФ; международные публикации — второй слой для сравнения."
+        : "Используйте цитированные источники; приоритет — КР и систематические обзоры.",
+    );
   }
+
+  const layerNote =
+    resolvedMode === "all" && citations.length > 0
+      ? "Порядок: сначала КР/НПА РФ, затем международные источники (выбор корпуса — врачом).\n\n"
+      : "";
 
   const summary =
     citations.length === 0
       ? emptyCorpusMessage(query, resolvedMode)
-      : `По запросу «${query}» найдено ${citations.length} релевантных источников (${gradeLabel}).\n\nКлючевые источники:\n${topSummaries}`;
+      : `${layerNote}По запросу «${query}» найдено ${citations.length} релевантных источников (${gradeLabel}).\n\nКлючевые источники:\n${topSummaries}`;
 
   const sourcesUsed: AssistantAnswer["sourcesUsed"] = {};
   for (const p of searchResult.providers) {

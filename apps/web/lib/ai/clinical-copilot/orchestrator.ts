@@ -43,10 +43,12 @@ export type ClinicalCopilotEvidenceMeta = {
 };
 
 export function inferCorpusMode(query: string): EvidenceCorpusMode {
-  const q = query.toLowerCase();
-  if (/(?:мз\s*рф|клиническ\w*\s+рекоменд|кр\s*рф|росздрав|grls|россия)/i.test(q)) return "rf_kr";
-  if (/(?:pubmed|cochrane|who|nice|ema|europe\s*pmc|стать)/i.test(q)) return "all";
-  return "all";
+  if (/(?:pubmed|cochrane|who|nice|ema|europe\s*pmc|международн|стать\w*\s+в\s+pubmed)/i.test(query)) {
+    return "all";
+  }
+  if (/(?:rcog|green[\s-]?top|uk\s+guideline)/i.test(query)) return "rcog";
+  if (/(?:приказ|дзм|нпа)/i.test(query)) return "rf_npa";
+  return "rf_kr";
 }
 
 function mapEvidenceRecordsToCitations(records: EvidenceRecord[]): CalcContract["citations"] {
@@ -144,7 +146,7 @@ function appendEvidenceBlock(reply: string, answer: AssistantAnswer, registryLin
   const parts = [reply];
   if (answer.summary?.trim()) {
     parts.push(
-      "\n\n— Evidence (PubMed, Europe PMC, КР, vault) —\n" +
+      "\n\n— Evidence (сначала КР МЗ РФ, при выборе «международный» — PubMed и др.) —\n" +
         answer.summary.trim() +
         `\n\nСила доказательств: ${answer.gradeLabel}.`,
     );
@@ -164,6 +166,7 @@ export async function enrichBrainTurnWithEvidence(
   opts: { corpusMode?: EvidenceCorpusMode; useLlm?: boolean } = {},
 ): Promise<{ turn: CopilotBrainTurn; evidence: ClinicalCopilotEvidenceMeta }> {
   const corpusMode = opts.corpusMode ?? inferCorpusMode(query);
+  /** Brain + Evidence: rules-first для стабильности на Vercel; LLM — только по флагу. */
   const useLlm = Boolean(opts.useLlm);
   const answer = await fetchEvidenceAnswer(query, corpusMode, useLlm);
   const registryLines = registryHintsForQuery(query);

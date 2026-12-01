@@ -3,7 +3,9 @@
  * Синхронизация метаданных КР из официального «Рубрикатора КР» (apicr.minzdrav.gov.ru).
  * Только заголовки, МКБ и ссылки — без текста рекомендаций.
  *
- * Usage: node scripts/sync-rubricator-kr.mjs
+ * Usage:
+ *   node scripts/sync-rubricator-kr.mjs          # все главы МКБ (~718 взрослые)
+ *   node scripts/sync-rubricator-kr.mjs --scope obgyn  # N,O,C,Z фильтр (legacy ~91)
  */
 
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -19,11 +21,19 @@ const PREVIEW_BASE = "https://cr.minzdrav.gov.ru/preview-cr";
 const AGE_ADULT = 1;
 const CONCURRENCY = 12;
 
-/** Корневые главы МКБ для обхода */
-const ROOT_CHAPTER_CODES = ["N00-N99", "O00-O99", "C00-D48", "Z00-Z99"];
+/** Корневые главы МКБ для режима --scope obgyn */
+const OBGYN_SCOPE_CHAPTER_CODES = ["N00-N99", "O00-O99", "C00-D48", "Z00-Z99"];
 
-/** Доп. фильтр по mkblnk для C/Z (весь N и O берём целиком) */
+/** Доп. фильтр по mkblnk для C/Z в режиме obgyn */
 const EXTRA_MKB_PREFIXES = ["C50", "Z30", "Z31", "Z32", "Z33", "Z34", "Z35", "Z36", "Z37", "Z38", "Z39"];
+
+const scopeArg = process.argv.find((a) => a.startsWith("--scope"));
+const SYNC_SCOPE = scopeArg?.includes("=")
+  ? scopeArg.split("=")[1]
+  : process.argv.includes("--scope")
+    ? process.argv[process.argv.indexOf("--scope") + 1]
+    : "full";
+const OBGYN_ONLY = SYNC_SCOPE === "obgyn";
 
 async function fetchJson(url) {
   const res = await fetch(url, {
@@ -55,6 +65,7 @@ function inferChapter(mkblnk, name) {
 }
 
 function shouldIncludeClinrec(rec, rootChapterCode) {
+  if (!OBGYN_ONLY) return true;
   const mkblnk = (rec.mkblnk || rec.mkb || "").trim();
   if (rootChapterCode === "N00-N99" || rootChapterCode === "O00-O99") {
     return true;
@@ -146,22 +157,21 @@ async function collectFromChapter(rootItem) {
 }
 
 async function main() {
+  console.log(`Режим синка: ${OBGYN_ONLY ? "obgyn (N,O,C,Z)" : "full (все главы МКБ)"}`);
   console.log("Загрузка корня МКБ-дерева…");
   const root = await fetchJson(treeUrl(""));
 
   const all = new Map();
 
-  for (const chapterCode of ROOT_CHAPTER_CODES) {
-    const chapter = root.items?.find((i) => i.code === chapterCode);
-    if (!chapter) {
-      console.warn(`Глава ${chapterCode} не найдена, пропуск.`);
-      continue;
-    }
+  const chapters = OBGYN_ONLY
+    ? OBGYN_SCOPE_CHAPTER_CODES.map((code) => root.items?.find((i) => i.code === code)).filter(Boolean)
+    : (root.items ?? []).filter((i) => i && (i.crcount > 0 || i.items?.length));
 
+  for (const chapter of chapters) {
+    if (!chapter?.id) continue;
     console.log(`Обход ${chapter.code} (${chapter.name}), ожидается ~${chapter.crcount} КР…`);
     const items = await collectFromChapter(chapter);
     console.log(`  → собрано ${items.length} уникальных КР`);
-
     for (const g of items) {
       all.set(g.id, g);
     }
@@ -186,7 +196,8 @@ async function main() {
       acc[g.specialty] = (acc[g.specialty] || 0) + 1;
       return acc;
     }, {}),
-    chapters: ROOT_CHAPTER_CODES,
+    scope: OBGYN_ONLY ? "obgyn" : "full",
+    chapters: chapters.map((c) => c.code),
   };
   writeFileSync(OUT_META, `${JSON.stringify(meta, null, 2)}\n`, "utf8");
 

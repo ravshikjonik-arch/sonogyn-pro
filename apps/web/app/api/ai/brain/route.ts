@@ -6,6 +6,7 @@ import { getMedicalVaultStatus } from "@/lib/evidence/medical-vault-search";
 import {
   enrichBrainTurnWithEvidence,
   enrichBrainTurnWithRegistryHints,
+  inferCorpusMode,
   shouldAttachRegistryHints,
   shouldEnrichWithEvidence,
   type CopilotBrainTurn,
@@ -118,7 +119,7 @@ export async function POST(request: Request) {
     let evidenceMeta;
     if (evidenceOn && shouldEnrichWithEvidence(turn, text, true)) {
       const enriched = await enrichBrainTurnWithEvidence(turn, text, {
-        corpusMode,
+        corpusMode: corpusMode ?? inferCorpusMode(text),
         useLlm: useLlmEvidence,
       });
       turn = enriched.turn;

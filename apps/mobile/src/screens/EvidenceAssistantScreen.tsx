@@ -107,7 +107,7 @@ export default function EvidenceAssistantScreen({ navigation }: Props) {
   const [bookmarkIds, setBookmarkIds] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<MobileEvidenceHistoryRow[]>([]);
   const [rateLimitHint, setRateLimitHint] = useState<string | null>(null);
-  const [corpusMode, setCorpusMode] = useState<MobileEvidenceCorpusMode>("rf_kr");
+  const [corpusMode, setCorpusMode] = useState<MobileEvidenceCorpusMode>("all");
 
   const refreshMeta = useCallback(() => {
     void listEvidenceBookmarks()

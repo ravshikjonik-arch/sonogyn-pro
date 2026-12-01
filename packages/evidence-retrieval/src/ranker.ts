@@ -15,19 +15,31 @@ const TYPE_WEIGHT: Record<EvidenceRecordType, number> = {
 
 const PROVIDER_BOOST: Partial<Record<EvidenceRecord["provider"], number>> = {
   cochrane: 0.08,
-  kr_mz_rf: 0.07,
+  kr_mz_rf: 0.12,
+  rf_regulation: 0.09,
   rcog: 0.06,
-  /** Curated vault (pgvector); below KR/Cochrane so hybrid does not crowd out guidelines. */
-  medical_vault: 0.05,
+  /** Curated vault (pgvector); ниже КР, выше PubMed в РФ-профиле. */
+  medical_vault: 0.07,
   static_corpus: 0.06,
+  grls: 0.05,
+  roszdravnadzor: 0.04,
   pubmed: 0.03,
   europe_pmc: 0.03,
   semantic_scholar: 0.02,
 };
 
+const RF_LAYER_PROVIDERS = new Set<EvidenceRecord["provider"]>([
+  "kr_mz_rf",
+  "rf_regulation",
+  "medical_vault",
+  "grls",
+  "roszdravnadzor",
+  "static_corpus",
+]);
+
 export function rankEvidenceRecords(
   records: EvidenceRecord[],
-  options?: { maxAgeYears?: number; preferHighEvidence?: boolean },
+  options?: { maxAgeYears?: number; preferHighEvidence?: boolean; prioritizeRfLayer?: boolean },
 ): EvidenceRecord[] {
   const nowYear = new Date().getFullYear();
   const maxAge = options?.maxAgeYears ?? 15;
@@ -51,6 +63,9 @@ export function rankEvidenceRecords(
       if (record.abstract) score += 0.04;
       if (record.isOpenAccess) score += 0.02;
       score += PROVIDER_BOOST[record.provider] ?? 0;
+      if (options?.prioritizeRfLayer && RF_LAYER_PROVIDERS.has(record.provider)) {
+        score += 0.06;
+      }
 
       return { ...record, relevanceScore: Math.min(1, Math.max(0, score)) };
     })

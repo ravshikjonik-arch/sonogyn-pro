@@ -1,17 +1,36 @@
 {
-  "syncedAt": "2026-06-03T21:12:33.977Z",
+  "syncedAt": "2026-12-01T12:15:54.691Z",
   "source": "https://cr.minzdrav.gov.ru/",
   "api": "https://apicr.minzdrav.gov.ru/api.ashx",
-  "total": 91,
+  "total": 596,
   "bySpecialty": {
-    "obgyn": 47,
-    "obstetrics": 41,
-    "mammology": 3
+    "general": 513,
+    "obgyn": 43,
+    "obstetrics": 36,
+    "mammology": 4
   },
+  "scope": "full",
   "chapters": [
+    "A00-B99",
+    "C00-D48",
+    "D50-D89",
+    "E00-E90",
+    "F00-F99",
+    "G00-G99",
+    "H00-H59",
+    "H60-H95",
+    "I00-I99",
+    "J00-J99",
+    "K00-K93",
+    "L00-L99",
+    "M00-M99",
     "N00-N99",
     "O00-O99",
-    "C00-D48",
+    "P00-P96",
+    "Q00-Q99",
+    "R00-R99",
+    "S00-T98",
+    "V01-Y98",
     "Z00-Z99"
   ]
 }
