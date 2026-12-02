@@ -67,7 +67,11 @@ export async function GET(request: Request) {
 
   if (!canSeeDetails(request)) {
     return NextResponse.json(
-      { status: ok ? "ok" : "degraded", time: new Date().toISOString() },
+      {
+        status: ok ? "ok" : "degraded",
+        time: new Date().toISOString(),
+        sentryConfigured: isSentryEnabled(),
+      },
       { status: ok ? 200 : 503, headers: NO_STORE },
     );
   }

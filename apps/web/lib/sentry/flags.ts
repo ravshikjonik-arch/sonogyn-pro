@@ -1,10 +1,24 @@
-/** Sentry / GlitchTip — opt-in via SENTRY_ENABLED + DSN. */
+function readSentryFlag(): string {
+  return (
+    process.env.SENTRY_ENABLED?.trim().toLowerCase() ||
+    process.env.NEXT_PUBLIC_SENTRY_ENABLED?.trim().toLowerCase() ||
+    ""
+  );
+}
+
+/**
+ * Sentry / GlitchTip.
+ * Explicit SENTRY_ENABLED=0/false stays off.
+ * A browser bundle cannot read server-only SENTRY_ENABLED, so NEXT_PUBLIC_SENTRY_DSN
+ * alone is enough to report. Server-only SENTRY_DSN still needs SENTRY_ENABLED=1.
+ */
 export function isSentryEnabled(): boolean {
-  const flag = process.env.SENTRY_ENABLED?.trim().toLowerCase();
-  const enabled = flag === "1" || flag === "true";
-  const dsn =
-    process.env.SENTRY_DSN?.trim() || process.env.NEXT_PUBLIC_SENTRY_DSN?.trim();
-  return enabled && Boolean(dsn);
+  const dsn = resolveSentryDsn();
+  if (!dsn) return false;
+  const flag = readSentryFlag();
+  if (flag === "0" || flag === "false" || flag === "off") return false;
+  if (flag === "1" || flag === "true" || flag === "on") return true;
+  return Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN?.trim());
 }
 
 export function resolveSentryDsn(): string | undefined {
@@ -72,8 +86,11 @@ export const SENTRY_CLINICAL_ROUTE_DENYLIST = [
   /^\/api\/copilot(\/|$)/,
   /^\/api\/dicom(\/|$)/,
   /^\/api\/profile(\/|$)/,
+  /^\/api\/protocol(\/|$)/,
   /^\/cases(\/|$)/,
   /^\/patients(\/|$)/,
+  /^\/protocol(\/|$)/,
+  /^\/protocols(\/|$)/,
   /^\/workspace(\/|$)/,
   /^\/profile(\/|$)/,
   /^\/tools\/imaging(\/|$)/,

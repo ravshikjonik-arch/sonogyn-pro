@@ -73,14 +73,37 @@ const PII_KEY_FRAGMENTS = [
   "form_data",
   "user_input",
   "query_string",
+  "first_name",
+  "last_name",
+  "middle_name",
+  "patronymic",
+  "fio",
+  "complaint",
+  "anamnesis",
+  "findings",
+  "impression",
+  "indication",
+  "symptom",
+  "clinical_text",
+  "free_text",
+  "narrative",
+  "address",
+  "comment",
+  "notes",
+  "note",
 ];
 
-/** Patterns in free-text values (signed URLs, JWT, base64 blobs). */
+/** Patterns in free-text values (PHI, signed URLs, JWT, base64 blobs). */
 const VALUE_PATTERNS: RegExp[] = [
   /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
   /https?:\/\/[^\s]*\/storage\/v1\/object\/sign\/[^\s]+/gi,
   /data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]{40,}/gi,
   /[A-Za-z0-9+/=]{200,}/g,
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
+  /(?:\+7|8)[\s\-()]*(?:\d[\s\-()]*){10}\b/g,
+  /\+\d{11,15}\b/g,
+  /\b\d{3}-\d{3}-\d{3}\s\d{2}\b/g,
+  /[А-ЯЁ][а-яё]{1,30}(?:\s+[А-ЯЁ][а-яё]{1,30}){1,2}/g,
 ];
 
 function isSensitiveKey(key: string): boolean {
@@ -195,6 +218,18 @@ export function scrubSentryEvent(event: ErrorEvent, hint: EventHint): ErrorEvent
 
   if (typeof event.message === "string") {
     event.message = scrubStringValue(event.message);
+  }
+
+  const exceptionValues = event.exception?.values;
+  if (exceptionValues) {
+    for (const item of exceptionValues) {
+      if (typeof item.value === "string") item.value = scrubStringValue(item.value);
+    }
+  }
+
+  const logentry = (event as { logentry?: { message?: string } }).logentry;
+  if (logentry && typeof logentry.message === "string") {
+    logentry.message = scrubStringValue(logentry.message);
   }
 
   return event;

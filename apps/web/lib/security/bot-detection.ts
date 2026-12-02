@@ -22,6 +22,10 @@ const MOBILE_AUTH_API_PREFIXES = [
   "/api/auth/mfa/",
   "/api/auth/mobile/",
   "/api/auth/revoke-all-sessions",
+  "/api/auth/phone/",
+  "/api/auth/sms/",
+  "/api/auth/send-code",
+  "/api/auth/verify-code",
 ] as const;
 
 function isMobileStoreClient(request: NextRequest): boolean {

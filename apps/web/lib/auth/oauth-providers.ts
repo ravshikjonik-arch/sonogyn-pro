@@ -35,6 +35,10 @@ export function normalizePhone(raw: string): string {
   if (digits.startsWith("7") && digits.length === 11) {
     return `+${digits}`;
   }
+  // 9001234567 — мобильный РФ без кода страны.
+  if (digits.length === 10 && digits.startsWith("9")) {
+    return `+7${digits}`;
+  }
   if (raw.trim().startsWith("+")) {
     return `+${digits}`;
   }

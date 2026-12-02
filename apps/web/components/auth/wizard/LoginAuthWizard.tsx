@@ -237,17 +237,13 @@ export function LoginAuthWizard({ nextPath }: Props) {
       return;
     }
     const emailForDup = fallbackEmail.trim() || email.trim();
-    if (!emailForDup) {
-      setMessage("Укажите email — код продублируем на почту, если SMS задержится.");
-      return;
-    }
 
     setLoading(true);
     try {
       const result = await postPhoneSendOtp({
         phone: normalizePhone(phone),
         createUser: false,
-        fallbackEmail: emailForDup,
+        ...(emailForDup ? { fallbackEmail: emailForDup } : {}),
         idempotencyKey: crypto.randomUUID(),
         turnstileToken,
       });

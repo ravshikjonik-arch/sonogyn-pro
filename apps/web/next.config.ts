@@ -316,8 +316,12 @@ export default ((): NextConfig => {
 })();
 
 function wrapSentryConfig(config: NextConfig): NextConfig {
-  const enabled = process.env.SENTRY_ENABLED?.trim().toLowerCase();
-  if (enabled !== "1" && enabled !== "true") return config;
+  const flag = process.env.SENTRY_ENABLED?.trim().toLowerCase();
+  if (flag === "0" || flag === "false" || flag === "off") return config;
+  const dsn = process.env.SENTRY_DSN?.trim() || process.env.NEXT_PUBLIC_SENTRY_DSN?.trim();
+  if (!dsn) return config;
+
+  const hasAuthToken = Boolean(process.env.SENTRY_AUTH_TOKEN?.trim());
 
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { withSentryConfig } = require("@sentry/nextjs") as {
@@ -329,7 +333,7 @@ function wrapSentryConfig(config: NextConfig): NextConfig {
     project: process.env.SENTRY_PROJECT,
     authToken: process.env.SENTRY_AUTH_TOKEN,
     silent: !process.env.CI,
-    widenClientFileUpload: true,
+    widenClientFileUpload: hasAuthToken,
     hideSourceMaps: true,
     disableLogger: true,
     automaticVercelMonitors: false,
@@ -337,6 +341,7 @@ function wrapSentryConfig(config: NextConfig): NextConfig {
       name: process.env.SENTRY_RELEASE ?? process.env.VERCEL_GIT_COMMIT_SHA,
     },
     sourcemaps: {
+      disable: !hasAuthToken,
       deleteSourcemapsAfterUpload: true,
     },
   });

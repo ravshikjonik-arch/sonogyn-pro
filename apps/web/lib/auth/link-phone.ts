@@ -84,11 +84,21 @@ export async function verifyLinkPhoneOtp(params: {
     phone_e164: params.phoneE164,
   };
 
-  const { error } = await admin.auth.admin.updateUserById(params.user.id, {
+  let { error } = await admin.auth.admin.updateUserById(params.user.id, {
     phone: phoneDigitsForLookup(params.phoneE164),
     phone_confirm: true,
     user_metadata: patch,
   });
+  if (
+    error &&
+    /phone_provider_disabled|unsupported phone provider|phone signups are disabled|phone provider is disabled/i.test(
+      error.message,
+    )
+  ) {
+    ({ error } = await admin.auth.admin.updateUserById(params.user.id, {
+      user_metadata: patch,
+    }));
+  }
 
   if (error) {
     logError("link-phone: updateUserById failed", error, { context: { userId: params.user.id } });

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 
 import { TelegramService } from "@/services/telegram";
 import { translateAuthError } from "@/lib/auth/translate-auth-error";
-import { createMobileSessionExchange } from "@/lib/auth/mobile-session-exchange";
 import {
   createSupabaseRouteHandlerClient,
   nextJsonWithAuthCookies,
@@ -13,6 +12,12 @@ import { phoneVerifiedMetadataPatch } from "@/lib/auth/phone-verified";
 import { createServiceRoleClient } from "@/utils/supabase/admin";
 
 const PHONE_EMAIL_DOMAIN = "phone.sonogyn.app";
+
+function isSupabasePhoneProviderDisabled(message: string): boolean {
+  return /phone_provider_disabled|unsupported phone provider|phone signups are disabled|phone provider is disabled/i.test(
+    message,
+  );
+}
 
 /** E.164 / Supabase phone → единые цифры для сравнения (79933000070). */
 export function phoneDigitsForLookup(e164: string): string {
@@ -79,22 +84,32 @@ export async function ensurePhoneAuthUser(params: {
   }
 
   const meta = params.registration;
-  const { data, error } = await admin.auth.admin.createUser({
+  const userMetadata = {
+    phone_e164: params.phoneE164,
+    full_name: meta?.full_name,
+    specialization: meta?.specialization,
+    institution: meta?.institution,
+    birth_year: meta?.birth_year,
+    preferred_locale: meta?.preferred_locale,
+    provider: "sms",
+    ...phoneVerifiedMetadataPatch(),
+  };
+  let created = await admin.auth.admin.createUser({
     email,
     email_confirm: true,
     phone: phoneDigitsForLookup(params.phoneE164),
     phone_confirm: true,
-    user_metadata: {
-      phone_e164: params.phoneE164,
-      full_name: meta?.full_name,
-      specialization: meta?.specialization,
-      institution: meta?.institution,
-      birth_year: meta?.birth_year,
-      preferred_locale: meta?.preferred_locale,
-      provider: "sms",
-      ...phoneVerifiedMetadataPatch(),
-    },
+    user_metadata: userMetadata,
   });
+  // Phone provider в Supabase выключен (SMS идёт через SMS.ru). Повтор без колонки phone.
+  if (created.error && isSupabasePhoneProviderDisabled(created.error.message)) {
+    created = await admin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: userMetadata,
+    });
+  }
+  const { data, error } = created;
 
   if (error) {
     const retry = await findUserByPhoneE164(admin, params.phoneE164);
@@ -171,11 +186,13 @@ export async function establishPhoneAuthSession(
   const wantsMobileSession = request.headers.get("x-sonogyn-client") === "mobile";
 
   if (wantsMobileSession && sessionData.session) {
-    const exchangeCode = await createMobileSessionExchange({
-      access_token: sessionData.session.access_token,
-      refresh_token: sessionData.session.refresh_token,
+    return NextResponse.json({
+      ok: true,
+      session: {
+        access_token: sessionData.session.access_token,
+        refresh_token: sessionData.session.refresh_token,
+      },
     });
-    return NextResponse.json({ ok: true, exchangeCode });
   }
 
   return nextJsonWithAuthCookies({ ok: true }, client.cookiesToSet);

@@ -142,7 +142,8 @@ export async function POST(req: Request) {
   }
 
   const wantsMobileSession = req.headers.get("x-sonogyn-client") === "mobile";
-  const isRegistration = body.createUser === true || Boolean(registrationMeta.full_name);
+  // Тот же ключ, что и при отправке: createUser, не наличие ФИО.
+  const isRegistration = body.createUser === true;
   const purpose = isRegistration ? "register" : "login";
 
   if (isCustomSmsAuthEnabled()) {

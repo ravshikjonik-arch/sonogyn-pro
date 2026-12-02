@@ -34,6 +34,22 @@ describe("scrubSentryEvent", () => {
     assert.equal(out?.request?.headers?.authorization, "[redacted]");
   });
 
+  it("redacts phone, name, and free-text clinical fields", () => {
+    const out = scrubSentryEvent(
+      {
+        type: "error",
+        message: "save failed for Иванова Мария +7 900 123-45-67",
+        extra: { findings: "миома матки", module: "orads" },
+        exception: { values: [{ type: "Error", value: "patient +79001234567" }] },
+      } as unknown as Parameters<typeof scrubSentryEvent>[0],
+      {},
+    );
+    assert.equal((out?.extra as Record<string, unknown>).findings, "[redacted]");
+    assert.equal((out?.extra as Record<string, unknown>).module, "orads");
+    assert.doesNotMatch(out?.message ?? "", /Иванова|900|7900/);
+    assert.doesNotMatch(out?.exception?.values?.[0]?.value ?? "", /7900/);
+  });
+
   it("truncates long string values", () => {
     const out = scrubSentryEvent(
       {

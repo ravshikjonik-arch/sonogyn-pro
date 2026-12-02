@@ -9,7 +9,7 @@ module.exports = function withGradleJvmArgs(config) {
     cfg.modResults.push({
       type: "property",
       key: "org.gradle.jvmargs",
-      value: "-Xmx6144m -XX:MaxMetaspaceSize=1536m -XX:+HeapDumpOnOutOfMemoryError",
+      value: "-Xmx2048m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError",
     });
     return cfg;
   });

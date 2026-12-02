@@ -5,6 +5,7 @@ import { scrubSentryEvent, scrubStringValue } from "../scrub-event";
 import {
   isClinicalRoutePath,
   isReplayBlockedPath,
+  isSentryEnabled,
   resolveSentryEnvironment,
   resolveTracesSampleRate,
 } from "../flags";
@@ -145,7 +146,37 @@ describe("sentry route policy", () => {
   it("blocks replay on sensitive pages", () => {
     assert.equal(isReplayBlockedPath("/workspace/abc"), true);
     assert.equal(isReplayBlockedPath("/tools/imaging/dicom-viewer"), true);
+    assert.equal(isReplayBlockedPath("/patients/p1"), true);
+    assert.equal(isReplayBlockedPath("/cases/c1"), true);
+    assert.equal(isReplayBlockedPath("/protocol/study-1"), true);
+    assert.equal(isReplayBlockedPath("/protocols/study-1"), true);
     assert.equal(isReplayBlockedPath("/login"), false);
+  });
+});
+
+describe("sentry enablement", () => {
+  it("stays off without a DSN and on when the public DSN is set", () => {
+    const prevEnabled = process.env.SENTRY_ENABLED;
+    const prevPublic = process.env.NEXT_PUBLIC_SENTRY_DSN;
+    const prevServer = process.env.SENTRY_DSN;
+    const restore = (key: "SENTRY_ENABLED" | "NEXT_PUBLIC_SENTRY_DSN" | "SENTRY_DSN", value: string | undefined) => {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    };
+    try {
+      delete process.env.SENTRY_ENABLED;
+      delete process.env.NEXT_PUBLIC_SENTRY_DSN;
+      delete process.env.SENTRY_DSN;
+      assert.equal(isSentryEnabled(), false);
+      process.env.NEXT_PUBLIC_SENTRY_DSN = "https://example.ingest.sentry.io/1";
+      assert.equal(isSentryEnabled(), true);
+      process.env.SENTRY_ENABLED = "false";
+      assert.equal(isSentryEnabled(), false);
+    } finally {
+      restore("SENTRY_ENABLED", prevEnabled);
+      restore("NEXT_PUBLIC_SENTRY_DSN", prevPublic);
+      restore("SENTRY_DSN", prevServer);
+    }
   });
 });
 
