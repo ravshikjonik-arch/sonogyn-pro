@@ -16,6 +16,7 @@
     "import:otto-echo-atlas": "python3 scripts/import-otto-echo-atlas.py",
     "import:desktop-books": "python3 scripts/import-cervix-morpho-atlas.py --skip-copy-images && python3 scripts/import-kaprin-mammology-atlas.py --skip-copy-images && python3 scripts/import-prenatal-echo-atlas.py --skip-copy-images && python3 scripts/import-otto-echo-atlas.py",
     "verify:desktop-books": "node scripts/verify-desktop-book-imports.mjs",
+    "check:atlas-licenses": "node scripts/check-atlas-licenses.mjs",
     "generate:book-nosology": "node packages/book-nosology-registry/scripts/generate-registry.mjs",
     "upload:clinical-atlas-supabase": "node apps/web/scripts/upload-clinical-atlas-all.mjs",
     "ingest:rf-regulations": "node apps/web/scripts/ingest-rf-regulations.mjs",

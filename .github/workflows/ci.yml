@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Block non-commercial 3D atlas files
+        run: node scripts/check-atlas-licenses.mjs
+
       - uses: pnpm/action-setup@v4
         with:
           version: 10.6.5
