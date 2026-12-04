@@ -80,7 +80,7 @@ const groups: Group[] = [
     title: "Аптека",
     icon: Pill,
     rows: [
-      { title: "Аптека врача", detail: "Препараты для практики", href: "/tools/pharmacy" },
+      { title: "Аптека врача", detail: "Реестр ГРЛС", href: "/tools/pharmacy" },
       { title: "Контрацепция · MEC", detail: "MEC и SPR на приёме", href: "/tools/contraception" },
     ],
   },

@@ -252,7 +252,7 @@ export function ContraceptionToolClient() {
       >
         <QuickLink href="/tools/calc/appointment" icon={ClipboardList} title="Стол приёма" subtitle="Частые расчёты" />
         <QuickLink href="/tools/refs/ambulatory-intake" icon={ShieldCheck} title="Чек-лист АГ" subtitle="Сценарий приёма" />
-        <QuickLink href="/tools/pharmacy" icon={Pill} title="Аптека врача" subtitle="Беременность / лекарства" />
+        <QuickLink href="/tools/pharmacy" icon={Pill} title="Аптека врача" subtitle="Реестр ГРЛС" />
       </nav>
 
       {error ? <ErrorBanner message={error} onDismiss={() => setError(null)} /> : null}
