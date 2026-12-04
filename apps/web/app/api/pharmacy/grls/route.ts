@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import indexJson from "@/lib/pharmacy/grls-index.json";
 import { GRLS_EXTRACT_NOTE, searchGrls, type GrlsIndex } from "@/lib/pharmacy/grls-search";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { RL } from "@/lib/security/rate-limit-config";
@@ -11,7 +13,19 @@ import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
 
-const catalog = indexJson as GrlsIndex;
+let catalog: GrlsIndex | null = null;
+
+function loadCatalog(): GrlsIndex {
+  if (catalog) return catalog;
+  const candidates = [
+    join(process.cwd(), "lib/pharmacy/grls-index.json"),
+    join(process.cwd(), "apps/web/lib/pharmacy/grls-index.json"),
+  ];
+  const path = candidates.find((candidate) => existsSync(candidate));
+  if (!path) throw new Error("GRLS index is missing");
+  catalog = JSON.parse(readFileSync(path, "utf8")) as GrlsIndex;
+  return catalog;
+}
 
 const QuerySchema = z.object({
   q: z.string().max(200).optional().default(""),
@@ -39,17 +53,18 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Запрос слишком длинный." }, { status: 400 });
   }
 
+  const index = loadCatalog();
   const items = parsed.data.q.trim()
-    ? searchGrls(catalog, parsed.data.q, { limit: parsed.data.limit ?? 25 })
+    ? searchGrls(index, parsed.data.q, { limit: parsed.data.limit ?? 25 })
     : [];
 
   return NextResponse.json({
-    source: catalog.source,
-    sourceUrl: catalog.sourceUrl,
-    registryUrl: catalog.registryUrl,
-    revision: catalog.revision,
-    createdAt: catalog.createdAt,
-    count: catalog.count,
+    source: index.source,
+    sourceUrl: index.sourceUrl,
+    registryUrl: index.registryUrl,
+    revision: index.revision,
+    createdAt: index.createdAt,
+    count: index.count,
     note: GRLS_EXTRACT_NOTE,
     query: parsed.data.q,
     items,
