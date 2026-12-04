@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { grlsStatus, searchGrls, type GrlsIndex } from "./grls-search";
+import { grlsStatus, searchGrls, searchGrlsPartition, type GrlsIndex } from "./grls-search";
+import { rememberPharmacyQuery } from "./recent-queries";
 
 const index = JSON.parse(readFileSync(new URL("./grls-index.json", import.meta.url), "utf8")) as GrlsIndex;
 const today = "2026-12-04";
@@ -22,6 +23,25 @@ describe("GRLS open extract", () => {
     assert.equal(expired[0]?.status, "expired");
     assert.equal(searchGrls(index, "лп", { today }).length, 0);
     assert.equal(searchGrls(index, "а", { today }).length, 0);
+  });
+
+  it("opens an active diclofenac certificate and keeps expired ones apart", () => {
+    const part = searchGrlsPartition(index, "диклофенак", { today, activeLimit: 5, otherLimit: 5 });
+    assert.ok(part.activeCount > 5);
+    assert.equal(part.active.length, 5);
+    assert.ok(part.active.every((hit) => hit.status === "active"));
+    assert.equal(normalize(part.active[0]?.tradeName), "диклофенак");
+    assert.equal(part.other.length, 5);
+    assert.ok(part.other.every((hit) => hit.status !== "active"));
+    assert.ok(part.otherCount > part.other.length);
+  });
+
+  it("keeps the five latest drug queries and drops a half-typed prefix", () => {
+    const recent = ["Утрожестан", "Ибупрофен", "Магний", "Дюфастон", "Амоксициллин"];
+    const next = rememberPharmacyQuery(recent, "диклофенак");
+    assert.deepEqual(next, ["диклофенак", "Утрожестан", "Ибупрофен", "Магний", "Дюфастон"]);
+    assert.deepEqual(rememberPharmacyQuery(["пара", "Утрожестан"], "парацетамол"), ["парацетамол", "Утрожестан"]);
+    assert.deepEqual(rememberPharmacyQuery(["Диклофенак"], "па"), ["Диклофенак"]);
   });
 
   it("does not treat a dash as an open-ended certificate", () => {

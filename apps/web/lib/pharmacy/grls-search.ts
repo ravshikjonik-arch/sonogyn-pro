@@ -75,22 +75,23 @@ function scoreItem(number: string, trade: string, query: string): number {
   return 0;
 }
 
-export function searchGrls(
-  index: GrlsIndex,
-  query: string,
-  options: { limit?: number; today?: string } = {},
-): GrlsHit[] {
+export type GrlsPartition = {
+  active: GrlsHit[];
+  other: GrlsHit[];
+  activeCount: number;
+  otherCount: number;
+};
+
+function rankedHits(index: GrlsIndex, query: string, today: string): GrlsHit[] {
   const normalized = normalizeGrlsQuery(query);
   if (normalized.length < 2) return [];
-  const today = options.today ?? moscowDateIso();
-  const limit = options.limit ?? 25;
   const ranked: Array<{ item: GrlsIndexItem; score: number }> = [];
   for (const item of index.items) {
     const score = scoreItem(item[0], item[1], normalized);
     if (score > 0) ranked.push({ item, score });
   }
   ranked.sort((a, b) => b.score - a.score || a.item[1].localeCompare(b.item[1], "ru") || a.item[0].localeCompare(b.item[0], "ru"));
-  return ranked.slice(0, limit).map(({ item }) => {
+  return ranked.map(({ item }) => {
     const status = grlsStatus(item[3], today);
     return {
       registrationNumber: item[0],
@@ -102,4 +103,39 @@ export function searchGrls(
       registryUrl: grlsRecordUrl(item[0]),
     };
   });
+}
+
+export function searchGrls(
+  index: GrlsIndex,
+  query: string,
+  options: { limit?: number; today?: string } = {},
+): GrlsHit[] {
+  const today = options.today ?? moscowDateIso();
+  const limit = options.limit ?? 25;
+  return rankedHits(index, query, today).slice(0, limit);
+}
+
+/** Active certificates first, so the opened card is one that can still be prescribed. */
+export function searchGrlsPartition(
+  index: GrlsIndex,
+  query: string,
+  options: { today?: string; activeLimit?: number; otherLimit?: number } = {},
+): GrlsPartition {
+  const hits = rankedHits(index, query, options.today ?? moscowDateIso());
+  const activeLimit = options.activeLimit ?? 15;
+  const otherLimit = options.otherLimit ?? 12;
+  const active: GrlsHit[] = [];
+  const other: GrlsHit[] = [];
+  let activeCount = 0;
+  let otherCount = 0;
+  for (const hit of hits) {
+    if (hit.status === "active") {
+      activeCount += 1;
+      if (active.length < activeLimit) active.push(hit);
+    } else {
+      otherCount += 1;
+      if (other.length < otherLimit) other.push(hit);
+    }
+  }
+  return { active, other, activeCount, otherCount };
 }
