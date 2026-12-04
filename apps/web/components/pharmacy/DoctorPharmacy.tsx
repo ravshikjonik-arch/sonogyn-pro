@@ -4,12 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
+import { rememberPharmacyQuery } from "@/lib/pharmacy/recent-queries";
 import {
   CATEGORY_LABELS,
   PREGNANCY_MEDICATIONS,
   PREGNANCY_MEDS_DISCLAIMER,
   type PregnancyMedication,
 } from "@repo/medical-calculations";
+
+const RECENT_KEY = "sonogyn.pharmacy.recent";
 
 type GrlsStatus = "active" | "expired" | "unspecified";
 
@@ -32,6 +35,10 @@ type GrlsResponse = {
   count: number;
   note: string;
   items: GrlsHit[];
+  active?: GrlsHit[];
+  other?: GrlsHit[];
+  activeCount?: number;
+  otherCount?: number;
   error?: string;
 };
 
@@ -41,13 +48,30 @@ const STATUS_COLORS: Record<GrlsStatus, string> = {
   unspecified: "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100",
 };
 
+function readRecent(): string[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string").slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function DoctorPharmacy() {
   const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
   const [catalog, setCatalog] = useState<GrlsResponse | null>(null);
-  const [items, setItems] = useState<GrlsHit[]>([]);
+  const [activeItems, setActiveItems] = useState<GrlsHit[]>([]);
+  const [otherItems, setOtherItems] = useState<GrlsHit[]>([]);
+  const [otherCount, setOtherCount] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   const [selectedNumber, setSelectedNumber] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setRecent(readRecent());
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,7 +91,10 @@ export function DoctorPharmacy() {
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
-      setItems([]);
+      setActiveItems([]);
+      setOtherItems([]);
+      setOtherCount(0);
+      setShowAll(false);
       setSelectedNumber("");
       setLoading(false);
       return;
@@ -83,9 +110,25 @@ export function DoctorPharmacy() {
         .then(async (response) => {
           const payload = (await response.json()) as GrlsResponse;
           if (!response.ok) throw new Error(payload.error || "Поиск не выполнился.");
+          const active = payload.active ?? payload.items.filter((item) => item.status === "active");
+          const other = payload.other ?? payload.items.filter((item) => item.status !== "active");
           setCatalog(payload);
-          setItems(payload.items);
-          setSelectedNumber(payload.items[0]?.registrationNumber ?? "");
+          setActiveItems(active);
+          setOtherItems(other);
+          setOtherCount(payload.otherCount ?? other.length);
+          setShowAll(false);
+          setSelectedNumber(active[0]?.registrationNumber ?? "");
+          setRecent((prev) => {
+            const next = rememberPharmacyQuery(prev, trimmed);
+            if (next.join("\n") !== prev.join("\n")) {
+              try {
+                localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+              } catch {
+                /* private mode keeps the chips for this visit only */
+              }
+            }
+            return next;
+          });
         })
         .catch((reason: unknown) => {
           if (reason instanceof DOMException && reason.name === "AbortError") return;
@@ -99,7 +142,8 @@ export function DoctorPharmacy() {
     };
   }, [query]);
 
-  const selected = items.find((item) => item.registrationNumber === selectedNumber) ?? items[0] ?? null;
+  const visible = showAll ? [...activeItems, ...otherItems] : activeItems;
+  const selected = visible.find((item) => item.registrationNumber === selectedNumber) ?? visible[0] ?? null;
   const note = useMemo(() => (selected ? pregnancyNote(`${query} ${selected.tradeName}`) : null), [query, selected]);
   const updated = catalog ? formatMoscow(catalog.createdAt) : "";
 
@@ -120,15 +164,34 @@ export function DoctorPharmacy() {
         ) : null}
       </header>
 
-      <div className="relative max-w-xl">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
-        <Input
-          className="pl-10"
-          placeholder="Парацетамол, Утрожестан, ЛП-001777"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          aria-label="Поиск в ГРЛС"
-        />
+      <div className="max-w-xl space-y-3">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
+          <Input
+            className="pl-10"
+            placeholder="Парацетамол, Утрожестан, ЛП-001777"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label="Поиск в ГРЛС"
+          />
+        </div>
+        {query.trim().length < 2 && recent.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
+              Недавние
+            </span>
+            {recent.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className="rounded-full border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-1 text-sm font-semibold"
+                onClick={() => setQuery(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {error ? (
@@ -137,46 +200,71 @@ export function DoctorPharmacy() {
         </p>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <ul className="max-h-[32rem] space-y-2 overflow-auto pr-1">
-          {query.trim().length < 2 ? (
-            <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
-              Введите название или номер удостоверения.
-            </li>
-          ) : loading ? (
-            <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
-              Ищем в выгрузке…
-            </li>
-          ) : items.length === 0 ? (
-            <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
-              В выгрузке нет такого торгового названия или номера.
-            </li>
-          ) : (
-            items.map((item) => (
-              <li key={item.registrationNumber}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedNumber(item.registrationNumber)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left ${
-                    selected?.registrationNumber === item.registrationNumber
-                      ? "border-[var(--clinical-primary)] bg-[var(--clinical-muted)]"
-                      : "border-[var(--clinical-border)] bg-[var(--clinical-card)]"
-                  }`}
-                >
-                  <span>
-                    <span className="block font-bold">{item.tradeName}</span>
-                    <span className="text-xs text-[var(--clinical-foreground-muted)]">{item.registrationNumber}</span>
-                  </span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${STATUS_COLORS[item.status]}`}>
-                    {item.status === "active" ? "действует" : item.status === "expired" ? "истёк" : "без даты"}
-                  </span>
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-        <DrugCard item={selected} note={note} />
-      </div>
+      {query.trim().length < 2 ? (
+        recent.length === 0 ? (
+          <p className="text-sm text-[var(--clinical-foreground-muted)]">Введите название или номер удостоверения.</p>
+        ) : null
+      ) : (
+        <div className="space-y-3">
+          {otherCount > 0 && !loading ? (
+            <button
+              type="button"
+              className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline"
+              onClick={() => {
+                if (showAll) {
+                  setShowAll(false);
+                  setSelectedNumber(activeItems[0]?.registrationNumber ?? "");
+                  return;
+                }
+                setShowAll(true);
+                if (!activeItems.some((item) => item.registrationNumber === selectedNumber)) {
+                  setSelectedNumber(otherItems[0]?.registrationNumber ?? "");
+                }
+              }}
+            >
+              {showAll ? "Только действующие" : `Истёкшие и без даты · ${otherCount.toLocaleString("ru-RU")}`}
+            </button>
+          ) : null}
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <ul className="max-h-[32rem] space-y-2 overflow-auto pr-1">
+              {loading ? (
+                <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
+                  Ищем в выгрузке…
+                </li>
+              ) : visible.length === 0 ? (
+                <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
+                  {otherCount > 0
+                    ? "Действующих удостоверений нет."
+                    : "В выгрузке нет такого торгового названия или номера."}
+                </li>
+              ) : (
+                visible.map((item) => (
+                  <li key={item.registrationNumber}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedNumber(item.registrationNumber)}
+                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left ${
+                        selected?.registrationNumber === item.registrationNumber
+                          ? "border-[var(--clinical-primary)] bg-[var(--clinical-muted)]"
+                          : "border-[var(--clinical-border)] bg-[var(--clinical-card)]"
+                      }`}
+                    >
+                      <span>
+                        <span className="block font-bold">{item.tradeName}</span>
+                        <span className="text-xs text-[var(--clinical-foreground-muted)]">{item.registrationNumber}</span>
+                      </span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${STATUS_COLORS[item.status]}`}>
+                        {item.status === "active" ? "действует" : item.status === "expired" ? "истёк" : "без даты"}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+            <DrugCard item={selected} note={note} />
+          </div>
+        </div>
+      )}
 
       <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
         {catalog?.note} Карточка реестра не заменяет инструкцию и решение врача.

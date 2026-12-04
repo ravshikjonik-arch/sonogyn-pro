@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { GRLS_EXTRACT_NOTE, searchGrls, type GrlsIndex } from "@/lib/pharmacy/grls-search";
+import { GRLS_EXTRACT_NOTE, searchGrls, searchGrlsPartition, type GrlsIndex } from "@/lib/pharmacy/grls-search";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { RL } from "@/lib/security/rate-limit-config";
 import { rateLimitKeyFromRequest } from "@/lib/security/request-client";
@@ -54,9 +54,9 @@ export async function GET(request: Request) {
   }
 
   const index = loadCatalog();
-  const items = parsed.data.q.trim()
-    ? searchGrls(index, parsed.data.q, { limit: parsed.data.limit ?? 25 })
-    : [];
+  const query = parsed.data.q.trim();
+  const items = query ? searchGrls(index, query, { limit: parsed.data.limit ?? 25 }) : [];
+  const partition = query ? searchGrlsPartition(index, query) : { active: [], other: [], activeCount: 0, otherCount: 0 };
 
   return NextResponse.json({
     source: index.source,
@@ -68,5 +68,9 @@ export async function GET(request: Request) {
     note: GRLS_EXTRACT_NOTE,
     query: parsed.data.q,
     items,
+    active: partition.active,
+    other: partition.other,
+    activeCount: partition.activeCount,
+    otherCount: partition.otherCount,
   });
 }
