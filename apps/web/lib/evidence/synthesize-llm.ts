@@ -145,16 +145,18 @@ export async function synthesizeWithLlm(
   searchResult: UnifiedSearchResult,
   options: { translateToRussian?: boolean; corpusMode?: EvidenceCorpusMode } = {},
 ): Promise<AssistantAnswer> {
+  const corpusMode = options.corpusMode ?? "all";
   const fallback = synthesizeEvidenceAnswer(query, searchResult, {
-    corpusMode: options.corpusMode,
+    corpusMode,
   });
   const translateToRussian = options.translateToRussian !== false;
   if (!hasAnyLlmConfigured() || searchResult.records.length === 0) {
     return withFallbackTranslations(fallback, searchResult, translateToRussian);
   }
 
+  const twoLayers = corpusMode === "all";
   const parts = partitionAnswerRecords(query, searchResult.records);
-  const ordered = [...parts.kr, ...parts.international];
+  const ordered = twoLayers ? [...parts.kr, ...parts.international] : searchResult.records.slice(0, 12);
   if (ordered.length === 0) {
     return withFallbackTranslations(fallback, searchResult, translateToRussian);
   }
@@ -215,10 +217,13 @@ ${parts.international.length ? citationsForPrompt(parts.international, parts.kr.
     const sourceTranslations = sourceTranslationCandidates
       .filter((item) => citationIds.has(item.id) && item.titleRu?.trim() && item.keyPointRu?.trim())
       .slice(0, 8);
-    const guidelines = parts.kr.slice(0, 6).map((c) => ({
+    const guidelineRecords = twoLayers
+      ? parts.kr
+      : ordered.filter((c) => c.recordType === "guideline" || c.provider === "kr_mz_rf");
+    const guidelines = guidelineRecords.slice(0, 6).map((c) => ({
       title: c.title,
       url: c.url,
-      org: "МЗ РФ",
+      org: c.provider === "kr_mz_rf" || c.provider === "medical_vault" ? "МЗ РФ" : c.journal || c.provider,
       section: c.section,
     }));
 
@@ -229,10 +234,11 @@ ${parts.international.length ? citationsForPrompt(parts.international, parts.kr.
 
     const citations = ordered;
     const krHasQuote = parts.kr.some((record) => record.quote?.trim());
-    const recommendations =
-      parts.kr.length === 0 || !krHasQuote
+    const recommendations = twoLayers
+      ? parts.kr.length === 0 || !krHasQuote
         ? []
-        : parsed.recommendations?.filter((item) => item.trim()) ?? [];
+        : parsed.recommendations?.filter((item) => item.trim()) ?? []
+      : parsed.recommendations?.filter((item) => item.trim()) ?? fallback.recommendations;
     const listed = (records: EvidenceRecord[]) =>
       records
         .map((record, index) => `${index + 1}. ${record.title}${record.quote ? ` «${record.quote}»` : ""}.`)
@@ -247,9 +253,11 @@ ${parts.international.length ? citationsForPrompt(parts.international, parts.kr.
 
     const base: AssistantAnswer = {
       query,
-      summary: `${KR_SECTION_HEADING}\n${summaryKr}\n\n${INTL_SECTION_HEADING}\n${summaryIntl}`,
-      evidenceStrength: graded.strength,
-      gradeLabel: graded.gradeLabel,
+      summary: twoLayers
+        ? `${KR_SECTION_HEADING}\n${summaryKr}\n\n${INTL_SECTION_HEADING}\n${summaryIntl}`
+        : parsed.summaryKr?.trim() || parsed.summary?.trim() || fallback.summary,
+      evidenceStrength: twoLayers ? graded.strength : parsed.evidenceStrength || fallback.evidenceStrength,
+      gradeLabel: twoLayers ? graded.gradeLabel : parsed.gradeLabel || fallback.gradeLabel,
       recommendations,
       contraindications: parsed.contraindications ?? fallback.contraindications,
       alternatives: parsed.alternatives ?? fallback.alternatives,
@@ -259,7 +267,7 @@ ${parts.international.length ? citationsForPrompt(parts.international, parts.kr.
       sourcesUsed,
       searchedAt: searchResult.searchedAt,
       synthesisMode: "llm",
-      corpusMode: options.corpusMode,
+      corpusMode,
       ...(translateToRussian && sourceTranslations.length > 0
         ? { sourceTranslations }
         : {}),

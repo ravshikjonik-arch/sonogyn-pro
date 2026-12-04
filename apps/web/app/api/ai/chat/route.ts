@@ -342,7 +342,7 @@ export async function POST(request: Request) {
         systemPrompt,
         "",
         "---",
-        "Дополнительный EBM-контекст (PubMed, КР, WHO/NICE — цитируй при необходимости, не выдумывай источники):",
+        "Дополнительный EBM-контекст. Сначала КР Минздрава РФ, ниже Cochrane, PubMed и международные гайдлайны. Цитируй только эти строки, не выдумывай источники:",
         supplement,
       ].join("\n");
     }
@@ -351,10 +351,13 @@ export async function POST(request: Request) {
   if (mode === "evidence") {
     const config = await buildRetrievalConfigAsync();
     const searchResult = await searchEvidenceUnified(
-      { query: lastUserText, limit: 20, preferHighEvidence: true, maxAgeYears: 10 },
+      { query: lastUserText, limit: 20, preferHighEvidence: true, maxAgeYears: 10, corpusMode: "all" },
       { config },
     );
-    evidenceAnswer = await synthesizeWithLlm(lastUserText, searchResult);
+    evidenceAnswer = await synthesizeWithLlm(lastUserText, searchResult, {
+      translateToRussian: true,
+      corpusMode: "all",
+    });
     systemPrompt = buildEvidenceModeSystemPrompt(
       formatEvidenceContextForPrompt(evidenceAnswer),
       lastUserText,

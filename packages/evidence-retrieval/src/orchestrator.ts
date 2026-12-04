@@ -28,7 +28,7 @@ import {
 import { dedupeEvidenceRecords } from "./dedup";
 import { createMemoryCacheStore } from "./infra/cache";
 import { buildRulesClaims, withClaims } from "./claims";
-import { layeredRecords, layeredSummary, partitionAnswerRecords, strengthFromLayers } from "./answer-layers";
+import { layeredRecords, layeredSummary, orderKrFirst, partitionAnswerRecords, strengthFromLayers } from "./answer-layers";
 import { rankEvidenceRecords, evidenceStrengthFromRecords } from "./ranker";
 import type {
   AssistantAnswer,
@@ -201,9 +201,12 @@ export async function searchEvidenceUnified(
   query: EvidenceSearchQuery,
   options: SearchOrchestratorOptions = {},
 ): Promise<UnifiedSearchResult> {
-  if (isLayeredCorpusMode(query.corpusMode)) {
-    return searchEvidenceLayered(query, options);
+  const corpusMode = query.corpusMode ?? (query.providers?.length ? undefined : "all");
+  const resolvedQuery = corpusMode ? { ...query, corpusMode } : query;
+  if (isLayeredCorpusMode(resolvedQuery.corpusMode)) {
+    return searchEvidenceLayered(resolvedQuery, options);
   }
+  query = resolvedQuery;
 
   const config: RetrievalConfig = {
     adapterTimeoutMs: 8000,
@@ -235,12 +238,13 @@ export async function searchEvidenceUnified(
   const ranked = rankEvidenceRecords(deduped, {
     maxAgeYears: query.maxAgeYears,
     preferHighEvidence: query.preferHighEvidence,
+    prioritizeRfLayer: true,
   });
 
   const limit = query.limit ?? 25;
   return {
     query: query.query,
-    records: ranked.slice(0, limit),
+    records: orderKrFirst(ranked).slice(0, limit),
     providers: settled,
     totalBeforeDedup,
     searchedAt: new Date().toISOString(),

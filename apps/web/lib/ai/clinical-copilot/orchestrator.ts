@@ -43,12 +43,12 @@ export type ClinicalCopilotEvidenceMeta = {
 };
 
 export function inferCorpusMode(query: string): EvidenceCorpusMode {
-  if (/(?:pubmed|cochrane|who|nice|ema|europe\s*pmc|международн|стать\w*\s+в\s+pubmed)/i.test(query)) {
-    return "all";
-  }
   if (/(?:rcog|green[\s-]?top|uk\s+guideline)/i.test(query)) return "rcog";
-  if (/(?:приказ|дзм|нпа)/i.test(query)) return "rf_npa";
-  return "rf_kr";
+  if (/(?:только\s+(?:кр|клинрек|клиническ))/i.test(query)) return "rf_kr";
+  if (/(?:приказ|дзм|\bнпа\b)/i.test(query) && !/(?:pubmed|cochrane|международн)/i.test(query)) {
+    return "rf_npa";
+  }
+  return "all";
 }
 
 function mapEvidenceRecordsToCitations(records: EvidenceRecord[]): CalcContract["citations"] {
@@ -146,7 +146,7 @@ function appendEvidenceBlock(reply: string, answer: AssistantAnswer, registryLin
   const parts = [reply];
   if (answer.summary?.trim()) {
     parts.push(
-      "\n\n— Evidence (сначала КР МЗ РФ, при выборе «международный» — PubMed и др.) —\n" +
+      "\n\n— Evidence (сначала КР Минздрава РФ, ниже Cochrane, PubMed и международные гайдлайны) —\n" +
         answer.summary.trim() +
         `\n\nСила доказательств: ${answer.gradeLabel}.`,
     );

@@ -20,7 +20,7 @@ export async function runGuidelineValidationAgent(
     {
       query,
       limit: 6,
-      providers: ["kr_mz_rf", "who", "nice", "static_corpus"],
+      providers: ["kr_mz_rf", "medical_vault", "who", "nice", "static_corpus"],
       preferHighEvidence: true,
     },
     { config, enrichCrossref: false },

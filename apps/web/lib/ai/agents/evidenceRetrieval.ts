@@ -33,15 +33,15 @@ export async function runEvidenceRetrievalAgent(
 
   const config = await buildRetrievalConfigAsync();
   const searchResult = await searchEvidenceUnified(
-    { query, limit: 8, preferHighEvidence: true, maxAgeYears: 10 },
+    { query, limit: 8, preferHighEvidence: true, maxAgeYears: 10, corpusMode: "all" },
     { config },
   );
 
   // P0-4: prefer LLM synthesis when retrieval has hits; always post-validate.
   const answer =
     searchResult.records.length > 0
-      ? await synthesizeWithLlm(query, searchResult, { translateToRussian: true })
-      : synthesizeEvidenceAnswer(query, searchResult);
+      ? await synthesizeWithLlm(query, searchResult, { translateToRussian: true, corpusMode: "all" })
+      : synthesizeEvidenceAnswer(query, searchResult, { corpusMode: "all" });
 
   const drafted = formatEvidenceSourcedChatReply(answer);
   const validated = postValidateEvidenceAnswer(drafted, answer);

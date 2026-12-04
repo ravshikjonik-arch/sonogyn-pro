@@ -71,6 +71,17 @@ export function layeredRecords(query: string, records: EvidenceRecord[]): Eviden
   return [...parts.kr, ...parts.international];
 }
 
+/** Russian practice: КР МЗ РФ stay ahead of PubMed and international guidelines. */
+export function orderKrFirst(records: EvidenceRecord[]): EvidenceRecord[] {
+  const kr: EvidenceRecord[] = [];
+  const rest: EvidenceRecord[] = [];
+  for (const record of records) {
+    if (isRussianKrRecord(record)) kr.push(record);
+    else rest.push(record);
+  }
+  return [...kr, ...rest];
+}
+
 function line(record: EvidenceRecord, index: number): string {
   const quote = record.quote ? ` «${record.quote}»` : "";
   const section = record.section ? ` Раздел: ${record.section}.` : "";

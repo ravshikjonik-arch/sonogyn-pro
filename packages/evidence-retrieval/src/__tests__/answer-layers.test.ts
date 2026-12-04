@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { KR_SECTION_HEADING, INTL_SECTION_HEADING, layeredSummary, partitionAnswerRecords } from "../answer-layers";
+import { KR_SECTION_HEADING, INTL_SECTION_HEADING, layeredSummary, orderKrFirst, partitionAnswerRecords } from "../answer-layers";
 import type { EvidenceRecord } from "../types";
 
 function record(partial: Pick<EvidenceRecord, "id" | "provider" | "title"> & Partial<EvidenceRecord>): EvidenceRecord {
@@ -29,5 +29,13 @@ describe("answer layers", () => {
     assert.ok(summary.startsWith(KR_SECTION_HEADING));
     assert.ok(summary.indexOf(KR_SECTION_HEADING) < summary.indexOf(INTL_SECTION_HEADING));
     assert.equal(summary.includes("Носовое кровотечение"), false);
+  });
+
+  it("keeps a Russian guideline ahead of PubMed when both match", () => {
+    const ordered = orderKrFirst([
+      record({ id: "pm", provider: "pubmed", title: "Postmenopausal bleeding review", recordType: "review" }),
+      record({ id: "kr", provider: "kr_mz_rf", title: "Менопауза и климактерическое состояние" }),
+    ]);
+    assert.deepEqual(ordered.map((item) => item.id), ["kr", "pm"]);
   });
 });
