@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import Link from "next/link";
 
 import { Input } from "@/components/ui/input";
+import { pharmacyAssistantHref } from "@/lib/pharmacy/pharmacy-brain";
 import { rememberPharmacyQuery } from "@/lib/pharmacy/recent-queries";
 import {
   CATEGORY_LABELS,
@@ -308,14 +310,22 @@ function DrugCard({ item, note }: { item: GrlsHit | null; note: PregnancyMedicat
           <dd className="mt-1">{item.endsOn && item.endsOn !== "-" ? item.endsOn : "в выгрузке не указано"}</dd>
         </div>
       </dl>
-      <a
-        className="mt-4 inline-block text-sm font-semibold text-[var(--clinical-primary-deep)] underline"
-        href={item.registryUrl}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Открыть поиск этого номера в ГРЛС
-      </a>
+      <div className="mt-4 flex flex-col items-start gap-2">
+        <Link
+          className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline"
+          href={pharmacyAssistantHref(item)}
+        >
+          Спросить помощника: можно ли при беременности
+        </Link>
+        <a
+          className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline"
+          href={item.registryUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Открыть поиск этого номера в ГРЛС
+        </a>
+      </div>
       {note ? <PregnancyNote item={note} /> : null}
     </article>
   );

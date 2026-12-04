@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { grlsStatus, searchGrls, searchGrlsPartition, type GrlsIndex } from "./grls-search";
+import { pharmacyBrainCard, pharmacyPregnancyQuestion } from "./pharmacy-brain";
 import { rememberPharmacyQuery } from "./recent-queries";
 
 const index = JSON.parse(readFileSync(new URL("./grls-index.json", import.meta.url), "utf8")) as GrlsIndex;
@@ -34,6 +35,18 @@ describe("GRLS open extract", () => {
     assert.equal(part.other.length, 5);
     assert.ok(part.other.every((hit) => hit.status !== "active"));
     assert.ok(part.otherCount > part.other.length);
+  });
+
+  it("gives the brain the certificate it holds and the pregnancy question", () => {
+    const [hit] = searchGrls(index, "ЛП-002211", { today, limit: 1 });
+    assert.ok(hit);
+    const card = pharmacyBrainCard(hit);
+    assert.equal(card.registrationNumber, hit.registrationNumber);
+    assert.equal(card.pregnancyNote, null);
+    assert.ok(card.absentLocally.includes("mechanism"));
+    assert.ok(card.absentLocally.includes("administration"));
+    assert.match(pharmacyPregnancyQuestion(hit), /беременности/);
+    assert.match(pharmacyPregnancyQuestion(hit), new RegExp(hit.registrationNumber.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   });
 
   it("keeps the five latest drug queries and drops a half-typed prefix", () => {
