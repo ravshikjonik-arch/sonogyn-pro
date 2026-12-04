@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { GRLS_EXTRACT_NOTE, searchGrls, searchGrlsPartition, type GrlsIndex } from "@/lib/pharmacy/grls-search";
+import { GRLS_EXTRACT_NOTE, searchGrls, searchGrlsPartition, type GrlsHit, type GrlsIndex } from "@/lib/pharmacy/grls-search";
+import { pharmacyBrainCard } from "@/lib/pharmacy/pharmacy-brain";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { RL } from "@/lib/security/rate-limit-config";
 import { rateLimitKeyFromRequest } from "@/lib/security/request-client";
@@ -57,6 +58,7 @@ export async function GET(request: Request) {
   const query = parsed.data.q.trim();
   const items = query ? searchGrls(index, query, { limit: parsed.data.limit ?? 25 }) : [];
   const partition = query ? searchGrlsPartition(index, query) : { active: [], other: [], activeCount: 0, otherCount: 0 };
+  const withBrain = (hit: GrlsHit) => ({ ...hit, forBrain: pharmacyBrainCard(hit) });
 
   return NextResponse.json({
     source: index.source,
@@ -67,9 +69,9 @@ export async function GET(request: Request) {
     count: index.count,
     note: GRLS_EXTRACT_NOTE,
     query: parsed.data.q,
-    items,
-    active: partition.active,
-    other: partition.other,
+    items: items.map(withBrain),
+    active: partition.active.map(withBrain),
+    other: partition.other.map(withBrain),
     activeCount: partition.activeCount,
     otherCount: partition.otherCount,
   });
