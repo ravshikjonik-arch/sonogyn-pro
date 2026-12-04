@@ -1,3 +1,4 @@
+import { relevanceScore } from "./query-relevance";
 import type {
   ClinicalGuideline,
   GuidelineIssuer,
@@ -74,16 +75,9 @@ export function searchGuidelinesRanked(
       g.sections?.flatMap((s) => [s.title, ...s.bullets]).join(" ") ?? "";
     const hay = [g.title, g.summary, sectionBlob, ...(g.tags ?? [])].join(" ");
     let score = scoreMatch(hay, q);
-    // Token fallback: score partial clinical queries (e.g. "миома УЗИ")
-    if (score <= 0) {
-      const tokens = q.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
-      let tokenHits = 0;
-      for (const t of tokens) {
-        if (hay.toLowerCase().includes(t)) tokenHits += 1;
-      }
-      if (tokenHits === 0) continue;
-      score = Math.min(45, 15 * tokenHits);
-    }
+    // One shared word is not a match: «кровотечение» must not pull nosebleed or postpartum KR.
+    if (score <= 0) score = relevanceScore(q, hay);
+    if (score <= 0) continue;
     hits.push({
       id: g.id,
       title: g.title,

@@ -2,7 +2,7 @@ import type { EvidenceCorpusMode, EvidenceProviderId } from "./types";
 
 /** UI / API labels for corpus modes. */
 export const EVIDENCE_CORPUS_MODE_LABELS: Record<EvidenceCorpusMode, string> = {
-  all: "Сначала КР РФ, затем международные",
+  all: "Сначала КР РФ, ниже Cochrane, PubMed и международные",
   rf_kr: "Только КР МЗ РФ",
   rf_npa: "НПА / приказы",
   rf_all: "КР + НПА РФ",
