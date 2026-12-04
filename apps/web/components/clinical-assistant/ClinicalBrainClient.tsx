@@ -147,7 +147,7 @@ export function ClinicalBrainClient() {
       role: "brain",
       text:
         "Клинический ассистент: движки + единая шина знаний (FMF, FIGO…).\n" +
-        "При книгах на сервере запросы идут через защищённый мозг (короткие цитаты, без PDF). «+ Evidence» — PubMed, КР, реестр.\n" +
+        "При книгах на сервере запросы идут через защищённый мозг (короткие цитаты, без PDF). «+ Evidence» — сначала КР Минздрава РФ, затем PubMed и реестр.\n" +
         "Полный EBM-кабинет: /tools/refs/evidence-assistant",
     },
   ]);
@@ -280,7 +280,7 @@ export function ClinicalBrainClient() {
             }}
           >
             {evidenceMode
-              ? "СЕРВЕР + EVIDENCE (PubMed, КР)"
+              ? "СЕРВЕР + EVIDENCE (КР РФ, затем PubMed)"
               : privateBooksLoaded > 0 || lexiconChunks > 0
                 ? `СЕРВЕРНЫЙ МОЗГ · лексикон ${lexiconChunks}${privateBooksLoaded > 0 ? ` · книги ${privateBooksLoaded}` : ""}`
                 : "ЛОКАЛЬНО · движки + FMF"}
@@ -288,7 +288,7 @@ export function ClinicalBrainClient() {
           <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
             <button
               type="button"
-              aria-label="Добавлять PubMed, КР МЗ РФ и реестр стандартов через сервер"
+              aria-label="Добавлять КР Минздрава РФ, затем PubMed и реестр стандартов через сервер"
               aria-pressed={evidenceMode}
               onClick={() => setEvidenceMode((v) => !v)}
               style={{
@@ -321,7 +321,7 @@ export function ClinicalBrainClient() {
                     color: "var(--clinical-foreground, #e8ecf3)",
                   }}
                 >
-                  <option value="auto">Авто (сначала КР РФ)</option>
+                  <option value="auto">Авто: КР РФ, затем международные</option>
                   <option value="all">КР РФ + международные</option>
                   <option value="rf_kr">Только КР МЗ РФ</option>
                 </select>

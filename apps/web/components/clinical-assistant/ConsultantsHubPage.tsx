@@ -8,7 +8,7 @@ const GROUPS: DomainHubGroup[] = [
       {
         href: "/ai/consultants/brain",
         title: "Клинический мозг + Evidence",
-        description: "Движки, FMF/FIGO · локально; опционально PubMed, КР МЗ РФ, реестр стандартов",
+        description: "Движки, FMF/FIGO · локально; опционально КР МЗ РФ, затем PubMed и реестр стандартов",
         primary: true,
         badge: "Brain",
       },

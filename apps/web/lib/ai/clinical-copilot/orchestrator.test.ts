@@ -23,8 +23,9 @@ function turn(partial: Partial<BrainTurn> & Pick<BrainTurn, "intent" | "reply">)
 }
 
 describe("clinical-copilot orchestrator", () => {
-  it("inferCorpusMode picks rf_kr for Russian KR queries", () => {
-    assert.equal(inferCorpusMode("клиническая рекомендация МЗ РФ по миоме"), "rf_kr");
+  it("inferCorpusMode leads with Russian KR and keeps international sources below", () => {
+    assert.equal(inferCorpusMode("клиническая рекомендация МЗ РФ по миоме"), "all");
+    assert.equal(inferCorpusMode("только КР по миоме"), "rf_kr");
   });
 
   it("shouldEnrichWithEvidence is false for successful calculate", () => {

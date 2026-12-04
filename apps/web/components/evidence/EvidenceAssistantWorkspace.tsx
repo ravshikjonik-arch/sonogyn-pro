@@ -10,6 +10,8 @@ import {
   EVIDENCE_CORPUS_MODE_LABELS,
   EVIDENCE_CORPUS_MODES,
   formatEvidenceAnswerForClipboard,
+  INTL_SECTION_HEADING,
+  KR_SECTION_HEADING,
 } from "@repo/evidence-retrieval";
 import { Copy, ExternalLink, Loader2, Search, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
@@ -102,12 +104,85 @@ function formatEvidenceFetchError(status: number, message: string): string {
 }
 
 const CORPUS_HINT: Record<EvidenceCorpusMode, string> = {
-  all: "Сначала КР и НПА РФ; затем PubMed, Cochrane, WHO/NICE и др. — порядок в выдаче сохраняется.",
+  all: "Сверху ответ строго по КР Минздрава РФ. Ниже — Cochrane, PubMed и международные гайдлайны.",
   rf_kr: "Только клинические рекомендации МЗ РФ — со ссылкой на раздел.",
   rf_npa: "Приказы ДЗМ / МЗ РФ (НПА).",
   rf_all: "КР + приказы + протоколы РФ (без PubMed).",
   rcog: "Только карточки RCOG Green-top (UK). Не заменяет КР РФ — сверяйте локальный протокол.",
 };
+
+function splitLayeredSummary(summary: string): { kr: string; intl: string } | null {
+  const krAt = summary.indexOf(KR_SECTION_HEADING);
+  const intlAt = summary.indexOf(INTL_SECTION_HEADING);
+  if (krAt === -1 || intlAt === -1 || intlAt < krAt) return null;
+  return {
+    kr: summary.slice(krAt + KR_SECTION_HEADING.length, intlAt).trim(),
+    intl: summary.slice(intlAt + INTL_SECTION_HEADING.length).trim(),
+  };
+}
+
+function LayeredAnswer({ summary }: { summary: string }) {
+  const layers = splitLayeredSummary(summary);
+  if (!layers) {
+    return <CardContent className="space-y-4 text-sm whitespace-pre-wrap">{summary}</CardContent>;
+  }
+  return (
+    <CardContent className="space-y-4">
+      <section className="rounded-lg border border-emerald-700/30 bg-emerald-500/5 p-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide">Клинические рекомендации Минздрава РФ</p>
+        <p className="whitespace-pre-wrap text-sm">{layers.kr}</p>
+      </section>
+      <section className="rounded-lg border border-[var(--clinical-border)] p-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
+          Cochrane, PubMed и международные гайдлайны
+        </p>
+        <p className="whitespace-pre-wrap text-sm">{layers.intl}</p>
+      </section>
+    </CardContent>
+  );
+}
+
+function CitationLayers({
+  citations,
+  bookmarkIds,
+  onToggleBookmark,
+}: {
+  citations: EvidenceRecord[];
+  bookmarkIds: Set<string>;
+  onToggleBookmark: (record: EvidenceRecord) => void;
+}) {
+  const kr = citations.filter((record) => record.provider === "kr_mz_rf" || record.provider === "medical_vault");
+  const international = citations.filter(
+    (record) => record.provider !== "kr_mz_rf" && record.provider !== "medical_vault",
+  );
+  const list = (records: EvidenceRecord[]) => (
+    <ul className="space-y-2">
+      {records.map((record) => (
+        <RecordRow
+          key={record.id}
+          record={record}
+          bookmarked={bookmarkIds.has(record.id)}
+          onToggleBookmark={onToggleBookmark}
+        />
+      ))}
+    </ul>
+  );
+  if (kr.length === 0 || international.length === 0) return list(citations);
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide">КР Минздрава РФ</p>
+        {list(kr)}
+      </div>
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
+          Cochrane, PubMed и международные гайдлайны
+        </p>
+        {list(international)}
+      </div>
+    </div>
+  );
+}
 
 function RecordRow({
   record,
@@ -669,7 +744,7 @@ export function EvidenceAssistantWorkspace() {
               </p>
             </CardContent>
           ) : (
-            <CardContent className="space-y-4 text-sm whitespace-pre-wrap">{answer.summary}</CardContent>
+            <LayeredAnswer summary={answer.summary} />
           )}
           {answer.claims && answer.claims.length > 0 ? (
             <CardContent className="border-t pt-4">
@@ -711,7 +786,7 @@ export function EvidenceAssistantWorkspace() {
           {answer.recommendations.length > 0 ? (
             <CardContent className="border-t pt-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
-                Рекомендации
+                {answer.corpusMode === "all" ? "Тактика по КР Минздрава РФ" : "Рекомендации"}
               </p>
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 {answer.recommendations.map((r) => (
@@ -806,16 +881,11 @@ export function EvidenceAssistantWorkspace() {
                 Источники не найдены. Смените корпус на «Все источники» или уточните вопрос.
               </p>
             ) : (
-              <ul className="space-y-2">
-                {answer.citations.map((c) => (
-                  <RecordRow
-                    key={c.id}
-                    record={c}
-                    bookmarked={bookmarkIds.has(c.id)}
-                    onToggleBookmark={toggleBookmark}
-                  />
-                ))}
-              </ul>
+              <CitationLayers
+                citations={answer.citations}
+                bookmarkIds={bookmarkIds}
+                onToggleBookmark={toggleBookmark}
+              />
             )}
           </CardContent>
           <CardContent className="border-t space-y-1 pt-2 text-[11px] text-[var(--clinical-foreground-muted)]">

@@ -692,7 +692,7 @@ export function SonogynCopilot() {
                       </button>
                       {evidenceMode ? (
                         <span className="text-[10px] text-[var(--clinical-foreground-muted)]">
-                          PubMed · Cochrane · WHO · NICE · EMA
+                          КР МЗ РФ · Cochrane · PubMed · WHO · NICE
                         </span>
                       ) : null}
                     </div>

@@ -28,6 +28,7 @@ import {
 import { dedupeEvidenceRecords } from "./dedup";
 import { createMemoryCacheStore } from "./infra/cache";
 import { buildRulesClaims, withClaims } from "./claims";
+import { layeredRecords, layeredSummary, orderKrFirst, partitionAnswerRecords, strengthFromLayers } from "./answer-layers";
 import { rankEvidenceRecords, evidenceStrengthFromRecords } from "./ranker";
 import type {
   AssistantAnswer,
@@ -185,12 +186,7 @@ async function searchEvidenceLayered(
   });
 
   const limit = query.limit ?? 25;
-  const krQuota = Math.min(12, limit);
-  const rfRecords = ranked.filter((r) => rfSet.has(r.provider));
-  const intlRecords = ranked.filter((r) => intlSet.has(r.provider));
-  const head = [...rfRecords.slice(0, krQuota), ...intlRecords];
-  const tail = ranked.filter((r) => !head.some((h) => h.id === r.id));
-  const merged = [...head, ...tail].slice(0, limit);
+  const merged = layeredRecords(query.query, ranked).slice(0, limit);
 
   return {
     query: query.query,
@@ -205,9 +201,12 @@ export async function searchEvidenceUnified(
   query: EvidenceSearchQuery,
   options: SearchOrchestratorOptions = {},
 ): Promise<UnifiedSearchResult> {
-  if (isLayeredCorpusMode(query.corpusMode)) {
-    return searchEvidenceLayered(query, options);
+  const corpusMode = query.corpusMode ?? (query.providers?.length ? undefined : "all");
+  const resolvedQuery = corpusMode ? { ...query, corpusMode } : query;
+  if (isLayeredCorpusMode(resolvedQuery.corpusMode)) {
+    return searchEvidenceLayered(resolvedQuery, options);
   }
+  query = resolvedQuery;
 
   const config: RetrievalConfig = {
     adapterTimeoutMs: 8000,
@@ -239,12 +238,13 @@ export async function searchEvidenceUnified(
   const ranked = rankEvidenceRecords(deduped, {
     maxAgeYears: query.maxAgeYears,
     preferHighEvidence: query.preferHighEvidence,
+    prioritizeRfLayer: true,
   });
 
   const limit = query.limit ?? 25;
   return {
     query: query.query,
-    records: ranked.slice(0, limit),
+    records: orderKrFirst(ranked).slice(0, limit),
     providers: settled,
     totalBeforeDedup,
     searchedAt: new Date().toISOString(),
@@ -261,19 +261,22 @@ export function synthesizeEvidenceAnswer(
   options?: { corpusMode?: EvidenceCorpusMode },
 ): AssistantAnswer {
   const resolvedMode = options?.corpusMode;
-  const citations = searchResult.records.slice(0, 12);
+  const parts = resolvedMode === "all" ? partitionAnswerRecords(query, searchResult.records) : null;
+  const citations = (parts ? [...parts.kr, ...parts.international] : searchResult.records).slice(0, 12);
   const { strength, gradeLabel } =
     citations.length === 0
       ? { strength: "insufficient" as const, gradeLabel: "Недостаточно данных" }
-      : evidenceStrengthFromRecords(citations);
+      : parts
+        ? strengthFromLayers(parts.kr, parts.international)
+        : evidenceStrengthFromRecords(citations);
 
-  const guidelines = citations
-    .filter((c) => c.recordType === "guideline" || c.provider === "kr_mz_rf")
+  const guidelineRecords = parts ? parts.kr : citations.filter((c) => c.recordType === "guideline" || c.provider === "kr_mz_rf");
+  const guidelines = guidelineRecords
     .slice(0, 5)
     .map((c) => ({
       title: c.title,
       url: c.url,
-      org: c.provider === "kr_mz_rf" ? "МЗ РФ" : c.journal || c.provider,
+      org: c.provider === "kr_mz_rf" || c.provider === "medical_vault" ? "МЗ РФ" : c.journal || c.provider,
       section: c.section,
     }));
 
@@ -299,27 +302,27 @@ export function synthesizeEvidenceAnswer(
     }
   }
 
-  if (guidelines.length > 0) {
+  if (!parts && guidelines.length > 0) {
     recommendations.push(`Приоритет для РФ: действующие КР/НПА (${guidelines.length}) — см. разделы в цитатах.`);
   }
 
-  if (recommendations.length === 0 && citations.length > 0) {
-    recommendations.push(
-      resolvedMode === "all"
-        ? "Сначала сверьте с КР МЗ РФ; международные публикации — второй слой для сравнения."
-        : "Используйте цитированные источники; приоритет — КР и систематические обзоры.",
-    );
+  if (parts) {
+    for (const record of parts.kr) {
+      if (record.quote) recommendations.push(record.quote);
+    }
+    if (recommendations.length === 0 && parts.kr.length > 0) {
+      recommendations.push("Шаги тактики берите из текста найденной КР Минздрава по ссылке. В карточке нет дословного фрагмента, поэтому его нельзя дописывать из статей.");
+    }
+  } else if (recommendations.length === 0 && citations.length > 0) {
+    recommendations.push("Используйте цитированные источники; приоритет — КР и систематические обзоры.");
   }
-
-  const layerNote =
-    resolvedMode === "all" && citations.length > 0
-      ? "Порядок: сначала КР/НПА РФ, затем международные источники (выбор корпуса — врачом).\n\n"
-      : "";
 
   const summary =
     citations.length === 0
       ? emptyCorpusMessage(query, resolvedMode)
-      : `${layerNote}По запросу «${query}» найдено ${citations.length} релевантных источников (${gradeLabel}).\n\nКлючевые источники:\n${topSummaries}`;
+      : parts
+        ? layeredSummary(parts.kr, parts.international)
+        : `По запросу «${query}» найдено ${citations.length} релевантных источников (${gradeLabel}).\n\nКлючевые источники:\n${topSummaries}`;
 
   const sourcesUsed: AssistantAnswer["sourcesUsed"] = {};
   for (const p of searchResult.providers) {

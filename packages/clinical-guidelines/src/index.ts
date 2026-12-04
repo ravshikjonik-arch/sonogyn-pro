@@ -1,6 +1,7 @@
 export * from "./types";
 export * from "./labels";
 export * from "./search";
+export { isOnTopic, relevanceScore } from "./query-relevance";
 export {
   CLINICAL_GUIDELINES,
   GUIDELINES_BY_SHELF,

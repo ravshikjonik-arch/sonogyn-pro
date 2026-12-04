@@ -237,7 +237,7 @@ export function AmbulatoryVisitClient() {
   };
 
   const evidenceHref = (q: string) =>
-    `/tools/refs/evidence-assistant?q=${encodeURIComponent(q)}&corpus=rf_kr`;
+    `/tools/refs/evidence-assistant?q=${encodeURIComponent(q)}&corpus=all`;
 
   /* ——— HUB ——— */
   if (!hydrated || draft.view === "hub") {

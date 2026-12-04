@@ -19,7 +19,7 @@ export async function fetchClinicalEvidenceSupplement(query: string): Promise<st
         query: q,
         limit: 6,
         preferHighEvidence: true,
-        providers: ["static_corpus", "kr_mz_rf", "who", "nice", "pubmed", "cochrane"],
+        providers: ["kr_mz_rf", "medical_vault", "cochrane", "pubmed", "who", "nice", "static_corpus"],
       },
       { config, signal: controller.signal },
     );

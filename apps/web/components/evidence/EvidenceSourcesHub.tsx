@@ -105,7 +105,7 @@ export function EvidenceSourcesHub() {
           Доказательства и источники
         </p>
         <h1 className="text-2xl font-bold text-[var(--clinical-foreground)] md:text-3xl">
-          Один слой над PubMed, КР и реестрами
+          Сначала КР Минздрава РФ, затем PubMed и реестры
         </h1>
         <p className="max-w-3xl text-sm text-[var(--clinical-foreground-muted)]">
           Карточка со ссылками за секунды. Полные платные тексты не храним — только метаданные и переход к

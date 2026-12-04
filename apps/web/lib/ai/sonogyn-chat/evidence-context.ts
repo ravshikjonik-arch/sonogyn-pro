@@ -78,6 +78,7 @@ export function buildEvidenceModeSystemPrompt(evidenceContext: string, userText?
     "",
     "Правила:",
     "- Отвечай на русском, структурированно (markdown, ## заголовки).",
+    "- Сначала тактика строго по КР Минздрава РФ. Ниже отдельным блоком — Cochrane, PubMed и международные гайдлайны. Не переноси тактику из второго блока в первый.",
     "- Разделяй: **подтверждённые факты** (только из citations), **интерпретация**, **рекомендации**.",
     "- Используй ТОЛЬКО предоставленные citations — не выдумывай исследования, PMID, названия КР, клинические признаки.",
     "- Если citations пусты — не давай клиническую тактику; только нехватка данных и шаги уточнения.",
@@ -85,7 +86,7 @@ export function buildEvidenceModeSystemPrompt(evidenceContext: string, userText?
     "- Это CDS, не финальный диагноз.",
     ...(classHints.length ? ["", "Классификации:", ...classHints.map((h) => `- ${h}`)] : []),
     "",
-    "Контекст retrieval (PubMed, Cochrane, КР МЗ РФ, NICE, WHO, EMA, OpenFDA и др.):",
+    "Контекст retrieval (сначала КР МЗ РФ, затем Cochrane, PubMed, NICE, WHO):",
     evidenceContext,
   ].join("\n");
 }
