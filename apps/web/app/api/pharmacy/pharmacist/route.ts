@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     question: parsed.data.question,
     hit: resolved.hit,
     candidates: resolved.candidates,
+    tradeName: parsed.data.tradeName,
     sourceName: index.source,
     sourceUrl: index.sourceUrl,
     createdAt: index.createdAt,

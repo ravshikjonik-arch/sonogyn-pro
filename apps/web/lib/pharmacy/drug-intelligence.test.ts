@@ -86,7 +86,7 @@ describe("drug intelligence", () => {
     assert.match(result.disclaimer, /Не является диагнозом/);
   });
 
-  it("refuses a dose and does not put the question into the prompt", () => {
+  it("quotes the pilot dose for парацетамол and does not put the question into the prompt", () => {
     const [hit] = searchGrls(index, "парацетамол", { today, limit: 1 });
     assert.ok(hit);
     const token = "ПАЦИЕНТ-ТОКЕН-НЕ-В-ПРОМПТ";
@@ -97,16 +97,18 @@ describe("drug intelligence", () => {
       sourceUrl: index.sourceUrl,
       createdAt: index.createdAt,
     });
-    assert.equal(result.refused, true);
+    assert.equal(result.refused, false);
     assert.equal(result.intent, "dose");
     assert.equal(result.callModel, false);
     assert.equal(result.usedModel, false);
-    assert.match(result.answer, /локальн/);
-    assert.match(result.answer, /нет|отсутств/);
+    assert.match(result.answer, /В пилотной таблице, не в инструкции ГРЛС:/);
+    assert.match(result.answer, /500-1000 мг/);
+    assert.match(result.answer, /Полный текст инструкции в файле отсутствует/);
+    assert.doesNotMatch(result.answer, /это инструкция ГРЛС|является инструкцией ГРЛС|согласно инструкции ГРЛС/i);
+    assert.doesNotMatch(result.answer, /Доза: в локальной выгрузке этого поля нет/);
     assert.match(result.answer, /регистрационная выгрузка/i);
     assert.match(result.answer, new RegExp(index.createdAt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     assert.match(result.answer, /Не является диагнозом/);
-    assert.match(result.answer, /Доза: в локальной выгрузке этого поля нет/);
     assert.doesNotMatch(result.answer, /500\s*мг/);
     assert.doesNotMatch(result.answer, /Пустые поля мозга|dosageForm|\binn\b|Colibri|не вызывалась/);
     assert.equal(result.prompt.includes(token), false);

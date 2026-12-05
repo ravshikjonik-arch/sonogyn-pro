@@ -1,4 +1,13 @@
 import { pharmacyBrainCard, type PharmacyBrainCard } from "./pharmacy-brain";
+import {
+  PILOT_DISCLAIMER,
+  PILOT_NO_PREGNANCY_FIELD,
+  PILOT_QUOTE_PREFIX,
+  isAnaferonMonograph,
+  pregnancySentences,
+  resolvePilotMonograph,
+  type PilotMonograph,
+} from "./pilot-monographs";
 import { DRUG_SOURCES, drugSourceByCode } from "./source-registry";
 import {
   findGrlsRegistration,
@@ -189,16 +198,66 @@ export function responseInventsClinical(text: string): boolean {
   );
 }
 
+function questionAboutCode(question: string): boolean {
+  return /атх/iu.test(question) || /(?:^|[^\p{L}\p{N}])код(?:$|[^\p{L}\p{N}])/iu.test(question);
+}
+
+function questionAboutSubstance(question: string): boolean {
+  return /мнн|веществ|действующ|субстанц|интерферон/iu.test(question);
+}
+
+function pilotSupplement(monograph: PilotMonograph, question: string): { lines: string[]; suppressGaps: Set<string> } {
+  const lines: string[] = [];
+  const suppressGaps = new Set<string>();
+  const showNote =
+    Boolean(monograph.reviewNote) &&
+    (isAnaferonMonograph(monograph) || questionAboutCode(question) || questionAboutSubstance(question));
+  if (showNote && monograph.reviewNote) {
+    lines.push(`Предупреждение по строке таблицы: ${monograph.reviewNote}`);
+  }
+  if (DOSE.test(question)) {
+    lines.push(`${PILOT_QUOTE_PREFIX} ${monograph.dosageAndAdministration}`);
+    suppressGaps.add("Доза");
+  }
+  if (/(?:^|[^\p{L}])показан/iu.test(question)) lines.push(`${PILOT_QUOTE_PREFIX} ${monograph.indications}`);
+  if (/противопоказ/iu.test(question)) lines.push(`${PILOT_QUOTE_PREFIX} ${monograph.contraindications}`);
+  if (/побочн/iu.test(question)) lines.push(`${PILOT_QUOTE_PREFIX} ${monograph.sideEffects}`);
+  if (INTERACTION.test(question)) {
+    lines.push(`${PILOT_QUOTE_PREFIX} ${monograph.interactions}`);
+    suppressGaps.add("Взаимодействия");
+  }
+  if (/хранен/iu.test(question)) lines.push(`${PILOT_QUOTE_PREFIX} ${monograph.storage}`);
+  if (questionAboutCode(question)) lines.push(`${PILOT_QUOTE_PREFIX} код АТХ в таблице — ${monograph.atcAsWritten}`);
+  if (questionAboutSubstance(question)) lines.push(`${PILOT_QUOTE_PREFIX} МНН в таблице — ${monograph.innAsWritten}`);
+  if (PREGNANCY.test(question)) {
+    const sentences = pregnancySentences(monograph.contraindications);
+    if (sentences.length > 0) {
+      for (const sentence of sentences) lines.push(`${PILOT_QUOTE_PREFIX} ${sentence}`);
+      lines.push(PILOT_NO_PREGNANCY_FIELD);
+      suppressGaps.add("Беременность");
+    }
+  }
+  if (lines.length > 0) lines.push(PILOT_DISCLAIMER);
+  return { lines, suppressGaps };
+}
+
 export function answerPharmacist(input: {
   question: string;
   hit: GrlsHit | null;
   candidates?: PharmacistCandidate[];
+  tradeName?: string;
   sourceName: string;
   sourceUrl: string;
   createdAt: string;
 }): PharmacistResult {
   const intent = detectPharmacistIntent(input.question);
-  const gaps = askedFieldLabels(input.question);
+  const monograph = resolvePilotMonograph({
+    tradeName: input.tradeName,
+    question: input.question,
+    hitTradeName: input.hit?.tradeName,
+  });
+  const pilot = monograph ? pilotSupplement(monograph, input.question) : null;
+  const gaps = askedFieldLabels(input.question).filter((label) => !pilot?.suppressGaps.has(label));
   const refused = gaps.length > 0;
   const candidates = input.candidates ?? [];
   const card = input.hit && candidates.length === 0 ? pharmacyBrainCard(input.hit) : null;
@@ -222,6 +281,7 @@ export function answerPharmacist(input: {
     PHARMACIST_DISCLAIMER,
   ];
   const lines: string[] = [];
+  if (pilot && pilot.lines.length > 0) lines.push(...pilot.lines);
   for (const label of gaps) {
     lines.push(`${label}: ${ABSENT_FIELD_LINE}`);
   }
@@ -234,7 +294,7 @@ export function answerPharmacist(input: {
   } else {
     lines.push("Удостоверение в запросе не выбрано или в выгрузке не найдено.");
   }
-  if (!refused) lines.push(LOCAL_EXTRACT_GAPS);
+  if (!refused && !(pilot && pilot.lines.length > 0)) lines.push(LOCAL_EXTRACT_GAPS);
   lines.push(...footer);
   return {
     answer: lines.join("\n"),

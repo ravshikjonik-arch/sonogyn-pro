@@ -12,6 +12,7 @@ import { pharmacyAssistantHref } from "@/lib/pharmacy/pharmacy-brain";
 import { rememberPharmacyQuery } from "@/lib/pharmacy/recent-queries";
 
 import { pharmacyControlClass, PharmacyChrome } from "./PharmacyChrome";
+import { PilotMonographList } from "./PilotMonographList";
 
 const RECENT_KEY = "sonogyn.pharmacy.recent";
 
@@ -334,6 +335,8 @@ export function DoctorPharmacy() {
           <p className="text-sm text-[var(--clinical-foreground-muted)]">Введите название или номер удостоверения.</p>
         ) : null
       ) : (
+        <div className="min-w-0 max-w-full space-y-4">
+        <PilotMonographList query={query} />
         <div className="grid min-w-0 max-w-full gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <ul className="min-w-0 max-h-[32rem] max-w-full space-y-2 overflow-auto pr-1">
             {loading ? (
@@ -376,6 +379,7 @@ export function DoctorPharmacy() {
             favorite={selected ? favorites.has(selected.registrationNumber) : false}
             onToggleFavorite={toggleFavorite}
           />
+        </div>
         </div>
       )}
 

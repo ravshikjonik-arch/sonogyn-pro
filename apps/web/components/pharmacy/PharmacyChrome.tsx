@@ -17,7 +17,7 @@ export const pharmacyControlClass =
 export function PharmacyChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 px-4 py-8 lg:px-8" data-e2e-doctor-pharmacy>
+    <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 overflow-x-clip px-4 py-8 lg:px-8" data-e2e-doctor-pharmacy>
       <header className="space-y-2">
         <p className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-primary-deep)]">Реестр</p>
         <h1 className="text-3xl font-black tracking-tight">Аптека врача</h1>

@@ -18,6 +18,7 @@ type Result = {
   message: string;
   disclaimer: string;
   resolved: Array<{ query: string; hits: Hit[] }>;
+  pilotPhrases?: Array<{ query: string; tradeName: string; sentence: string }>;
   error?: string;
 };
 
@@ -92,6 +93,19 @@ export function InteractionChecker() {
       {result ? (
         <div aria-live="polite" className="space-y-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4">
           <p className="text-sm font-bold">{result.message}</p>
+          {result.pilotPhrases && result.pilotPhrases.length > 0 ? (
+            <div className="min-w-0 max-w-[390px] space-y-2">
+              <p className="text-sm font-bold">Фраза из пилотной таблицы</p>
+              <ul className="space-y-2 text-sm">
+                {result.pilotPhrases.map((phrase) => (
+                  <li key={phrase.query} className="break-words [overflow-wrap:anywhere]">
+                    <span className="font-semibold">{phrase.tradeName}</span>
+                    <span className="mt-1 block">{phrase.sentence}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <p className="text-xs text-[var(--clinical-foreground-muted)]">Статус: {result.status}</p>
           <ul className="space-y-2 text-sm">
             {result.resolved.map((row) => (
