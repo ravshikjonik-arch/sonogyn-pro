@@ -17,6 +17,7 @@ import {
   LogOut,
   Menu,
   ScanLine,
+  CircleDot,
   Pill,
   Shield,
   Sparkles,
@@ -117,6 +118,7 @@ const navGroups: { title: string; items: { href: string; label: string; icon: ty
     title: "Справочник",
     items: [
       { href: "/tools/pharmacy", label: "Аптека врача", icon: Pill },
+      { href: "/tools/lymph-node", label: "Лимфоузлы", icon: CircleDot },
       { href: "/tools/contraception", label: "Контрацепция · MEC", icon: Shield },
       { href: "/tools/refs", label: "Практика", icon: BookMarked },
       { href: "/tools/refs/guidelines", label: "КР и приказы", icon: FileText },

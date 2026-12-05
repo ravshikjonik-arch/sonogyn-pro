@@ -45,6 +45,7 @@ const HUB_ROUTES: SitemapRow[] = [
   { path: "/tools/gynecology", priority: 0.8, changeFrequency: "weekly" },
   { path: "/tools/o-rads", priority: 0.9, changeFrequency: "weekly" },
   { path: "/tools/pharmacy", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/tools/lymph-node", priority: 0.7, changeFrequency: "monthly" },
   { path: "/tools/contraception", priority: 0.78, changeFrequency: "monthly" },
   { path: "/tools/calc/ob/pul", priority: 0.72, changeFrequency: "monthly" },
   { path: "/tools/calc/ob/vte", priority: 0.72, changeFrequency: "monthly" },

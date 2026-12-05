@@ -15,6 +15,13 @@ describe("clinical sidebar active item", () => {
     assert.equal(clinicalSidebarItemActive("/tools", "/tools/pharmacy", hrefs), false);
   });
 
+  it("highlights the lymph-node worksheet without also highlighting every tool", () => {
+    const withLymph = [...hrefs, "/tools/lymph-node"];
+    assert.equal(clinicalSidebarItemActive("/tools/lymph-node", "/tools/lymph-node", withLymph), true);
+    assert.equal(clinicalSidebarItemActive("/tools/lymph-node", "/tools", withLymph), false);
+    assert.equal(clinicalSidebarItemActive("/tools", "/tools/lymph-node", withLymph), false);
+  });
+
   it("keeps the longer calculator href and the special workspace and chat matches", () => {
     assert.equal(clinicalSidebarItemActive("/tools/calc/ob", "/tools/calc/ob", hrefs), true);
     assert.equal(clinicalSidebarItemActive("/tools/calc/ob", "/tools/calc", hrefs), false);
