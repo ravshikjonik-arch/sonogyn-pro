@@ -58,6 +58,7 @@ import { synthesizeWithLlm } from "@/lib/evidence/synthesize-llm";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { RL } from "@/lib/security/rate-limit-config";
 import { requireSupabaseUser, requireSupabaseUserOrOpenAccess } from "@/lib/security/require-user";
+import { rejectIfPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { detectPhi, PHI_BLOCK_MESSAGE } from "@/lib/security/phi-detection";
 import { safeLog } from "@/lib/security/safeLog";
 import { searchEvidenceUnified } from "@repo/evidence-retrieval";
@@ -214,6 +215,10 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  const userTexts = messages.filter((message) => message.role === "user").map((message) => message.content);
+  const identifiers = rejectIfPatientIdentifiers(userTexts);
+  if (identifiers) return identifiers;
 
   const phiCheck = detectPhi(messages.map((message) => message.content).join("\n"));
   if (!phiCheck.ok) {

@@ -14,6 +14,7 @@ import {
 } from "@/lib/security/file-validation";
 import { assertStudyOwnedByUser } from "@/lib/security/assert-study-owner";
 import { ULTRASOUND_MEDIA_BUCKET } from "@/lib/copilot/types";
+import { DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE } from "@/lib/security/deidentified-image";
 import { createClient } from "@/utils/supabase/server";
 
 export async function POST(request: Request) {
@@ -37,6 +38,20 @@ export async function POST(request: Request) {
 
   const parsed = CopilotImageRegisterBodySchema.safeParse(raw.data);
   if (!parsed.success) return zodErrorResponse(parsed.error);
+
+  if (parsed.data.deidentified !== true) {
+    if (
+      validateRegisteredImagePath({
+        userId: user.id,
+        studyId: parsed.data.studyId,
+        seriesId: parsed.data.seriesId,
+        storagePath: parsed.data.storagePath,
+      })
+    ) {
+      await supabase.storage.from(ULTRASOUND_MEDIA_BUCKET).remove([parsed.data.storagePath]);
+    }
+    return NextResponse.json({ error: DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE }, { status: 400 });
+  }
 
   const {
     studyId,

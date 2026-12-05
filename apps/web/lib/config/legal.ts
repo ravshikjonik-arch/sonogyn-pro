@@ -6,7 +6,14 @@ import { SUPPORT_EMAIL } from "@/lib/config/platform";
  *
  * TODO (владелец): задать NEXT_PUBLIC_LEGAL_* после регистрации ИП/ООО.
  */
-export const LEGAL_DOCS_VERSION = "2026-11-13";
+export const LEGAL_DOCS_VERSION = "2026-12-05";
+
+/** Visible edition date on /privacy, /offer and /terms. */
+export const LEGAL_EDITION_DATE_RU = "5 декабря 2026";
+
+/** Published operator. Address is not repeated here — it stays only where the pages already print it. */
+export const LEGAL_OPERATOR_INN = "711280500804";
+export const LEGAL_OPERATOR_STATUS_RU = "самозанятый, плательщик налога на профессиональный доход (НПД)";
 
 export const MEDICAL_DEVICE_DISCLAIMER_RU =
   "SonoGyn Pro не является медицинским изделием (без регистрационного удостоверения Росздравнадзора).";

@@ -77,6 +77,7 @@ export const CopilotImageRegisterBodySchema = z.object({
     .optional(),
   modalityHint: z.string().max(64).nullable().optional(),
   frameIndex: z.number().int().min(0).max(9999).nullable().optional(),
+  deidentified: z.boolean().optional(),
 });
 
 export type CopilotImageRegisterBody = z.infer<typeof CopilotImageRegisterBodySchema>;

@@ -3,16 +3,18 @@ import Link from "next/link";
 
 import { LegalDocShell } from "@/components/legal/LegalDocShell";
 import {
-  CROSS_BORDER_TRANSFER_TODO_RU,
-  MEDICAL_DEVICE_DISCLAIMER_RU,
+  LEGAL_EDITION_DATE_RU,
+  LEGAL_OPERATOR_INN,
+  LEGAL_OPERATOR_STATUS_RU,
   readLegalPublicProfile,
 } from "@/lib/config/legal";
+import { SUPPORT_EMAIL } from "@/lib/config/platform";
 import { buildPublicMetadata } from "@/lib/seo/build-public-metadata";
 
 export const metadata: Metadata = buildPublicMetadata({
   title: "Политика конфиденциальности",
   description:
-    "Политика обработки персональных данных SonoGyn Pro (152-ФЗ). Платформа для врачей; открытый доступ к калькуляторам без регистрации.",
+    "Политика обработки персональных данных SonoGyn Pro (152-ФЗ). Сервис для врачей. Новая регистрация приостановлена, пока база аккаунтов вне России.",
   path: "/privacy",
   skipCdsDisclaimer: true,
 });
@@ -23,130 +25,133 @@ export default function PrivacyPage() {
   return (
     <LegalDocShell
       title="Политика конфиденциальности"
-      subtitle="Ориентир — Федеральный закон № 152-ФЗ «О персональных данных». SonoGyn Pro — профессиональный сервис для врачей и специалистов УЗД/АГ, не для пациентов как пользователей."
+      subtitle={`Редакция от ${LEGAL_EDITION_DATE_RU}. Обработка персональных данных — по Федеральному закону № 152-ФЗ. SonoGyn Pro — сервис для врачей, не для пациентов.`}
     >
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">1. Оператор</h2>
-        {legal.hasRegisteredEntity ? (
-          <p className="text-[var(--clinical-foreground-muted)]">
-            Оператор: {legal.entityName}, ИНН {legal.inn}
-            {legal.ogrn ? `, ОГРН/ОГРНИП ${legal.ogrn}` : ""}
-            {legal.address ? `; адрес: ${legal.address}` : ""}.
-          </p>
-        ) : (
-          <p className="text-[var(--clinical-foreground-muted)]">
-            Оператор сервиса SonoGyn Pro — лицо, осуществляющее обработку ПДн на домене sonogyn-pro.ru.
-            Полные реквизиты (наименование, ИНН, ОГРН, адрес) публикуются после заполнения env{" "}
-            <code className="text-xs">NEXT_PUBLIC_LEGAL_*</code> и не подставляются шаблонными значениями.
-          </p>
-        )}
         <p className="text-[var(--clinical-foreground-muted)]">
-          Контакт по вопросам ПДн:{" "}
-          <a className="underline underline-offset-2" href={`mailto:${legal.pdnEmail}`}>
-            {legal.pdnEmail}
-          </a>
-          . Поддержка:{" "}
-          <a className="underline underline-offset-2" href={`mailto:${legal.supportEmail}`}>
-            {legal.supportEmail}
+          Оператор сервиса SonoGyn Pro — {LEGAL_OPERATOR_STATUS_RU}, ИНН {LEGAL_OPERATOR_INN}
+          {legal.address ? `, адрес: ${legal.address}` : ""}.
+        </p>
+        <p className="text-[var(--clinical-foreground-muted)]">
+          Вопросы по персональным данным и поддержка:{" "}
+          <a className="underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
           </a>
           .
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">2. Аудитория и запрет ПДн пациентов</h2>
+        <h2 className="text-lg font-semibold">2. Пациенты не являются пользователями</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Сервис предназначен исключительно для медицинских специалистов. Пациенты не регистрируются.
-          Калькуляторы и справочники доступны без регистрации. Не вводите ФИО, телефон, СНИЛС, полис ОМС
-          и иные идентификаторы пациентов. При обнаружении таких данных оператор вправе заблокировать
-          учётную запись.
+          Пользователь сервиса — врач или иной медицинский специалист. Не вводите имя пациента, телефон,
+          СНИЛС, полис ОМС и паспортные данные. Калькуляторы, каталог клинических рекомендаций и поиск
+          по аптеке не требуют учётной записи и не предназначены для хранения данных пациента.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">3. Какие данные обрабатываем</h2>
+        <h2 className="text-lg font-semibold">3. Какие данные собираются</h2>
         <ul className="list-disc space-y-1 pl-5 text-[var(--clinical-foreground-muted)]">
-          <li>Данные аккаунта врача: email, имя, телефон (если указан), специализация, поля профиля.</li>
-          <li>Факт согласия с Политикой и Офертой (дата и версия документов) при регистрации.</li>
-          <li>Учебные кейсы и расчёты — обезличенно, без ПДн пациентов.</li>
-          <li>Технические данные: cookies сессии, IP и User-Agent в объёме безопасности.</li>
-          <li>Платёжные данные — у платёжного провайдера; полный номер карты Сервис не хранит.</li>
+          <li>Email врача, имя, телефон — если врач его указал, специальность.</li>
+          <li>Версия согласия с документами (дата и редакция, принятая при создании аккаунта).</li>
+          <li>Необходимые cookies сессии.</li>
+          <li>IP-адрес и user agent — для безопасности (ограничение частоты запросов и разбор инцидентов).</li>
         </ul>
+        <p className="text-[var(--clinical-foreground-muted)]">
+          Новые аккаунты сейчас не создаются. Платёжные записи не создаются, пока оплата приостановлена.
+        </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">4. Цели и правовые основания</h2>
+        <h2 className="text-lg font-semibold">4. Цели и основания (статья 6 152-ФЗ)</h2>
         <ul className="list-disc space-y-1 pl-5 text-[var(--clinical-foreground-muted)]">
-          <li>Предоставление CDS-инструментов для специалистов.</li>
-          <li>Аутентификация, безопасность, поддержка.</li>
-          <li>Исполнение оферты при платном доступе (когда включён).</li>
+          <li>
+            Аккаунт врача, вход и исполнение оферты — согласие субъекта (часть 1 пункт 1 статьи 6) и
+            исполнение договора, стороной которого является врач (часть 1 пункт 5 статьи 6).
+          </li>
+          <li>
+            Журналы безопасности (IP, user agent) — осуществление прав и законных интересов оператора по
+            защите сервиса, если это не нарушает права врача (часть 1 пункт 7 статьи 6).
+          </li>
+          <li>
+            Аналитические cookies — только отдельное согласие (часть 1 пункт 1 статьи 6), после кнопки
+            «Разрешить аналитику».
+          </li>
         </ul>
-        <p className="text-[var(--clinical-foreground-muted)]">
-          Основания: согласие субъекта; исполнение договора/оферты; законные интересы оператора в части
-          безопасности — в рамках 152-ФЗ. {MEDICAL_DEVICE_DISCLAIMER_RU}
-        </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">5. Сроки хранения</h2>
-        <p className="text-[var(--clinical-foreground-muted)]">
-          Данные аккаунта хранятся, пока аккаунт активен, либо до удаления по запросу пользователя /
-          блокировки за нарушение. Технические журналы безопасности — ограниченный срок, необходимый для
-          расследования инцидентов. После удаления аккаунта данные удаляются или обезличиваются в
-          разумный срок, за исключением случаев, когда хранение требуется законом.
-        </p>
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">6. Хранение и трансграничная передача</h2>
-        <p className="text-[var(--clinical-foreground-muted)]">
-          Приложение размещается на инфраструктуре Vercel. Auth и база данных — Supabase. Фактический
-          регион проекта Supabase на момент публикации политики:{" "}
-          <span className="font-mono text-xs">eu-west-1</span> (Ирландия, ЕС). Это означает, что
-          персональные данные аккаунтов врачей граждан РФ обрабатываются с участием инфраструктуры за
-          пределами РФ.
-        </p>
-        <p className="text-xs text-amber-800 dark:text-amber-200">
-          TODO для оператора (выбрать и закрепить с юристом):
-        </p>
-        <ul className="list-disc space-y-1 pl-5 text-xs text-[var(--clinical-foreground-muted)]">
-          {CROSS_BORDER_TRANSFER_TODO_RU.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
+        <ul className="list-disc space-y-1 pl-5 text-[var(--clinical-foreground-muted)]">
+          <li>Данные аккаунта — до удаления аккаунта по запросу врача.</li>
+          <li>Журналы безопасности — 90 дней.</li>
+          <li>Платёжные записи не создаются, пока оплата приостановлена.</li>
         </ul>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">7. Права субъекта</h2>
+        <h2 className="text-lg font-semibold">6. Где лежит база и почему регистрация закрыта</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Авторизованный пользователь может в «Профиле» запросить выгрузку данных и удаление аккаунта,
-          либо написать на{" "}
-          <a className="underline underline-offset-2" href={`mailto:${legal.pdnEmail}`}>
-            {legal.pdnEmail}
+          Основная база аккаунтов сегодня — Supabase, регион eu-west-1 (Ирландия). Фронтенд обслуживает
+          Vercel, регион Frankfurt (fra1). Размещение базы персональных данных граждан РФ за пределами
+          России не выполняет требование части 5 статьи 18 152-ФЗ. Поэтому новая регистрация
+          приостановлена. База не перенесена в Россию: эта политика не утверждает обратное.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">7. Кто обрабатывает данные</h2>
+        <ul className="list-disc space-y-1 pl-5 text-[var(--clinical-foreground-muted)]">
+          <li>Vercel — фронтенд, регион Frankfurt (fra1).</li>
+          <li>Supabase — база аккаунтов, Ирландия (eu-west-1).</li>
+          <li>ЮKassa — не используется, пока оплата приостановлена.</li>
+          <li>
+            Яндекс Метрика, Google Analytics и Firebase — только после согласия «Разрешить аналитику».
+            Кнопка «Только необходимые» эти счётчики не включает.
+          </li>
+          <li>Sentry — если события об ошибках действительно отправляются.</li>
+          <li>
+            Иностранные языковые модели (Perplexity, OpenRouter) не используются, пока выключен
+            FOREIGN_LLM_ENABLED. Локальный контур Colibri по умолчанию тоже выключен.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">8. Права врача</h2>
+        <p className="text-[var(--clinical-foreground-muted)]">
+          Можно запросить доступ, исправление, удаление и отозвать согласие. Пишите на{" "}
+          <a className="underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
           </a>
-          . Отзыв согласия на обработку ПДн, необходимую для работы аккаунта, влечёт прекращение доступа
-          к кабинету.
+          . Ответ — в течение 10 рабочих дней. Отзыв согласия, без которого аккаунт не может работать,
+          прекращает доступ к кабинету. Уже созданный аккаунт при этом не удаляется автоматически: удаление
+          выполняется по отдельному запросу.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">8. Cookies</h2>
+        <h2 className="text-lg font-semibold">9. Cookies</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Необходимые cookies сессии используются всегда. Аналитика — только после согласия в баннере
-          (если счётчики подключены).
+          Необходимые cookies сессии ставятся всегда: без них нельзя войти. Аналитические cookies
+          (Яндекс Метрика, Google Analytics, Firebase) загружаются только после кнопки «Разрешить
+          аналитику». «Только необходимые» сохраняет отказ и не загружает Метрику, Google Analytics и
+          Firebase.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">9. Изменения</h2>
+        <h2 className="text-lg font-semibold">10. Редакция</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Актуальная версия — на этой странице (редакция {legal.docsVersion}). См. также{" "}
+          Дата редакции: {LEGAL_EDITION_DATE_RU}. См. также{" "}
           <Link href="/offer" className="underline underline-offset-2">
-            Оферту
+            оферту
           </Link>{" "}
           и{" "}
-          <Link href="/contacts" className="underline underline-offset-2">
-            Контакты
+          <Link href="/terms" className="underline underline-offset-2">
+            пользовательское соглашение
           </Link>
           .
         </p>

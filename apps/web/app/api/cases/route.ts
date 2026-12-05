@@ -8,6 +8,7 @@ import { rejectIfRateLimitedForUser, rejectIfRateLimitedPreset } from "@/lib/sec
 import { getClinicalRole, roleMeetsMinimum } from "@/lib/security/require-clinical-role";
 import { RL } from "@/lib/security/rate-limit-config";
 import { requireSupabaseUserFromRequest } from "@/lib/security/require-user";
+import { rejectIfPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import {
   assessTeachingCasePhi,
   TEACHING_CASE_PHI_REJECT_MESSAGE,
@@ -127,6 +128,15 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
+
+  const identifiers = rejectIfPatientIdentifiers([
+    parsed.data.title,
+    parsed.data.description,
+    parsed.data.description_html,
+    parsed.data.anatomy,
+    parsed.data.pathology,
+  ]);
+  if (identifiers) return identifiers;
 
   const phi = assessTeachingCasePhi({
     title: parsed.data.title,

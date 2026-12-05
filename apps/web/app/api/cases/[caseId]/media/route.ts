@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { rejectIfRateLimitedForUser, rejectIfRateLimitedPreset } from "@/lib/security/api-rate-limit";
+import { DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE, isDeidentifiedFlag } from "@/lib/security/deidentified-image";
 import { validateCaseMediaUpload } from "@/lib/security/file-validation";
 import { RL } from "@/lib/security/rate-limit-config";
 import { requireSupabaseUserFromRequest } from "@/lib/security/require-user";
@@ -107,6 +108,9 @@ export async function POST(request: Request, { params }: Params) {
   const mediaType = mediaTypeFromFile(file);
   if (!mediaType) {
     return NextResponse.json({ error: "Нужен файл изображения, видео или DICOM (.dcm)" }, { status: 400 });
+  }
+  if (mediaType === "image" && !isDeidentifiedFlag(form?.get("deidentified"))) {
+    return NextResponse.json({ error: DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE }, { status: 400 });
   }
 
   const validation = await validateCaseMediaUpload(file);

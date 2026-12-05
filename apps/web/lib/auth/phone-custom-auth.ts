@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 
-import { TelegramService } from "@/services/telegram";
 import { translateAuthError } from "@/lib/auth/translate-auth-error";
 import { createMobileSessionExchange } from "@/lib/auth/mobile-session-exchange";
 import {
@@ -10,6 +9,7 @@ import {
 import type { RegistrationMetadata } from "@/lib/auth/registration-metadata";
 import { applyRegistrationMetadataAdmin } from "@/lib/auth/registration-metadata";
 import { phoneVerifiedMetadataPatch } from "@/lib/auth/phone-verified";
+import { REGISTRATION_PAUSED_MESSAGE } from "@/lib/auth/registration-paused";
 import { createServiceRoleClient } from "@/utils/supabase/admin";
 
 const PHONE_EMAIL_DOMAIN = "phone.sonogyn.app";
@@ -74,54 +74,11 @@ export async function ensurePhoneAuthUser(params: {
     return { email: existing.email ?? email, userId: existing.id, created: false };
   }
 
-  if (!params.createUser) {
-    return { error: "Аккаунт с этим номером не найден. Сначала зарегистрируйтесь.", needsRegistration: true };
+  if (params.createUser) {
+    return { error: REGISTRATION_PAUSED_MESSAGE, needsRegistration: true };
   }
 
-  const meta = params.registration;
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    phone: phoneDigitsForLookup(params.phoneE164),
-    phone_confirm: true,
-    user_metadata: {
-      phone_e164: params.phoneE164,
-      full_name: meta?.full_name,
-      specialization: meta?.specialization,
-      institution: meta?.institution,
-      birth_year: meta?.birth_year,
-      preferred_locale: meta?.preferred_locale,
-      provider: "sms",
-      ...phoneVerifiedMetadataPatch(),
-    },
-  });
-
-  if (error) {
-    const retry = await findUserByPhoneE164(admin, params.phoneE164);
-    if (retry?.id) {
-      return { email: retry.email ?? email, userId: retry.id, created: false };
-    }
-    return { error: translateAuthError(error.message, "sign-up") };
-  }
-
-  const userId = data.user?.id;
-  if (!userId) return { error: "Не удалось создать пользователя." };
-
-  await applyRegistrationMetadataAdmin(
-    admin,
-    userId,
-    params.registration ?? {},
-    { phone_e164: params.phoneE164, ...phoneVerifiedMetadataPatch() },
-  );
-
-  TelegramService.notifyAdminsSafe("user.created", {
-    userId,
-    phone: params.phoneE164,
-    method: "sms",
-    name: meta?.full_name,
-  });
-
-  return { email, userId, created: true };
+  return { error: "Аккаунт с этим номером не найден. Сначала зарегистрируйтесь.", needsRegistration: true };
 }
 
 export async function establishPhoneAuthSession(

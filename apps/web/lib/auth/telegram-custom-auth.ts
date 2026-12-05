@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 
-import { TelegramService } from "@/services/telegram";
 import { translateAuthError } from "@/lib/auth/translate-auth-error";
 import { createMobileSessionExchange } from "@/lib/auth/mobile-session-exchange";
 import {
@@ -13,6 +12,7 @@ import { TELEGRAM_EMAIL_DOMAIN } from "@/lib/auth/auth-email-domains";
 import { createServiceRoleClient } from "@/utils/supabase/admin";
 import { checkPilotTelegramAllowed } from "@/lib/auth/pilot-allowlist";
 import { findUserByTelegramId } from "@/lib/auth/telegram-supabase";
+import { REGISTRATION_PAUSED_MESSAGE } from "@/lib/auth/registration-paused";
 
 export function telegramChatIdToAuthEmail(chatId: string): string {
   return `tg_${chatId}@${TELEGRAM_EMAIL_DOMAIN}`;
@@ -43,62 +43,14 @@ export async function ensureTelegramOtpUser(params: {
     return { email: existing.email ?? email, userId: existing.id, created: false };
   }
 
-  if (!params.createUser) {
-    return {
-      error: "Аккаунт с этим Telegram ID не найден. Сначала зарегистрируйтесь.",
-      needsRegistration: true,
-    };
+  if (params.createUser) {
+    return { error: REGISTRATION_PAUSED_MESSAGE, needsRegistration: true };
   }
 
-  const meta = params.registration;
-  if (!meta?.full_name?.trim()) {
-    return {
-      error: "Сначала заполните данные врача (ФИО, специализация) и зарегистрируйтесь.",
-      needsRegistration: true,
-    };
-  }
-
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    user_metadata: {
-      telegram_id: params.chatId,
-      full_name: meta.full_name.trim(),
-      specialization: meta.specialization,
-      institution: meta.institution,
-      birth_year: meta.birth_year,
-      preferred_locale: meta.preferred_locale,
-      provider: "telegram",
-      auth_source: "otp",
-    },
-  });
-
-  if (error) {
-    const retry = await findUserByTelegramId(admin, params.chatId);
-    if (retry?.id) {
-      return { email: retry.email ?? email, userId: retry.id, created: false };
-    }
-    return { error: translateAuthError(error.message, "sign-up") };
-  }
-
-  const userId = data.user?.id;
-  if (!userId) return { error: "Не удалось создать пользователя." };
-
-  await applyRegistrationMetadataAdmin(
-    admin,
-    userId,
-    params.registration ?? {},
-    { telegram_id: params.chatId, provider: "telegram", auth_source: "otp" },
-  );
-
-  TelegramService.notifyAdminsSafe("user.created", {
-    userId,
-    telegramId: params.chatId,
-    method: "telegram",
-    name: meta?.full_name,
-  });
-
-  return { email, userId, created: true };
+  return {
+    error: "Аккаунт с этим Telegram ID не найден. Сначала зарегистрируйтесь.",
+    needsRegistration: true,
+  };
 }
 
 export async function establishTelegramAuthSession(

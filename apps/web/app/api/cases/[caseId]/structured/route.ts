@@ -9,6 +9,7 @@ import {
 import { rejectIfRateLimitedForUser, rejectIfRateLimitedPreset } from "@/lib/security/api-rate-limit";
 import { RL } from "@/lib/security/rate-limit-config";
 import { requireSupabaseUserFromRequest } from "@/lib/security/require-user";
+import { collectIdentifierText, rejectIfPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { safeLog } from "@/lib/security/safeLog";
 import { createClient } from "@/utils/supabase/server";
 
@@ -72,6 +73,8 @@ export async function PUT(request: Request, { params }: Params) {
   }
 
   const body = await request.json().catch(() => null);
+  const identifiers = rejectIfPatientIdentifiers(collectIdentifierText(body));
+  if (identifiers) return identifiers;
 
   try {
     const result = await upsertCaseStructuredDocument(supabase, {

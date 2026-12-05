@@ -7,6 +7,7 @@ import { SPEECH_TRANSCRIBE_MAX_BYTES } from "@/lib/ai/speech/constants";
 import { isDevSkipAuthEnabled } from "@/lib/auth/dev-account";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { RL } from "@/lib/security/rate-limit-config";
+import { rejectIfPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { rejectIfPhiInTextFields } from "@/lib/security/reject-phi-payload";
 import { requireSupabaseUserFromRequest } from "@/lib/security/require-user";
 import { createClient } from "@/utils/supabase/server";
@@ -89,6 +90,9 @@ export async function POST(request: Request) {
     const status = result.code === "not_configured" ? 503 : result.status && result.status >= 400 ? result.status : 502;
     return NextResponse.json({ error: result.code }, { status });
   }
+
+  const identifiers = rejectIfPatientIdentifiers([result.text]);
+  if (identifiers) return identifiers;
 
   const phiBlocked = rejectIfPhiInTextFields([result.text]);
   if (phiBlocked) return phiBlocked;

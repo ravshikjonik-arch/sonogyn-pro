@@ -2,6 +2,7 @@ import { CpiCaseInputSchema, SupabaseCpiRepository } from "@repo/cervical-pathol
 import { NextResponse } from "next/server";
 
 import { isDevSkipAuthEnabled } from "@/lib/auth/dev-account";
+import { collectIdentifierText, rejectIfPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { requireSupabaseUserFromRequest } from "@/lib/security/require-user";
 import { createClient } from "@/utils/supabase/server";
 
@@ -37,6 +38,9 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
+
+  const identifiers = rejectIfPatientIdentifiers(collectIdentifierText(parsed.data));
+  if (identifiers) return identifiers;
 
   try {
     const repo = new SupabaseCpiRepository(supabase);

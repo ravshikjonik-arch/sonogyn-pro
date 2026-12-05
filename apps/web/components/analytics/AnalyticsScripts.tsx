@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { readGaMeasurementId, readYandexMetrikaId } from "@/lib/analytics/config";
 import {
   ANALYTICS_CONSENT_EVENT,
-  hasAnalyticsConsentGranted,
+  marketingScriptsAllowed,
   readAnalyticsConsent,
 } from "@/lib/privacy/analytics-consent";
 
@@ -21,14 +21,14 @@ export function AnalyticsScripts() {
 
   useEffect(() => {
     function sync() {
-      setAllowed(hasAnalyticsConsentGranted());
+      setAllowed(marketingScriptsAllowed(readAnalyticsConsent()));
     }
     sync();
     window.addEventListener(ANALYTICS_CONSENT_EVENT, sync);
     return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, sync);
   }, []);
 
-  if (!allowed || readAnalyticsConsent() !== "granted") return null;
+  if (!allowed || !marketingScriptsAllowed(readAnalyticsConsent())) return null;
   if (!ymId && !gaId) return null;
 
   return (

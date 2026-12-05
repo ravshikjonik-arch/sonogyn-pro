@@ -55,8 +55,13 @@ export function shouldOfferAnalyticsConsent(): boolean {
   return isMarketingAnalyticsConfigured();
 }
 
+/** Marketing scripts (Metrica, GA, Firebase) load only after an explicit grant. */
+export function marketingScriptsAllowed(consent: AnalyticsConsent | null): boolean {
+  return consent === "granted";
+}
+
 export function hasAnalyticsConsentGranted(): boolean {
-  return readAnalyticsConsent() === "granted";
+  return marketingScriptsAllowed(readAnalyticsConsent());
 }
 
 /** Fire-and-forget audit в `analytics_events` (без ПДн). */

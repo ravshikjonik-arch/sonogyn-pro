@@ -27,6 +27,7 @@ export function ImageSeriesUploader(props: {
   const [newSeriesLabel, setNewSeriesLabel] = useState("");
   const [creatingSeries, setCreatingSeries] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [deidentified, setDeidentified] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const seriesOptions = props.series;
@@ -90,6 +91,10 @@ export function ImageSeriesUploader(props: {
 
   async function uploadFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
+    if (!deidentified) {
+      setMessage("Подтвердите, что снимок обезличен, прежде чем сохранять изображение.");
+      return;
+    }
 
     setUploading(true);
     setMessage(null);
@@ -146,6 +151,7 @@ export function ImageSeriesUploader(props: {
             byteSize: file.size,
             modalityHint: inferModalityHint(file),
             frameIndex: i,
+            deidentified: true,
           }),
         });
 
@@ -223,9 +229,19 @@ export function ImageSeriesUploader(props: {
           <span className="font-mono text-[11px]">{"{user}/{study}/{series}/"}</span>
         </p>
 
+        <label className="mt-4 flex items-start gap-2 text-left text-sm text-slate-700">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={deidentified}
+            onChange={(e) => setDeidentified(e.target.checked)}
+          />
+          <span>Снимок обезличен: на нём нет имени, номера и других идентификаторов пациента.</span>
+        </label>
+
         <input
           className="mt-4 block w-full text-sm text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-blue-700"
-          disabled={uploading}
+          disabled={uploading || !deidentified}
           multiple
           type="file"
           accept="image/*,.dcm"

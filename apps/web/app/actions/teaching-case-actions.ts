@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { findPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { createClient } from "@/utils/supabase/server";
 
 export type CreateTeachingCaseResult =
@@ -22,6 +23,11 @@ export async function createTeachingCaseFromCalculator(input: {
   } = await supabase.auth.getUser();
 
   if (!user) return { ok: false, message: "Войдите в аккаунт врача" };
+
+  const identifiers = findPatientIdentifiers(
+    [input.title, input.description, input.anatomy, input.pathology].filter(Boolean).join("\n"),
+  );
+  if (!identifiers.ok) return { ok: false, message: identifiers.message };
 
   const { data, error } = await supabase
     .from("cases")

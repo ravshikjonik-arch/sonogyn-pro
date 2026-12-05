@@ -34,6 +34,16 @@ export function isColibriEnabled(): boolean {
   return flag === "1" || flag === "true" || flag === "on";
 }
 
+/**
+ * Foreign cloud LLMs (Perplexity, OpenRouter) stay off unless the operator
+ * sets FOREIGN_LLM_ENABLED to exactly `1`, `true`, or `on`. A present API key
+ * is not enough. Colibri is a separate switch (`isColibriEnabled`).
+ */
+export function isForeignLlmEnabled(): boolean {
+  const flag = process.env.FOREIGN_LLM_ENABLED?.trim().toLowerCase();
+  return flag === "1" || flag === "true" || flag === "on";
+}
+
 function resolveColibri(purpose: LlmPurpose): ResolvedLlm | null {
   if (!isColibriEnabled()) return null;
 
@@ -70,6 +80,7 @@ function resolveColibri(purpose: LlmPurpose): ResolvedLlm | null {
 }
 
 function resolvePerplexity(purpose: LlmPurpose): ResolvedLlm | null {
+  if (!isForeignLlmEnabled()) return null;
   const key = process.env.PERPLEXITY_API_KEY?.trim();
   if (!key) return null;
   if (purpose === "vision") return null;
@@ -86,6 +97,7 @@ function resolvePerplexity(purpose: LlmPurpose): ResolvedLlm | null {
 }
 
 function resolveOpenRouter(purpose: LlmPurpose): ResolvedLlm | null {
+  if (!isForeignLlmEnabled()) return null;
   const key = process.env.OPENROUTER_API_KEY?.trim();
   if (!key) return null;
   const evidenceModel = process.env.OPENROUTER_EVIDENCE_MODEL?.trim();
@@ -185,9 +197,10 @@ export function llmSupportsJsonObjectMode(provider: GatewayProviderId): boolean 
 }
 
 export function hasAnyLlmConfigured(): boolean {
+  const foreign = isForeignLlmEnabled();
   return Boolean(
-    process.env.PERPLEXITY_API_KEY?.trim() ||
-      process.env.OPENROUTER_API_KEY?.trim() ||
+    (foreign && process.env.PERPLEXITY_API_KEY?.trim()) ||
+      (foreign && process.env.OPENROUTER_API_KEY?.trim()) ||
       isColibriEnabled(),
   );
 }
@@ -197,7 +210,7 @@ export function listConfiguredProviderIds(): GatewayProviderId[] {
   if (isColibriEnabled()) {
     ids.push("colibri");
   }
-  if (process.env.PERPLEXITY_API_KEY?.trim()) ids.push("perplexity");
-  if (process.env.OPENROUTER_API_KEY?.trim()) ids.push("openrouter");
+  if (isForeignLlmEnabled() && process.env.PERPLEXITY_API_KEY?.trim()) ids.push("perplexity");
+  if (isForeignLlmEnabled() && process.env.OPENROUTER_API_KEY?.trim()) ids.push("openrouter");
   return ids;
 }

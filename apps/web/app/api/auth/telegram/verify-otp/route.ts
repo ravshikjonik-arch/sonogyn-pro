@@ -77,7 +77,11 @@ export async function POST(req: Request) {
   }
 
   const isRegistration = body.createUser === true || Boolean(registrationMeta.full_name);
-  const purpose = isRegistration ? "register" : "login";
+  if (isRegistration) {
+    const { registrationPausedResponse } = await import("@/lib/auth/registration-paused");
+    return registrationPausedResponse();
+  }
+  const purpose = "login";
 
   try {
     const codeOk = await verifyStoredCode({ purpose, contact: chatId, code: token });
@@ -94,7 +98,7 @@ export async function POST(req: Request) {
     const ensured = await ensureTelegramOtpUser({
       chatId,
       registration: registrationMeta,
-      createUser: isRegistration ? true : body.createUser !== false,
+      createUser: false,
     });
     if ("error" in ensured) {
       await writeSecurityAuditLog({

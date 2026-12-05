@@ -6,10 +6,20 @@ import {
   parseAuthCallbackParams,
   recoveryResetPath,
 } from "@/lib/auth/auth-callback";
+import type { User } from "@supabase/supabase-js";
 import { finalizeOAuthLogin } from "@/lib/auth/oauth-post-login";
 import { autoGrantPilotMedicalAccess } from "@/lib/auth/pilot-medical-access";
 import { defaultPostAuthPath } from "@/lib/nav/post-auth-landing";
 import { supabaseCookieOptions, withSecureCookieOptions } from "@/utils/supabase/cookie-options";
+
+/** A brand-new IdP account is not a login of an existing doctor. Do not delete the row. */
+function isFreshNonEmailAccount(user: User): boolean {
+  const provider = String(user.app_metadata?.provider ?? "");
+  if (!provider || provider === "email") return false;
+  const created = Date.parse(user.created_at);
+  if (!Number.isFinite(created)) return false;
+  return Date.now() - created < 120_000;
+}
 
 function authErrorRedirect(
   origin: string,
@@ -80,6 +90,14 @@ export async function GET(request: NextRequest) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    if (user?.id && isFreshNonEmailAccount(user)) {
+      await supabase.auth.signOut();
+      const denied = NextResponse.redirect(new URL("/register", url.origin));
+      response.cookies.getAll().forEach((cookie) => {
+        denied.cookies.set(cookie);
+      });
+      return denied;
+    }
     if (user?.id) {
       redirectTarget = await finalizeOAuthLogin(supabase, user, params.next);
       const nextResponse = NextResponse.redirect(new URL(redirectTarget, url.origin));

@@ -1,108 +1,16 @@
-import { PaymentCreateBodySchema } from "@/lib/security/api-body-schemas";
-import { mapExternalApiError } from "@/lib/http/external-api-errors";
 import { TelegramService } from "@/services/telegram";
-import { resolveAppOrigin } from "@/lib/auth/app-origin";
-import { createPaymentViaSdk, loadPaymentViaSdk } from "@/lib/payment/yookassa-sdk-client";
-import { isYooKassaConfigured, readDefaultProPriceRub } from "@/lib/payment/config";
+import { paymentPausedResponse } from "@/lib/payment/payment-paused";
+import { loadPaymentViaSdk } from "@/lib/payment/yookassa-sdk-client";
+import { isYooKassaConfigured } from "@/lib/payment/config";
 import { fulfillSucceededPayment } from "@/lib/payment/fulfill-payment";
-import { safePaymentReturnUrl } from "@/lib/payment/safe-return-url";
 import { PAYMENT_MESSAGES, paymentError, paymentJson } from "@/lib/payment/responses";
 import { guardYooKassaWebhook } from "@/lib/payment/webhook-middleware";
-import { consumeRateLimit } from "@/lib/security/rate-limit";
-import { RL } from "@/lib/security/rate-limit-config";
-import { requireSupabaseUser } from "@/lib/security/require-user";
 import { logError } from "@/services/logger";
-import { createClient } from "@/utils/supabase/server";
 import { createServiceRoleClient } from "@/utils/supabase/admin";
 
-export async function handlePaymentCreate(req: Request) {
-  if (!isYooKassaConfigured()) {
-    return paymentError(PAYMENT_MESSAGES.notConfigured, 503);
-  }
-
-  let json: unknown;
-  try {
-    json = await req.json();
-  } catch {
-    return paymentError(PAYMENT_MESSAGES.invalidInput, 400);
-  }
-
-  const parsed = PaymentCreateBodySchema.safeParse(json);
-  if (!parsed.success) {
-    return paymentError(PAYMENT_MESSAGES.invalidInput, 400);
-  }
-
-  const supabase = await createClient();
-  const auth = await requireSupabaseUser(supabase);
-  if (!auth.ok) return auth.response;
-
-  const rl = await consumeRateLimit(
-    `payment-create:${auth.userId}`,
-    RL.paymentCreate.limit,
-    RL.paymentCreate.windowMs,
-  );
-  if (!rl.ok) {
-    return paymentError(PAYMENT_MESSAGES.tooManyRequests, 429);
-  }
-
-  const appOrigin = resolveAppOrigin(req);
-  const amountRub = parsed.data.amountRub ?? readDefaultProPriceRub();
-  const description = parsed.data.description ?? "SonoGyn Pro — подписка на 30 дней";
-  const returnUrl = safePaymentReturnUrl(appOrigin, parsed.data.returnUrl);
-
-  try {
-    const payment = await createPaymentViaSdk({
-      userId: auth.userId,
-      amountRub,
-      description,
-      returnUrl,
-    });
-
-    const confirmationUrl =
-      payment.confirmation && "confirmation_url" in payment.confirmation
-        ? payment.confirmation.confirmation_url ?? null
-        : null;
-
-    const admin = createServiceRoleClient();
-    const { data: row, error: insertErr } = await admin
-      .from("payments")
-      .insert({
-        user_id: auth.userId,
-        yookassa_id: payment.id,
-        amount: amountRub,
-        status: payment.status,
-        description,
-        confirmation_url: confirmationUrl,
-        metadata: payment.metadata ?? { userId: auth.userId },
-      })
-      .select("id")
-      .single();
-
-    if (insertErr || !row) {
-      logError("payment/create: запись в БД не удалась", insertErr?.message, {
-        channel: "payment",
-        critical: true,
-        context: { userId: auth.userId, yookassaId: payment.id, stage: "db-insert" },
-      });
-      return paymentError(PAYMENT_MESSAGES.recordFailed, 500);
-    }
-
-    return paymentJson({
-      ok: true,
-      paymentId: row.id,
-      yookassaId: payment.id,
-      confirmationUrl,
-      amountRub,
-      description,
-    });
-  } catch (err) {
-    logError("payment/create: исключение при создании платежа", err, {
-      channel: "payment",
-      critical: true,
-      context: { userId: auth.userId, stage: "create" },
-    });
-    return paymentError(mapExternalApiError("yookassa", err), 502);
-  }
+/** Checkout is paused. Existing webhook fulfillment of an already created payment stays. */
+export async function handlePaymentCreate(_req: Request) {
+  return paymentPausedResponse();
 }
 
 export async function handlePaymentWebhook(req: Request, rawBody: string) {

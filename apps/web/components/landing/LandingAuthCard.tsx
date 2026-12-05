@@ -6,20 +6,13 @@ import { FormEvent, useState } from "react";
 
 import { useAuth } from "@/app/providers";
 import { AuthMessage } from "@/components/auth/AuthScreenShell";
-import { LegalConsentCheckbox } from "@/components/legal/LegalConsentCheckbox";
-import { BirthDateField } from "@/components/ui/BirthDateField";
 import { Button } from "@/components/ui/button";
-import { LEGAL_DOCS_VERSION } from "@/lib/config/legal";
-import { postResendConfirmation, postSignIn, postSignUp } from "@/lib/auth/client-auth-api";
-import { parseBirthDateInput, validateBirthDateIso } from "@/lib/auth/birth-date";
-import { birthDateErrorMessage } from "@repo/types";
-import { normalizeRussianFio } from "@/lib/auth/doctor-display";
+import { postResendConfirmation, postSignIn } from "@/lib/auth/client-auth-api";
 import { markSessionAnchorNow } from "@/lib/security/session-anchor";
 import {
   EMAIL_NOT_CONFIRMED_MSG,
   requireOnlineForAuth,
   RESEND_CONFIRMATION_MSG,
-  SIGN_UP_GENERIC_MSG,
   translateAuthError,
 } from "@/lib/auth/translate-auth-error";
 import { cn } from "@/lib/utils/cn";
@@ -39,12 +32,9 @@ export function LandingAuthCard({ className }: Props) {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [birthDateIso, setBirthDateIso] = useState("");
   const [message, setMessage] = useState("");
   const [tone, setTone] = useState<"error" | "success">("error");
   const [loading, setLoading] = useState(false);
-  const [acceptLegal, setAcceptLegal] = useState(false);
 
   if (ready && user) {
     return (
@@ -129,62 +119,8 @@ export function LandingAuthCard({ className }: Props) {
         return;
       }
 
-      const fio = normalizeRussianFio(fullName);
-      if (!fio || fio.split(/\s+/).length < 2) {
-        setTone("error");
-        setMessage("Укажите ФИО (фамилия и имя)");
-        return;
-      }
-
-      let birthYear: number | undefined;
-      let birthIso: string | undefined;
-      if (birthDateIso.trim()) {
-        const birthIssue = validateBirthDateIso(birthDateIso);
-        if (birthIssue) {
-          setTone("error");
-          setMessage(birthDateErrorMessage(birthIssue));
-          return;
-        }
-        const birth = parseBirthDateInput(birthDateIso);
-        if (!birth) {
-          setTone("error");
-          setMessage(birthDateErrorMessage("invalid"));
-          return;
-        }
-        birthYear = birth.year;
-        birthIso = birth.iso;
-      }
-
-      if (!acceptLegal) {
-        setTone("error");
-        setMessage("Отметьте согласие с Политикой и Офертой.");
-        return;
-      }
-      const res = await postSignUp({
-        email: email.trim(),
-        password,
-        full_name: fio,
-        birth_year: birthYear,
-        birth_date: birthIso,
-        specialization: "Акушер-гинеколог",
-        preferred_locale: "ru",
-        accept_legal: true,
-        legal_docs_version: LEGAL_DOCS_VERSION,
-      });
-      if (!res.ok) {
-        setTone("error");
-        setMessage(translateAuthError(res.error) || SIGN_UP_GENERIC_MSG);
-        return;
-      }
-      if (res.needsEmailConfirmation) {
-        setTone("success");
-        setMessage(res.message ?? SIGN_UP_GENERIC_MSG);
-        setMode("pending");
-        return;
-      }
-      markSessionAnchorNow();
-      await refresh();
-      router.replace("/app");
+      setTone("error");
+      setMessage("Регистрация приостановлена. Новые аккаунты не создаются.");
     } catch (err) {
       setTone("error");
       setMessage(err instanceof Error ? err.message : "Ошибка сети");
@@ -210,7 +146,7 @@ export function LandingAuthCard({ className }: Props) {
       <p className="mt-1 text-xs leading-relaxed text-violet-100/70">
         {mode === "pending"
           ? "Откройте письмо SonoGyn Pro, нажмите ссылку, затем войдите. Проверьте папку «Спам»."
-          : "Для врачей УЗИ и АГ. Регистрация по почте — с подтверждением письма."}
+          : "Для врачей УЗИ и АГ. Новая регистрация приостановлена: база аккаунтов ещё вне России."}
       </p>
 
       {mode !== "pending" ? (
@@ -248,30 +184,18 @@ export function LandingAuthCard({ className }: Props) {
         </div>
       ) : null}
 
+      {mode === "register" ? (
+        <div className="mt-4 space-y-3 text-sm text-violet-100/80">
+          <p>
+            Регистрация приостановлена: база аккаунтов ещё находится за пределами России (Supabase,
+            регион eu-west-1). Новые данные врача здесь не собираются.
+          </p>
+          <Button type="button" variant="secondary" className="w-full font-bold" asChild>
+            <Link href="/register">Почему регистрация закрыта</Link>
+          </Button>
+        </div>
+      ) : (
       <form className="mt-4 space-y-3" onSubmit={(e) => void onSubmit(e)}>
-        {mode === "register" ? (
-          <>
-            <label className="block">
-              <span className="text-xs font-semibold text-violet-100/80">ФИО</span>
-              <input
-                className={inputClass}
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Иванов Иван Иванович"
-                autoComplete="name"
-                required
-              />
-            </label>
-            <BirthDateField
-              value={birthDateIso}
-              onChange={setBirthDateIso}
-              required={false}
-              className={inputClass}
-              labelClassName="text-xs font-semibold text-violet-100/80"
-            />
-            <p className="text-[11px] text-violet-200/50">Дата рождения можно указать позже в профиле.</p>
-          </>
-        ) : null}
 
         <label className="block">
           <span className="text-xs font-semibold text-violet-100/80">Email</span>
@@ -294,21 +218,12 @@ export function LandingAuthCard({ className }: Props) {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "register" ? "Минимум 8 символов" : "••••••••"}
-              autoComplete={mode === "register" ? "new-password" : "current-password"}
-              minLength={mode === "register" ? 8 : 1}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              minLength={1}
               required
             />
           </label>
-        ) : null}
-
-        {mode === "register" ? (
-          <LegalConsentCheckbox
-            checked={acceptLegal}
-            onChange={setAcceptLegal}
-            id="legal-consent-landing"
-            className="border-white/15 bg-black/30 text-violet-50"
-          />
         ) : null}
 
         {message ? <AuthMessage message={message} tone={tone} /> : null}
@@ -335,12 +250,13 @@ export function LandingAuthCard({ className }: Props) {
           <Button
             type="submit"
             className="w-full font-bold"
-            disabled={loading || !ready || (mode === "register" && !acceptLegal)}
+            disabled={loading || !ready}
           >
-            {loading ? "…" : mode === "login" ? "Войти" : "Создать аккаунт"}
+            {loading ? "…" : "Войти"}
           </Button>
         )}
       </form>
+      )}
 
       <p className="mt-3 text-center text-[11px] text-violet-200/55">
         Полная форма:{" "}

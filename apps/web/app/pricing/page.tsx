@@ -3,39 +3,23 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  formatProPriceRub,
-  MOBILE_STORE_LINE_RU,
-  PAYMENT_PROVIDER_PUBLIC_NAME_RU,
-  PWA_INSTALL_HINT_RU,
-  SUPPORT_EMAIL,
-  proSubscriptionPeriodLabelRu,
-} from "@/lib/config/platform";
-import { resolveProCheckoutPublicState } from "@/lib/payment/pro-checkout-public";
-import { readDefaultProPriceRub } from "@/lib/payment/config";
+import { SUPPORT_EMAIL } from "@/lib/config/platform";
+import { PAYMENT_PAUSED_MESSAGE } from "@/lib/payment/payment-paused";
+import { buildPublicMetadata } from "@/lib/seo/build-public-metadata";
 
 import type { Metadata } from "next";
 
-import { buildPublicMetadata } from "@/lib/seo/build-public-metadata";
-
 export const metadata: Metadata = buildPublicMetadata({
   title: "Тарифы",
-  description: "Бесплатный демо-режим кабинета и подписка PRO для врачей УЗД и АГ.",
+  description: "Оплата PRO приостановлена. Справочные калькуляторы и материалы доступны. 500 ₽ / 30 дней сейчас не списываются.",
   path: "/pricing",
   skipCdsDisclaimer: true,
 });
 
 /**
- * Публичная витрина тарифов. Оплата PRO — после входа на `/paywall` (ЮKassa; Stripe — fallback env).
- * Если оплата не настроена — без цены и без кнопок «Оплатить».
+ * Витрина. Оплата не запускается: 500 ₽ / 30 дней — цена на будущее, без автопродления.
  */
 export default function PricingPage() {
-  const proPriceRub = readDefaultProPriceRub();
-  const proPriceLabel = formatProPriceRub(proPriceRub);
-  const proPeriod = proSubscriptionPeriodLabelRu();
-  const checkout = resolveProCheckoutPublicState();
-  const paymentsLive = checkout.yookassaReady || checkout.stripeFallbackReady;
-
   return (
     <div className="min-h-screen bg-[var(--clinical-canvas)] text-[var(--clinical-foreground)]">
       <header className="border-b border-[var(--clinical-border)] bg-[var(--clinical-header)]/90 backdrop-blur-md">
@@ -43,12 +27,9 @@ export default function PricingPage() {
           <Link href="/" className="text-sm font-semibold">
             ← На главную
           </Link>
-          <nav className="flex gap-2" aria-label="Вход и регистрация">
+          <nav className="flex gap-2" aria-label="Вход">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/login">Войти</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link href="/register">Регистрация</Link>
             </Button>
           </nav>
         </div>
@@ -60,33 +41,28 @@ export default function PricingPage() {
             Тарифы
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--clinical-foreground-muted)]">
-            Веб-кабинет и PWA — основной рабочий контур. {MOBILE_STORE_LINE_RU}{" "}
-            {paymentsLive
-              ? checkout.yookassaReady
-                ? `Оплата PRO для РФ — через ${PAYMENT_PROVIDER_PUBLIC_NAME_RU}.`
-                : `${PAYMENT_PROVIDER_PUBLIC_NAME_RU} здесь не настроена — после входа возможен запасной канал на /paywall.`
-              : "Подписка PRO в подготовке: без цены и без кнопки оплаты, пока платёж не включён."}{" "}
-            {PWA_INSTALL_HINT_RU}
+            {PAYMENT_PAUSED_MESSAGE} Справочные калькуляторы, каталог рекомендаций и поиск по аптеке
+            остаются доступны. Автоматического продления нет.
           </p>
         </div>
 
         <div className="grid gap-8 md:grid-cols-2">
           <Card className="border-[var(--clinical-border)]">
             <CardHeader>
-              <CardTitle>Free</CardTitle>
-              <CardDescription>Демо-режим: калькуляторы и открытые материалы без регистрации.</CardDescription>
+              <CardTitle>Справочный доступ</CardTitle>
+              <CardDescription>Калькуляторы, каталог рекомендаций и поиск по аптеке без нового аккаунта.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm text-[var(--clinical-foreground-muted)]">
-              {["Клинический shell", "Базовые калькуляторы", "Лимиты на AI и кейсы без PRO"].map((t) => (
-                <div key={t} className="flex gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>{t}</span>
+              {["Калькуляторы", "Каталог клинических рекомендаций", "Поиск по аптеке"].map((item) => (
+                <div key={item} className="flex gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                  <span>{item}</span>
                 </div>
               ))}
             </CardContent>
             <CardContent className="space-y-4 border-t border-[var(--clinical-border)] pt-6">
               <Button variant="secondary" className="w-full" asChild>
-                <Link href="/home">Открыть кабинет</Link>
+                <Link href="/home">Открыть справочные инструменты</Link>
               </Button>
             </CardContent>
           </Card>
@@ -94,62 +70,25 @@ export default function PricingPage() {
           <Card className="border-[var(--clinical-primary)] shadow-lg shadow-blue-900/5">
             <CardHeader>
               <CardTitle className="text-[var(--clinical-primary-deep)]">PRO</CardTitle>
-              <CardDescription>
-                {paymentsLive
-                  ? `Подписка ${proPeriod}${checkout.yookassaReady ? ` · оплата ${PAYMENT_PROVIDER_PUBLIC_NAME_RU}` : ""}. Расширенные квоты платформы.`
-                  : "Расширенные квоты платформы. Оплата откроется после настройки — без обещаний «оплатить сейчас»."}
-              </CardDescription>
+              <CardDescription>Оплата приостановлена. Сейчас ничего не списывается.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm text-[var(--clinical-foreground-muted)]">
-              {(paymentsLive
-                ? [
-                    "Расширенные лимиты кейсов",
-                    "Очередь AI-анализа",
-                    `Оплата картой РФ, чек на email · ${proPriceLabel} / ${proPeriod}`,
-                  ]
-                : [
-                    "Расширенные лимиты кейсов",
-                    "Очередь AI-анализа",
-                    "Уведомим, когда оплата станет доступна",
-                  ]
-              ).map((t) => (
-                <div key={t} className="flex gap-2">
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>{t}</span>
-                </div>
-              ))}
+              <p>
+                Когда оплата вернётся, цена будет 500 ₽ за 30 дней. Эта сумма сейчас не списывается.
+                Доступ заканчивается в конце оплаченного периода. Карта сервисом не хранится.
+                Автоматического продления нет.
+              </p>
             </CardContent>
             <CardContent className="space-y-4 border-t border-[var(--clinical-border)] pt-6">
-              {paymentsLive ? (
-                <>
-                  <Button className="w-full" asChild>
-                    <Link href="/login?redirectedFrom=/paywall">{checkout.ctaLabel}</Link>
-                  </Button>
-                  <p className="text-center text-xs text-[var(--clinical-foreground-muted)]">
-                    {checkout.footnote}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <Button className="w-full" asChild>
-                    <Link
-                      href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("SonoGyn Pro — интерес к PRO")}`}
-                    >
-                      Написать о PRO
-                    </Link>
-                  </Button>
-                  <p className="text-center text-xs text-[var(--clinical-foreground-muted)]">
-                    Без цены и без кнопки оплаты, пока платёжный провайдер не включён. {SUPPORT_EMAIL}
-                  </p>
-                </>
-              )}
+              <Button variant="outline" className="w-full" asChild>
+                <Link href="/offer">Условия в оферте</Link>
+              </Button>
+              <p className="text-center text-xs text-[var(--clinical-foreground-muted)]">
+                Вопросы: {SUPPORT_EMAIL}. Кнопки оплаты нет.
+              </p>
             </CardContent>
           </Card>
         </div>
-
-        <p className="mt-12 text-center text-xs text-[var(--clinical-foreground-muted)]">
-          Образовательный контент без PHI. Перед клиническим применением — политики организации и аудит доступа.
-        </p>
       </main>
     </div>
   );

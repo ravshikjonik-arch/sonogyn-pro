@@ -6,6 +6,7 @@ import { TeachingCaseCommentBodySchema } from "@repo/types";
 import { rejectIfRateLimitedForUser, rejectIfRateLimitedPreset } from "@/lib/security/api-rate-limit";
 import { RL } from "@/lib/security/rate-limit-config";
 import { requireSupabaseUserFromRequest } from "@/lib/security/require-user";
+import { rejectIfPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { safeLog } from "@/lib/security/safeLog";
 import {
   chatMediaPathBelongsToScope,
@@ -109,6 +110,9 @@ export async function POST(request: Request, { params }: Params) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
+
+  const identifiers = rejectIfPatientIdentifiers([parsed.data.body]);
+  if (identifiers) return identifiers;
 
   const body = parsed.data.body?.trim() || null;
   const mediaStoragePath = parsed.data.media_storage_path?.trim() || null;

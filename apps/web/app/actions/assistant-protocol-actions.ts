@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import type { UltrasoundProtocolPayload } from "@repo/types";
 
+import { findPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { createClient } from "@/utils/supabase/server";
 
 const ASSISTANT_MARKER = "--- Маршрут помощника врача ---";
@@ -36,6 +37,8 @@ export async function saveAssistantRouteToPatient(input: {
 
   const text = input.text.trim();
   if (!text) return { ok: false, message: "Пустой маршрут" };
+  const identifiers = findPatientIdentifiers(text);
+  if (!identifiers.ok) return { ok: false, message: identifiers.message };
 
   const { data: patient } = await supabase
     .from("patients")

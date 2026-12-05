@@ -143,7 +143,11 @@ export async function POST(req: Request) {
 
   const wantsMobileSession = req.headers.get("x-sonogyn-client") === "mobile";
   const isRegistration = body.createUser === true || Boolean(registrationMeta.full_name);
-  const purpose = isRegistration ? "register" : "login";
+  if (isRegistration) {
+    const { registrationPausedResponse } = await import("@/lib/auth/registration-paused");
+    return registrationPausedResponse();
+  }
+  const purpose = "login";
 
   if (isCustomSmsAuthEnabled()) {
     const codeOk = await verifyStoredCode({ purpose, contact: phone, code: token });
@@ -160,7 +164,7 @@ export async function POST(req: Request) {
     const ensured = await ensurePhoneAuthUser({
       phoneE164: phone,
       registration: registrationMeta,
-      createUser: true,
+      createUser: false,
     });
     if ("error" in ensured) {
       await writeSecurityAuditLog({
@@ -206,6 +210,13 @@ export async function POST(req: Request) {
         },
         { status: net ? 502 : 401 },
       );
+    }
+
+    const createdAt = data.user?.created_at ? Date.parse(data.user.created_at) : Number.NaN;
+    if (Number.isFinite(createdAt) && Date.now() - createdAt < 120_000) {
+      await client.supabase.auth.signOut();
+      const { registrationPausedResponse } = await import("@/lib/auth/registration-paused");
+      return registrationPausedResponse();
     }
 
     const userId = data.user?.id;

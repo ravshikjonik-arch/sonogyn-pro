@@ -8,10 +8,8 @@ import {
 import { createMobileSessionExchange } from "@/lib/auth/mobile-session-exchange";
 import { isInternalAuthSecretConfigured } from "@/lib/security/production-secrets";
 import { timingSafeEqual } from "@/lib/security/timing-safe";
-import {
-  checkPilotTelegramAllowed,
-  PILOT_REGISTER_FIRST_MSG,
-} from "@/lib/auth/pilot-allowlist";
+import { checkPilotTelegramAllowed } from "@/lib/auth/pilot-allowlist";
+import { REGISTRATION_PAUSED_MESSAGE } from "@/lib/auth/registration-paused";
 import type { RegistrationMetadata } from "@/lib/auth/registration-metadata";
 import { applyRegistrationMetadataAdmin } from "@/lib/auth/registration-metadata";
 import {
@@ -64,9 +62,7 @@ export async function ensureTelegramUser(
   if (denied) throw new PilotTelegramAuthError(denied, "denied");
 
   const email = `tg_${telegramId}@telegram.sonogyn.app`;
-  const fullName = [body.first_name, body.last_name].filter(Boolean).join(" ").trim();
   const registration = options?.registration;
-  const metaFullName = registration?.full_name?.trim() || fullName || body.username || `Telegram ${telegramId}`;
 
   const existing = await findUserByTelegramId(admin, telegramId);
   if (existing?.id) {
@@ -81,45 +77,7 @@ export async function ensureTelegramUser(
     return existing.email ?? email;
   }
 
-  // Новых пользователей создаём только после формы врача (intent cookie / OTP metadata).
-  if (!registration?.full_name?.trim()) {
-    throw new PilotTelegramAuthError(PILOT_REGISTER_FIRST_MSG, "needs_registration");
-  }
-
-  const { error: createError } = await admin.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    user_metadata: {
-      telegram_id: telegramId,
-      full_name: metaFullName,
-      specialization: registration?.specialization,
-      institution: registration?.institution,
-      birth_year: registration?.birth_year,
-      preferred_locale: registration?.preferred_locale,
-      username: body.username,
-      photo_url: body.photo_url,
-      provider: "telegram",
-      auth_source: body.source ?? "widget",
-    },
-  });
-
-  if (createError && !/already been registered|already exists/i.test(createError.message)) {
-    const retry = await findUserByTelegramId(admin, telegramId);
-    if (retry?.email) return retry.email;
-    throw new Error(createError.message);
-  }
-
-  const created = await findUserByTelegramId(admin, telegramId);
-  if (created?.id && registration?.full_name) {
-    await applyRegistrationMetadataAdmin(admin, created.id, registration, {
-      telegram_id: telegramId,
-      ...(body.username ? { username: body.username } : {}),
-      provider: "telegram",
-      auth_source: body.source ?? "widget",
-    });
-  }
-
-  return email;
+  throw new PilotTelegramAuthError(REGISTRATION_PAUSED_MESSAGE, "needs_registration");
 }
 
 export async function establishTelegramSession(email: string, request: Request) {

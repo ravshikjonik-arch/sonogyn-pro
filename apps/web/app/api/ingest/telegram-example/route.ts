@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { findUserByTelegramId } from "@/lib/auth/telegram-supabase";
 import { rejectIfRateLimitedPreset } from "@/lib/security/api-rate-limit";
+import { DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE, isDeidentifiedFlag } from "@/lib/security/deidentified-image";
+import { rejectIfPatientIdentifiers } from "@/lib/security/patient-identifiers";
 import { validateCaseMediaUpload } from "@/lib/security/file-validation";
 import { RL } from "@/lib/security/rate-limit-config";
 import { safeLog } from "@/lib/security/safeLog";
@@ -75,6 +77,18 @@ export async function POST(request: Request) {
   });
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const identifiers = rejectIfPatientIdentifiers([
+    parsed.data.title,
+    parsed.data.description,
+    parsed.data.anatomy,
+    parsed.data.pathology,
+  ]);
+  if (identifiers) return identifiers;
+
+  if (!isDeidentifiedFlag(form.get("deidentified"))) {
+    return NextResponse.json({ error: DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE }, { status: 400 });
   }
 
   if (!isTelegramExampleUserAllowed(parsed.data.telegram_user_id)) {

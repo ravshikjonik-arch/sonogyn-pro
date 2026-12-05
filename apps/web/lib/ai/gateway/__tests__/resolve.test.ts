@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import { isColibriEnabled, llmSupportsJsonObjectMode, resolveProviderChain } from "../resolve";
+import {
+  hasAnyLlmConfigured,
+  isColibriEnabled,
+  listConfiguredProviderIds,
+  llmSupportsJsonObjectMode,
+  resolveProviderChain,
+} from "../resolve";
 
 const KEYS = [
   "LLM_PROVIDER",
@@ -16,6 +22,7 @@ const KEYS = [
   "PERPLEXITY_MODEL",
   "OPENROUTER_API_KEY",
   "OPENROUTER_ORADS_MODEL",
+  "FOREIGN_LLM_ENABLED",
 ] as const;
 
 const snapshot: Record<string, string | undefined> = {};
@@ -38,6 +45,7 @@ afterEach(() => {
 describe("AI Gateway resolveProviderChain", () => {
   it("defaults cloud-first; Colibri remains optional last when enabled", () => {
     clearEnv();
+    process.env.FOREIGN_LLM_ENABLED = "true";
     process.env.COLIBRI_MODEL = "glm-local";
     process.env.COLIBRI_ENABLED = "true";
     process.env.OPENROUTER_API_KEY = "or-key";
@@ -51,6 +59,7 @@ describe("AI Gateway resolveProviderChain", () => {
 
   it("does not include Colibri when only COLIBRI_MODEL is set (prod-safe default off)", () => {
     clearEnv();
+    process.env.FOREIGN_LLM_ENABLED = "true";
     process.env.COLIBRI_MODEL = "qwen36-35b";
     process.env.OPENROUTER_API_KEY = "or-key";
     assert.equal(isColibriEnabled(), false);
@@ -61,6 +70,7 @@ describe("AI Gateway resolveProviderChain", () => {
 
   it("does not include Colibri when COLIBRI_ENABLED=false", () => {
     clearEnv();
+    process.env.FOREIGN_LLM_ENABLED = "true";
     process.env.COLIBRI_ENABLED = "false";
     process.env.COLIBRI_MODEL = "glm-local";
     process.env.LLM_FALLBACK_ORDER = "colibri,openrouter";
@@ -72,6 +82,7 @@ describe("AI Gateway resolveProviderChain", () => {
 
   it("respects colibri-first when enabled + LLM_FALLBACK_ORDER (doctor-box)", () => {
     clearEnv();
+    process.env.FOREIGN_LLM_ENABLED = "1";
     process.env.COLIBRI_ENABLED = "true";
     process.env.LLM_FALLBACK_ORDER = "colibri,openrouter,perplexity";
     process.env.COLIBRI_MODEL = "glm-local";
@@ -83,6 +94,7 @@ describe("AI Gateway resolveProviderChain", () => {
 
   it("respects LLM_FALLBACK_ORDER", () => {
     clearEnv();
+    process.env.FOREIGN_LLM_ENABLED = "on";
     process.env.LLM_FALLBACK_ORDER = "openrouter,perplexity";
     process.env.OPENROUTER_API_KEY = "or-key";
     process.env.PERPLEXITY_API_KEY = "px-key";
@@ -96,6 +108,7 @@ describe("AI Gateway resolveProviderChain", () => {
 
   it("skips Colibri for vision without COLIBRI_VISION_MODEL even when enabled", () => {
     clearEnv();
+    process.env.FOREIGN_LLM_ENABLED = "true";
     process.env.COLIBRI_ENABLED = "true";
     process.env.COLIBRI_MODEL = "glm-local";
     process.env.OPENROUTER_API_KEY = "or-key";
@@ -112,6 +125,15 @@ describe("AI Gateway resolveProviderChain", () => {
     assert.equal(isColibriEnabled(), true);
     const chain = resolveProviderChain("text");
     assert.equal(chain[0]?.provider, "colibri");
+  });
+
+  it("does not select foreign LLMs when the key exists but FOREIGN_LLM_ENABLED is off", () => {
+    clearEnv();
+    process.env.OPENROUTER_API_KEY = "or-key";
+    process.env.PERPLEXITY_API_KEY = "px-key";
+    assert.deepEqual(resolveProviderChain("text"), []);
+    assert.equal(hasAnyLlmConfigured(), false);
+    assert.deepEqual(listConfiguredProviderIds(), []);
   });
 
   it("json object mode for openrouter and colibri only", () => {

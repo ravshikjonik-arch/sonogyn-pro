@@ -1,6 +1,7 @@
 import {
   colibriChatUrl,
   isColibriEnabled,
+  isForeignLlmEnabled,
   listConfiguredProviderIds,
   resolveProviderChain,
 } from "./resolve";
@@ -70,22 +71,34 @@ export async function getGatewayStatus(purpose: LlmPurpose = "text"): Promise<{
     });
   }
 
-  // Perplexity — key presence only (no live ping; billed)
+  const foreign = isForeignLlmEnabled();
+  const perplexityKey = Boolean(process.env.PERPLEXITY_API_KEY?.trim());
+  const openRouterKey = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+
+  // Perplexity — key presence only (no live ping; billed). Off unless FOREIGN_LLM_ENABLED.
   providers.push({
     id: "perplexity",
-    configured: Boolean(process.env.PERPLEXITY_API_KEY?.trim()),
-    healthy: process.env.PERPLEXITY_API_KEY?.trim() ? true : null,
+    configured: foreign && perplexityKey,
+    healthy: foreign && perplexityKey ? true : null,
     model: process.env.PERPLEXITY_MODEL?.trim() || "sonar-pro",
-    detail: process.env.PERPLEXITY_API_KEY?.trim() ? "api key set" : "missing PERPLEXITY_API_KEY",
+    detail: !foreign
+      ? "disabled (FOREIGN_LLM_ENABLED off / unset)"
+      : perplexityKey
+        ? "api key set"
+        : "missing PERPLEXITY_API_KEY",
   });
 
   // OpenRouter
   providers.push({
     id: "openrouter",
-    configured: Boolean(process.env.OPENROUTER_API_KEY?.trim()),
-    healthy: process.env.OPENROUTER_API_KEY?.trim() ? true : null,
+    configured: foreign && openRouterKey,
+    healthy: foreign && openRouterKey ? true : null,
     model: process.env.OPENROUTER_ORADS_MODEL?.trim() || "openai/gpt-4o-mini",
-    detail: process.env.OPENROUTER_API_KEY?.trim() ? "api key set" : "missing OPENROUTER_API_KEY",
+    detail: !foreign
+      ? "disabled (FOREIGN_LLM_ENABLED off / unset)"
+      : openRouterKey
+        ? "api key set"
+        : "missing OPENROUTER_API_KEY",
   });
 
   return { purpose, configured, chain, providers };

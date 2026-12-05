@@ -8,7 +8,9 @@ import { isSharedChatEmail } from "@/lib/chat/doctor-chat-identity";
 import { openDoctorChatDb } from "@/lib/chat/open-doctor-chat-db";
 import { chatMediaObjectPath, DOCTOR_CHAT_MEDIA_BUCKET } from "@/lib/supabase/chat-media-storage";
 import { prepareChatMediaUpload } from "@/lib/chat/prepare-chat-media-upload";
+import { DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE, isDeidentifiedFlag } from "@/lib/security/deidentified-image";
 import { validateChatMediaUpload } from "@/lib/security/file-validation";
+import { chatMediaTypeFromFile } from "@/lib/supabase/chat-media-storage";
 
 const BodySchema = z.object({
   scope: z.enum(["channel", "case-comment"]),
@@ -45,6 +47,10 @@ export async function POST(request: Request) {
   const file = form?.get("file");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Файл не найден" }, { status: 400 });
+  }
+
+  if (chatMediaTypeFromFile(file) === "image" && !isDeidentifiedFlag(form?.get("deidentified"))) {
+    return NextResponse.json({ error: DEIDENTIFIED_IMAGE_REQUIRED_MESSAGE }, { status: 400 });
   }
 
   const validation = await validateChatMediaUpload(file);

@@ -2,107 +2,98 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalDocShell } from "@/components/legal/LegalDocShell";
-import {
-  MEDICAL_DEVICE_DISCLAIMER_RU,
-  readLegalPublicProfile,
-} from "@/lib/config/legal";
-import { formatProPriceRub, PAYMENT_PROVIDER_PUBLIC_NAME_RU } from "@/lib/config/platform";
-import { readDefaultProPriceRub } from "@/lib/payment/config";
-import { resolveProCheckoutPublicState } from "@/lib/payment/pro-checkout-public";
+import { LEGAL_EDITION_DATE_RU, LEGAL_OPERATOR_INN, LEGAL_OPERATOR_STATUS_RU } from "@/lib/config/legal";
+import { SUPPORT_EMAIL } from "@/lib/config/platform";
 import { buildPublicMetadata } from "@/lib/seo/build-public-metadata";
 
 export const metadata: Metadata = buildPublicMetadata({
   title: "Публичная оферта",
-  description: "Условия использования веб-сервиса SonoGyn Pro и подписки PRO.",
+  description:
+    "Оферта на доступ врача к справочным калькуляторам и материалам SonoGyn Pro. Оплата приостановлена. Решение принимает врач.",
   path: "/offer",
   skipCdsDisclaimer: true,
 });
 
 export default function OfferPage() {
-  const legal = readLegalPublicProfile();
-  const price = formatProPriceRub(readDefaultProPriceRub());
-  const checkout = resolveProCheckoutPublicState();
-  const paymentsLive = checkout.yookassaReady || checkout.stripeFallbackReady;
-
   return (
     <LegalDocShell
       title="Публичная оферта"
-      subtitle="Договор присоединения на использование веб-сервиса SonoGyn Pro. Черновик для публикации; финальную редакцию проверяет юрист."
+      subtitle={`Редакция от ${LEGAL_EDITION_DATE_RU}. Договор присоединения на использование веб-сервиса SonoGyn Pro.`}
     >
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">1. Предмет</h2>
+        <h2 className="text-lg font-semibold">1. Стороны и предмет</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Оператор предоставляет Пользователю (медицинскому специалисту) доступ к веб-сервису SonoGyn
-          Pro: калькуляторы и справочные материалы CDS, кабинет, образовательные модули и связанные
-          функции согласно тарифу. {MEDICAL_DEVICE_DISCLAIMER_RU} Сервис не ставит диагноз и не заменяет
-          очный приём.
+          Оператор — {LEGAL_OPERATOR_STATUS_RU}, ИНН {LEGAL_OPERATOR_INN}. Контакт:{" "}
+          <a className="underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>
+          . Пользователь — врач.
         </p>
-        {!legal.hasRegisteredEntity ? (
-          <p className="text-xs text-amber-700 dark:text-amber-200">
-            TODO: после заполнения NEXT_PUBLIC_LEGAL_* в преамбуле оферты будет указано полное
-            наименование и ИНН оператора.
-          </p>
-        ) : (
-          <p className="text-[var(--clinical-foreground-muted)]">
-            Оператор: {legal.entityName}, ИНН {legal.inn}
-            {legal.ogrn ? `, ОГРН/ОГРНИП ${legal.ogrn}` : ""}.
-          </p>
-        )}
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">2. Регистрация и бесплатный доступ</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Часть функций доступна без регистрации (демо-кабинет). Регистрация аккаунта врача означает
-          согласие с{" "}
-          <Link href="/privacy" className="underline underline-offset-2">
-            Политикой
-          </Link>{" "}
-          и настоящей Офертой. Запрещено вносить персональные данные пациентов.
+          Предмет — доступ врача к справочным калькуляторам и материалам. Сервис не оказывает медицинскую
+          помощь, не ставит диагноз и не заменяет клиническое решение. Пока классификация функций
+          интерпретации изображений и автоматических шкал RADS не завершена, эти функции не входят в
+          оплачиваемый предмет. Решение принимает врач.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">3. Стоимость и оплата</h2>
+        <h2 className="text-lg font-semibold">2. Оплата приостановлена</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Подписка PRO (веб): ориентир витрины {price} / 30 дней, если оплата включена на окружении.
-          {paymentsLive
-            ? ` Приём платежей: ${PAYMENT_PROVIDER_PUBLIC_NAME_RU}${checkout.stripeFallbackReady && !checkout.yookassaReady ? " (запасной канал)" : ""}.`
-            : " Пока платёжный провайдер не включён, цена и кнопка оплаты на витрине скрыты — без обещания «оплатить сейчас»."}{" "}
-          Актуальный статус — на странице{" "}
+          Оплата PRO приостановлена, пока база аккаунтов не будет в России и чек можно будет выдать в
+          «Мой налог». Новые платежи не создаются. Когда оплата вернётся: 500 рублей за 30 дней, доступ
+          заканчивается в конце оплаченного периода, карта сервисом не хранится, автоматического продления
+          нет. Сейчас эти 500 рублей не списываются.
+        </p>
+        <p className="text-[var(--clinical-foreground-muted)]">
+          Статус на витрине:{" "}
           <Link href="/pricing" className="underline underline-offset-2">
-            /pricing
+            тарифы
           </Link>
           .
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">4. Срок и возврат</h2>
+        <h2 className="text-lg font-semibold">3. Возврат — когда оплата вернётся</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Доступ PRO действует в течение оплаченного периода. Запрос на возврат — на{" "}
-          <a className="underline underline-offset-2" href={`mailto:${legal.supportEmail}`}>
-            {legal.supportEmail}
-          </a>
-          . Порядок возврата уточняется оператором с учётом правил платёжного провайдера и применимого
-          законодательства РФ; детали возврата для сторов приложений — в отдельных условиях магазина.
+          Когда оплата снова будет приниматься: напишите на{" "}
+          <a className="underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>{" "}
+          в течение 14 дней с даты платежа. Ответ — в течение 10 рабочих дней. Возврат тем же способом — в
+          течение 10 рабочих дней после решения. Пока оплата приостановлена, этот пункт не применяется к
+          новым списаниям: новых списаний нет.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">4. Данные пациентов</h2>
+        <p className="text-[var(--clinical-foreground-muted)]">
+          Не вводите имя, телефон, СНИЛС, полис ОМС и паспорт пациента. Условия обработки данных врача — в{" "}
+          <Link href="/privacy" className="underline underline-offset-2">
+            политике конфиденциальности
+          </Link>
+          . Новая регистрация приостановлена по той же причине, что указана в политике: база аккаунтов
+          сейчас в Supabase eu-west-1 (Ирландия).
         </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">5. Ответственность</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Пользователь самостоятельно принимает клинические решения. Оператор не несёт ответственности
-          за ущерб вследствие использования справочных расчётов без профессиональной оценки. Сервис
-          предоставляется «как есть» в объёме, доступном на момент использования.
+          Решение принимает врач. Расчёты и материалы — справочные, они не заменяют клиническое решение.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">6. Изменение условий</h2>
+        <h2 className="text-lg font-semibold">6. Редакция</h2>
         <p className="text-[var(--clinical-foreground-muted)]">
-          Актуальная редакция публикуется на этой странице с указанием версии документов (
-          {legal.docsVersion}). Существенные изменения доводятся через сайт и/или уведомление в кабинете.
+          Дата редакции: {LEGAL_EDITION_DATE_RU}. Пользовательское соглашение — на{" "}
+          <Link href="/terms" className="underline underline-offset-2">
+            /terms
+          </Link>
+          .
         </p>
       </section>
     </LegalDocShell>

@@ -159,6 +159,10 @@ export async function POST(req: Request) {
   }
 
   const isRegistration = body.createUser === true;
+  if (isRegistration) {
+    const { registrationPausedResponse } = await import("@/lib/auth/registration-paused");
+    return registrationPausedResponse();
+  }
   const userData = registrationMetadataToUserData(registrationMeta);
   const fallbackEmail =
     typeof body.fallbackEmail === "string" ? parseEmailContact(body.fallbackEmail) : null;

@@ -32,7 +32,7 @@ test.describe("Security smoke — API boundaries", () => {
     expect(res.status()).toBe(400);
   });
 
-  test("POST /api/auth/sign-up — без full_name → 400", async ({ request }) => {
+  test("POST /api/auth/sign-up — регистрация приостановлена → 403", async ({ request }) => {
     const res = await request.post("/api/auth/sign-up", {
       data: {
         email: "doctor@example.com",
@@ -40,10 +40,12 @@ test.describe("Security smoke — API boundaries", () => {
         specialization: "obgyn",
       },
     });
-    expect(res.status()).toBe(400);
+    expect(res.status()).toBe(403);
+    const json = (await res.json()) as { code?: string };
+    expect(json.code).toBe("registration_paused");
   });
 
-  test("POST /api/auth/sign-up — невалидная birth_date → 400", async ({ request }) => {
+  test("POST /api/auth/sign-up — даже с полным телом не создаёт аккаунт", async ({ request }) => {
     const res = await request.post("/api/auth/sign-up", {
       data: {
         email: "doctor@example.com",
@@ -53,7 +55,9 @@ test.describe("Security smoke — API boundaries", () => {
         birth_date: "not-a-date",
       },
     });
-    expect(res.status()).toBe(400);
+    expect(res.status()).toBe(403);
+    const json = (await res.json()) as { code?: string };
+    expect(json.code).toBe("registration_paused");
   });
 
   test("POST /api/auth/telegram/verify-otp — пустое тело → 400 или метод отключён", async ({
