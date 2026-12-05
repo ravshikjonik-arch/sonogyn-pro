@@ -7,14 +7,18 @@ import { Input } from "@/components/ui/input";
 
 import { pharmacyControlClass } from "./PharmacyChrome";
 
+type Candidate = {
+  registrationNumber: string;
+  tradeName: string;
+  statusLabel: string;
+  registeredOn: string;
+  endsOn: string;
+};
+
 type Reply = {
   answer: string;
-  refused: boolean;
-  usedModel: boolean;
-  colibriRestatement: string | null;
   disclaimer: string;
-  source: { name: string; url: string; currencyDate: string; kind: string };
-  clinicalEvidence: string;
+  candidates?: Candidate[];
   error?: string;
 };
 
@@ -27,8 +31,7 @@ export function PharmacistPanel() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault();
+  async function ask(nextRegistration = registrationNumber) {
     setLoading(true);
     setError("");
     setReply(null);
@@ -39,7 +42,7 @@ export function PharmacistPanel() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           question,
-          registrationNumber: registrationNumber.trim() || undefined,
+          registrationNumber: nextRegistration.trim() || undefined,
           tradeName: tradeName.trim() || undefined,
         }),
       });
@@ -51,6 +54,16 @@ export function PharmacistPanel() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    void ask();
+  }
+
+  function chooseCandidate(number: string) {
+    setRegistrationNumber(number);
+    void ask(number);
   }
 
   return (
@@ -90,16 +103,28 @@ export function PharmacistPanel() {
       </form>
       {error ? <p className="text-sm font-semibold text-red-800 dark:text-red-200">{error}</p> : null}
       {reply ? (
-        <div aria-live="polite" className="space-y-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">{reply.answer}</p>
-          <p className="text-xs text-[var(--clinical-foreground-muted)]">
-            {reply.source.kind}. Клинические доказательства: {reply.clinicalEvidence}. Модель:{" "}
-            {reply.usedModel ? "Colibri пересказал поля карточки" : "не вызывалась"}.
-          </p>
-          {reply.colibriRestatement ? (
-            <p className="whitespace-pre-wrap text-sm text-[var(--clinical-foreground-muted)]">
-              Пересказ Colibri по полям карточки: {reply.colibriRestatement}
-            </p>
+        <div aria-live="polite" className="min-w-0 space-y-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{reply.answer}</p>
+          {reply.candidates && reply.candidates.length > 0 ? (
+            <ul className="space-y-2">
+              {reply.candidates.map((candidate) => (
+                <li key={candidate.registrationNumber}>
+                  <button
+                    type="button"
+                    className={`${pharmacyControlClass} w-full min-w-0 whitespace-normal break-words rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2 text-left text-sm [overflow-wrap:anywhere]`}
+                    disabled={loading}
+                    onClick={() => chooseCandidate(candidate.registrationNumber)}
+                  >
+                    <span className="block font-bold [overflow-wrap:anywhere]">{candidate.registrationNumber}</span>
+                    <span className="block">{candidate.tradeName}</span>
+                    <span className="block text-xs text-[var(--clinical-foreground-muted)]">
+                      {candidate.statusLabel}. Регистрация: {candidate.registeredOn || "в выгрузке не указана"}.
+                      Окончание: {candidate.endsOn && candidate.endsOn !== "-" ? candidate.endsOn : "в выгрузке не указано"}.
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : null}
           <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">{reply.disclaimer}</p>
         </div>

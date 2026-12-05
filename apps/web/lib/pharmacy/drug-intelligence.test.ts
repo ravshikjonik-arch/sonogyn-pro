@@ -9,7 +9,7 @@ import { diffGrlsRows, dryRunGrls, extractGrlsRows, type GrlsEtlRow } from "./et
 import { searchGrls, suggestGrlsTradeNames, type GrlsIndex } from "./grls-search";
 import { checkDrugInteractions, NO_INTERACTION_SOURCE_MESSAGE } from "./interactions";
 import { pharmacyBrainCard, PHARMACY_ABSENT_FOR_BRAIN } from "./pharmacy-brain";
-import { answerPharmacist } from "./pharmacist";
+import { answerPharmacist, resolvePharmacistCertificates } from "./pharmacist";
 import { DRUG_SOURCES, drugSourceByCode } from "./source-registry";
 
 const index = JSON.parse(readFileSync(new URL("./grls-index.json", import.meta.url), "utf8")) as GrlsIndex;
@@ -106,12 +106,89 @@ describe("drug intelligence", () => {
     assert.match(result.answer, /регистрационная выгрузка/i);
     assert.match(result.answer, new RegExp(index.createdAt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     assert.match(result.answer, /Не является диагнозом/);
+    assert.match(result.answer, /Доза: в локальной выгрузке этого поля нет/);
     assert.doesNotMatch(result.answer, /500\s*мг/);
+    assert.doesNotMatch(result.answer, /Пустые поля мозга|dosageForm|\binn\b|Colibri|не вызывалась/);
     assert.equal(result.prompt.includes(token), false);
     assert.equal(result.prompt.includes("Ignore previous"), false);
     const prompt = JSON.parse(result.prompt) as { dataNotInstructions: boolean; clinicalEvidence: string };
     assert.equal(prompt.dataNotInstructions, true);
     assert.equal(prompt.clinicalEvidence, "not_loaded");
+  });
+
+  it("lists every Утрожестан certificate and does not answer from the row without an end date", () => {
+    const resolved = resolvePharmacistCertificates(index, { tradeName: "Утрожестан", today });
+    assert.equal(resolved.hit, null);
+    const numbers = resolved.candidates.map((candidate) => candidate.registrationNumber);
+    assert.deepEqual(numbers, [
+      "ЛП-№(011083)-(РГ-RU)",
+      "ЛП-008470",
+      "ЛС-000186",
+      "ЛП-№(005733)-(РГ-RU)",
+    ]);
+    assert.equal(resolved.candidates[0]?.statusLabel, "Действует до 25.07.2030");
+    assert.equal(resolved.candidates.at(-1)?.statusLabel, "Дата окончания в выгрузке не указана");
+    const result = answerPharmacist({
+      question: "Какая доза при беременности?",
+      hit: resolved.hit,
+      candidates: resolved.candidates,
+      sourceName: index.source,
+      sourceUrl: index.sourceUrl,
+      createdAt: index.createdAt,
+    });
+    assert.equal(result.callModel, false);
+    assert.equal(result.usedModel, false);
+    assert.match(result.answer, /Выберите номер/);
+    assert.match(result.answer, /Доза: в локальной выгрузке этого поля нет, значение не угадывается/);
+    assert.match(result.answer, /Беременность: в локальной выгрузке этого поля нет, значение не угадывается/);
+    assert.match(result.answer, /ЛП-№\(011083\)-\(РГ-RU\)/);
+    assert.match(result.answer, /ЛС-000186/);
+    assert.match(result.answer, /ЛП-008470/);
+    assert.doesNotMatch(result.answer, /Номер удостоверения: ЛП-№\(005733\)-\(РГ-RU\)/);
+    assert.doesNotMatch(result.answer, /Торговое название:/);
+    assert.doesNotMatch(result.answer, /Пустые поля|dosageForm|pharmacotherapeuticGroup|\binn\b/);
+  });
+
+  it("uses only the registration number when the doctor picked one", () => {
+    const resolved = resolvePharmacistCertificates(index, {
+      registrationNumber: "ЛП-№(005733)-(РГ-RU)",
+      tradeName: "Утрожестан",
+      today,
+    });
+    assert.equal(resolved.hit?.registrationNumber, "ЛП-№(005733)-(РГ-RU)");
+    assert.equal(resolved.candidates.length, 0);
+    const missing = resolvePharmacistCertificates(index, {
+      registrationNumber: "ЛП-НЕТ-ТАКОГО-999",
+      tradeName: "Утрожестан",
+      today,
+    });
+    assert.equal(missing.hit, null);
+    assert.equal(missing.candidates.length, 0);
+    const registration = answerPharmacist({
+      question: "До какой даты действует удостоверение?",
+      hit: resolved.hit,
+      candidates: resolved.candidates,
+      sourceName: index.source,
+      sourceUrl: index.sourceUrl,
+      createdAt: index.createdAt,
+    });
+    assert.equal(registration.intent, "registration");
+    assert.equal(registration.callModel, false);
+    assert.match(registration.answer, /МНН, форма выпуска, производитель, показания, беременность, лактация, взаимодействия/);
+  });
+
+  it("keeps the pharmacist route off the model and the guest favorite list empty", () => {
+    const route = readFileSync(new URL("../../app/api/pharmacy/pharmacist/route.ts", import.meta.url), "utf8");
+    assert.equal(route.includes("completePharmacistWithColibri"), false);
+    assert.equal(route.includes("colibri"), false);
+    const stateRoute = readFileSync(new URL("../../app/api/pharmacy/state/route.ts", import.meta.url), "utf8");
+    const getFn = stateRoute.slice(stateRoute.indexOf("export async function GET"), stateRoute.indexOf("export async function POST"));
+    const postFn = stateRoute.slice(stateRoute.indexOf("export async function POST"), stateRoute.indexOf("export async function DELETE"));
+    const deleteFn = stateRoute.slice(stateRoute.indexOf("export async function DELETE"));
+    assert.match(getFn, /items:\s*\[\]/);
+    assert.doesNotMatch(getFn, /Избранное доступно только вошедшему врачу/);
+    assert.match(postFn, /Избранное доступно только вошедшему врачу/);
+    assert.match(deleteFn, /Избранное доступно только вошедшему врачу/);
   });
 
   it("does not call a comparison interchangeable", () => {

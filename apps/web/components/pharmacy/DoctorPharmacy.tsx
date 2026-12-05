@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import Link from "next/link";
 
+import { useAuth } from "@/app/providers";
 import { Input } from "@/components/ui/input";
 import { EXTRACT_ABSENT_FIELDS, EXTRACT_ABSENT_LINE, EXTRACT_GAP_SOURCE } from "@/lib/pharmacy/absent-fields";
 import { normalizeGrlsQuery } from "@/lib/pharmacy/grls-search";
@@ -69,6 +70,7 @@ function readRecent(): string[] {
 }
 
 export function DoctorPharmacy() {
+  const { user, ready } = useAuth();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"active" | "expired" | "unspecified" | "all">("active");
   const [recent, setRecent] = useState<string[]>([]);
@@ -87,18 +89,26 @@ export function DoctorPharmacy() {
 
   useEffect(() => {
     setRecent(readRecent());
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
     void fetch("/api/pharmacy/state", { credentials: "same-origin" })
       .then(async (response) => {
-        if (!response.ok) return;
+        if (cancelled || !response.ok) return;
         const payload = (await response.json()) as { items?: Array<{ registration_number: string; kind: string }> };
         const next = new Set(
           (payload.items ?? []).filter((item) => item.kind === "favorite").map((item) => item.registration_number),
         );
         setFavorites(next);
-        setCanSaveState(true);
+        setCanSaveState(Boolean(user));
       })
       .catch(() => undefined);
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, user]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -244,17 +254,17 @@ export function DoctorPharmacy() {
   return (
     <PharmacyChrome>
       {catalog ? (
-        <p className="text-xs text-[var(--clinical-foreground-muted)]">
+        <p className="min-w-0 break-words text-xs text-[var(--clinical-foreground-muted)] [overflow-wrap:anywhere]">
           {catalog.source}. Ревизия {catalog.revision}, {catalog.count.toLocaleString("ru-RU")} удостоверений, выгрузка{" "}
           {updated}.
         </p>
       ) : null}
 
-      <div className="max-w-xl space-y-3">
+      <div className="min-w-0 max-w-xl space-y-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" aria-hidden />
           <Input
-            className="pl-10"
+            className="min-w-0 max-w-full pl-10"
             placeholder="Парацетамол, Утрожестан, ЛП-001777"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -267,7 +277,7 @@ export function DoctorPharmacy() {
         <label className="block text-sm font-semibold">
           Статус удостоверения
           <select
-            className={`${pharmacyControlClass} mt-1 w-full rounded-[var(--radius-control)] border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2 text-sm`}
+            className={`${pharmacyControlClass} mt-1 w-full min-w-0 max-w-full rounded-[var(--radius-control)] border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2 text-sm`}
             value={statusFilter}
             aria-label="Статус удостоверения"
             onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
@@ -324,8 +334,8 @@ export function DoctorPharmacy() {
           <p className="text-sm text-[var(--clinical-foreground-muted)]">Введите название или номер удостоверения.</p>
         ) : null
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <ul className="max-h-[32rem] space-y-2 overflow-auto pr-1">
+        <div className="grid min-w-0 max-w-full gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <ul className="min-w-0 max-h-[32rem] max-w-full space-y-2 overflow-auto pr-1">
             {loading ? (
               <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
                 Ищем в выгрузке…
@@ -340,17 +350,19 @@ export function DoctorPharmacy() {
                   <button
                     type="button"
                     onClick={() => setSelectedNumber(item.registrationNumber)}
-                    className={`${pharmacyControlClass} flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left ${
+                    className={`${pharmacyControlClass} flex w-full min-w-0 items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-left ${
                       selected?.registrationNumber === item.registrationNumber
                         ? "border-[var(--clinical-primary)] bg-[var(--clinical-muted)]"
                         : "border-[var(--clinical-border)] bg-[var(--clinical-card)]"
                     }`}
                   >
-                    <span>
-                      <span className="block font-bold">{item.tradeName}</span>
-                      <span className="text-xs text-[var(--clinical-foreground-muted)]">{item.registrationNumber}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-bold">{item.tradeName}</span>
+                      <span className="block text-xs text-[var(--clinical-foreground-muted)] [overflow-wrap:anywhere]">
+                        {item.registrationNumber}
+                      </span>
                     </span>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${STATUS_COLORS[item.status]}`}>
+                    <span className={`shrink-0 whitespace-normal rounded-full px-2 py-0.5 text-center text-[10px] font-black ${STATUS_COLORS[item.status]}`}>
                       {item.status === "active" ? "действует" : item.status === "expired" ? "истёк" : "без даты"}
                     </span>
                   </button>
@@ -367,7 +379,7 @@ export function DoctorPharmacy() {
         </div>
       )}
 
-      <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">{catalog?.note}</p>
+      <p className="break-words text-xs leading-relaxed text-[var(--clinical-foreground-muted)] [overflow-wrap:anywhere]">{catalog?.note}</p>
     </PharmacyChrome>
   );
 }
@@ -385,7 +397,7 @@ function DrugCard({
 }) {
   if (!item) {
     return (
-      <article className="rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-5 text-sm text-[var(--clinical-foreground-muted)]">
+      <article className="min-w-0 max-w-full rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-5 text-sm text-[var(--clinical-foreground-muted)]">
         Выберите удостоверение слева.
       </article>
     );
@@ -395,14 +407,16 @@ function DrugCard({
 
   return (
     <article
-      className="rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-5"
+      className="min-w-0 max-w-full rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-5"
       data-e2e-pharmacy-drug={item.registrationNumber}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-black">{item.tradeName}</h2>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-black ${STATUS_COLORS[item.status]}`}>{item.statusLabel}</span>
+        <h2 className="min-w-0 break-words text-2xl font-black [overflow-wrap:anywhere]">{item.tradeName}</h2>
+        <span className={`max-w-full whitespace-normal break-words rounded-full px-2 py-0.5 text-xs font-black ${STATUS_COLORS[item.status]}`}>
+          {item.statusLabel}
+        </span>
       </div>
-      <p className="mt-1 text-sm text-[var(--clinical-foreground-muted)]">{item.registrationNumber}</p>
+      <p className="mt-1 text-sm text-[var(--clinical-foreground-muted)] [overflow-wrap:anywhere]">{item.registrationNumber}</p>
       <dl className="mt-4 space-y-3 text-sm">
         <Field label="Дата регистрации" value={item.registeredOn || "в выгрузке не указана"} />
         <Field label="Окончание удостоверения" value={item.endsOn && item.endsOn !== "-" ? item.endsOn : "в выгрузке не указано"} />
@@ -454,8 +468,8 @@ function ComparisonTable({ comparison }: { comparison: Comparison }) {
       <p className="text-xs text-[var(--clinical-foreground-muted)]">
         Взаимозаменяемость: нет данных. МНН в выгрузке: {comparison.innInExtract ? "есть" : "нет"}.
       </p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="min-w-0 max-w-full">
+        <table className="w-full table-fixed text-left text-sm sm:table-auto">
           <caption className="sr-only">Номер, даты и статус удостоверений с одним торговым названием</caption>
           <thead>
             <tr className="text-xs uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
@@ -468,10 +482,10 @@ function ComparisonTable({ comparison }: { comparison: Comparison }) {
           <tbody>
             {comparison.shown.map((row) => (
               <tr key={row.registrationNumber} className="border-t border-[var(--clinical-border)]">
-                <td className="py-1 pr-3">{row.registrationNumber}</td>
-                <td className="py-1 pr-3">{row.registeredOn || "—"}</td>
-                <td className="py-1 pr-3">{row.endsOn && row.endsOn !== "-" ? row.endsOn : "—"}</td>
-                <td className="py-1">{row.statusLabel}</td>
+                <td className="py-1 pr-3 align-top [overflow-wrap:anywhere]">{row.registrationNumber}</td>
+                <td className="py-1 pr-3 align-top">{row.registeredOn || "—"}</td>
+                <td className="py-1 pr-3 align-top">{row.endsOn && row.endsOn !== "-" ? row.endsOn : "—"}</td>
+                <td className="py-1 align-top [overflow-wrap:anywhere]">{row.statusLabel}</td>
               </tr>
             ))}
           </tbody>

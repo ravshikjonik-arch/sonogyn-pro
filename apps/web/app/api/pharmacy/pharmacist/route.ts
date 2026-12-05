@@ -3,9 +3,7 @@ import { z } from "zod";
 
 import { guardPharmacy } from "@/lib/pharmacy/api-guard";
 import { loadGrlsCatalog } from "@/lib/pharmacy/grls-catalog";
-import { searchGrls } from "@/lib/pharmacy/grls-search";
-import { answerPharmacist } from "@/lib/pharmacy/pharmacist";
-import { colibriPharmacistConfigured, completePharmacistWithColibri } from "@/lib/pharmacy/pharmacist-colibri";
+import { answerPharmacist, resolvePharmacistCertificates } from "@/lib/pharmacy/pharmacist";
 
 export const runtime = "nodejs";
 
@@ -33,24 +31,18 @@ export async function POST(request: Request) {
   }
 
   const index = loadGrlsCatalog();
-  const needle = parsed.data.registrationNumber || parsed.data.tradeName || "";
-  const hit = needle ? (searchGrls(index, needle, { limit: 1 })[0] ?? null) : null;
+  const resolved = resolvePharmacistCertificates(index, {
+    registrationNumber: parsed.data.registrationNumber,
+    tradeName: parsed.data.tradeName,
+  });
   const grounded = answerPharmacist({
     question: parsed.data.question,
-    hit,
+    hit: resolved.hit,
+    candidates: resolved.candidates,
     sourceName: index.source,
     sourceUrl: index.sourceUrl,
     createdAt: index.createdAt,
   });
 
-  if (!grounded.callModel || !colibriPharmacistConfigured()) {
-    return NextResponse.json({ ...grounded, colibriRestatement: null });
-  }
-
-  const model = await completePharmacistWithColibri(grounded.prompt);
-  return NextResponse.json({
-    ...grounded,
-    usedModel: model.ok,
-    colibriRestatement: model.ok ? model.text : null,
-  });
+  return NextResponse.json(grounded);
 }

@@ -100,7 +100,7 @@ export function InteractionChecker() {
                 {row.hits.length === 0 ? (
                   <span className="text-[var(--clinical-foreground-muted)]"> — в выгрузке нет</span>
                 ) : (
-                  <span className="text-[var(--clinical-foreground-muted)]">
+                  <span className="[overflow-wrap:anywhere] text-[var(--clinical-foreground-muted)]">
                     {" "}
                     — {row.hits.map((hit) => `${hit.tradeName}, ${hit.registrationNumber}, ${hit.statusLabel}`).join("; ")}
                   </span>

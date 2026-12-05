@@ -60,6 +60,39 @@ export function grlsStatus(endsOn: string, todayIso: string): { status: GrlsStat
   return { status: "active", statusLabel: `Действует до ${endsOn}` };
 }
 
+function hitFromItem(item: GrlsIndexItem, today: string): GrlsHit {
+  const status = grlsStatus(item[3], today);
+  return {
+    registrationNumber: item[0],
+    tradeName: item[1],
+    registeredOn: item[2],
+    endsOn: item[3],
+    status: status.status,
+    statusLabel: status.statusLabel,
+    registryUrl: grlsRecordUrl(item[0]),
+  };
+}
+
+const STATUS_RANK: Record<GrlsStatus, number> = {
+  active: 0,
+  expired: 1,
+  unspecified: 2,
+};
+
+function endsOnIso(endsOn: string): string {
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(endsOn.trim());
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : "";
+}
+
+/** Active certificates before expired ones. A row with no end date stays last. */
+export function compareGrlsCertificatePreference(a: GrlsHit, b: GrlsHit): number {
+  const byStatus = STATUS_RANK[a.status] - STATUS_RANK[b.status];
+  if (byStatus !== 0) return byStatus;
+  const byEnd = endsOnIso(b.endsOn).localeCompare(endsOnIso(a.endsOn));
+  if (byEnd !== 0) return byEnd;
+  return a.registrationNumber.localeCompare(b.registrationNumber, "ru");
+}
+
 function scoreItem(number: string, trade: string, query: string): number {
   const normalizedNumber = normalizeGrlsQuery(number);
   const normalizedTrade = normalizeGrlsQuery(trade);
@@ -100,18 +133,39 @@ function rankedHits(index: GrlsIndex, query: string, today: string): GrlsHit[] {
     if (score > 0) ranked.push({ item, score });
   }
   ranked.sort((a, b) => b.score - a.score || a.item[1].localeCompare(b.item[1], "ru") || a.item[0].localeCompare(b.item[0], "ru"));
-  return ranked.map(({ item }) => {
-    const status = grlsStatus(item[3], today);
-    return {
-      registrationNumber: item[0],
-      tradeName: item[1],
-      registeredOn: item[2],
-      endsOn: item[3],
-      status: status.status,
-      statusLabel: status.statusLabel,
-      registryUrl: grlsRecordUrl(item[0]),
-    };
-  });
+  return ranked.map(({ item }) => hitFromItem(item, today));
+}
+
+/** Exact registration number only. A trade-name hit is not a substitute. */
+export function findGrlsRegistration(
+  index: GrlsIndex,
+  registrationNumber: string,
+  today?: string,
+): GrlsHit | null {
+  const day = today ?? moscowDateIso();
+  const needle = normalizeGrlsQuery(registrationNumber).replace(/\s/g, "");
+  if (needle.length < 2) return null;
+  for (const item of index.items) {
+    if (normalizeGrlsQuery(item[0]).replace(/\s/g, "") === needle) return hitFromItem(item, day);
+  }
+  return null;
+}
+
+/** Every certificate whose trade name equals the query. Active rows come before a missing end date. */
+export function findGrlsTradeCertificates(
+  index: GrlsIndex,
+  tradeName: string,
+  today?: string,
+): GrlsHit[] {
+  const day = today ?? moscowDateIso();
+  const needle = normalizeGrlsQuery(tradeName);
+  if (needle.length < 2) return [];
+  const hits: GrlsHit[] = [];
+  for (const item of index.items) {
+    if (normalizeGrlsQuery(item[1]) === needle) hits.push(hitFromItem(item, day));
+  }
+  hits.sort(compareGrlsCertificatePreference);
+  return hits;
 }
 
 export function searchGrls(

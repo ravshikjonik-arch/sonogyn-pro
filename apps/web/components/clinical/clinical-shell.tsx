@@ -63,6 +63,7 @@ import {
   type DoctorCabinetLabel,
 } from "@/lib/auth/doctor-display";
 import { isFullOpenAccessEnabledClient } from "@/lib/auth/guest-demo-account";
+import { clinicalSidebarItemActive } from "@/lib/nav/clinical-sidebar-active";
 
 const navGroups: { title: string; items: { href: string; label: string; icon: typeof MessageCircle }[] }[] = [
   {
@@ -134,6 +135,8 @@ const navGroups: { title: string; items: { href: string; label: string; icon: ty
     ],
   },
 ];
+
+const navHrefs = navGroups.flatMap((group) => group.items.map((item) => item.href));
 
 export function ClinicalShell({
   children,
@@ -224,7 +227,7 @@ export function ClinicalShell({
     <aside
       data-voice-ignore
       className={cn(
-        "fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-[var(--clinical-border)] bg-[var(--clinical-sidebar)] lg:static lg:translate-x-0",
+        "fixed inset-y-0 left-0 z-40 flex w-72 max-w-[100vw] flex-col border-r border-[var(--clinical-border)] bg-[var(--clinical-sidebar)] lg:static lg:translate-x-0",
         mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0",
         "transition-transform duration-200 ease-out",
       )}
@@ -270,14 +273,7 @@ export function ClinicalShell({
               const href = needsLogin
                 ? `/login?redirectedFrom=${encodeURIComponent(item.href)}`
                 : item.href;
-              const active =
-                item.href === "/ai/workspace" || item.href.startsWith("/ai/workspace")
-                  ? pathname.startsWith("/ai/workspace") || pathname.startsWith("/workspace")
-                  : item.href === "/cases"
-                    ? pathname === "/cases" ||
-                      pathname.startsWith("/cases/") ||
-                      pathname === "/community"
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = clinicalSidebarItemActive(pathname || "", item.href, navHrefs);
 
               return (
                 <Link
@@ -359,7 +355,7 @@ export function ClinicalShell({
     <VoiceReaderProvider>
       <VoiceReaderRouteSync pathname={pathname} />
       <div
-        className="sonogyn-clinical-app flex min-h-screen sonogyn-mesh-bg"
+        className="sonogyn-clinical-app flex min-h-screen w-full min-w-0 max-w-full sonogyn-mesh-bg"
         data-e2e-clinical-shell
       >
       <div
@@ -371,9 +367,9 @@ export function ClinicalShell({
         onClick={() => setMobileOpen(false)}
       />
       {Sidebar}
-      <div className="flex min-h-screen flex-1 flex-col lg:min-w-0">
+      <div className="flex min-h-screen w-full min-w-0 max-w-full flex-1 flex-col">
         <header
-          className="clinical-workspace-header sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-[var(--clinical-border)] bg-[var(--clinical-header)] px-4 backdrop-blur-md"
+          className="clinical-workspace-header sticky top-0 z-20 flex h-14 min-w-0 max-w-full items-center gap-2 border-b border-[var(--clinical-border)] bg-[var(--clinical-header)] px-3 backdrop-blur-md sm:gap-3 sm:px-4"
           data-voice-ignore
         >
           <Button
@@ -398,7 +394,7 @@ export function ClinicalShell({
           <ClinicalVoiceDock placement="header" />
           <ThemeToggle />
           {isGuest ? (
-            <Button asChild size="sm" variant="ghost" className="ml-auto" data-testid="guest-login-cta">
+            <Button asChild size="sm" variant="ghost" className="ml-auto shrink-0" data-testid="guest-login-cta">
               <Link href={loginHref}>Войти</Link>
             </Button>
           ) : !isGuest || user ? (
@@ -438,14 +434,14 @@ export function ClinicalShell({
           ) : null}
         </header>
         {showOpenAccessBanner ? (
-          <div className="border-b border-emerald-200/70 bg-emerald-50/90 px-4 py-2 text-center text-xs text-emerald-950 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-100">
+          <div className="min-w-0 max-w-full break-words border-b border-emerald-200/70 bg-emerald-50/90 px-4 py-2 text-center text-xs text-emerald-950 [overflow-wrap:anywhere] dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-100">
             Можно смотреть калькуляторы, ИИ и чат без входа. Чтобы сохранить свои кейсы — нажмите
             «Войти». Не вводите ПДн пациентов.
           </div>
         ) : null}
         <main
           id="main-content"
-          className="flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sonogyn-enter lg:pb-0"
+          className="min-w-0 max-w-full flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sonogyn-enter lg:pb-0"
           data-voice-content
         >
           <ClinicalRouteOfflineGate>{children}</ClinicalRouteOfflineGate>

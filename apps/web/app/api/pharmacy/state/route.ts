@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const guard = await guardPharmacy(request, "pharmacy-state");
   if (!guard.ok) return guard.response;
   if (!guard.auth.ok || guard.auth.openAccess) {
-    return NextResponse.json({ error: "Избранное доступно только вошедшему врачу." }, { status: 401 });
+    return NextResponse.json({ items: [] });
   }
 
   const { data, error } = await guard.supabase

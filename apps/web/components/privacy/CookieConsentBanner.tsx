@@ -51,10 +51,10 @@ export function CookieConsentBanner() {
     <div
       role="dialog"
       aria-label="Согласие на аналитические cookies"
-      className="fixed inset-x-0 bottom-0 z-[80] border-t border-[var(--clinical-border)] bg-[var(--clinical-card)]/95 p-4 shadow-[0_-8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-[80] box-border max-w-full border-t border-[var(--clinical-border)] bg-[var(--clinical-card)]/95 p-4 shadow-[0_-8px_32px_rgba(0,0,0,0.25)] backdrop-blur-md"
     >
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm leading-6 text-[var(--clinical-foreground)]">
+      <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="min-w-0 break-words text-sm leading-6 text-[var(--clinical-foreground)] [overflow-wrap:anywhere]">
           Мы используем необходимые cookies для входа. Аналитика (Яндекс.Метрика / GA / Firebase) —
           только с вашего согласия. Подробнее в{" "}
           <Link href="/privacy" className="font-medium underline underline-offset-2">
@@ -62,7 +62,7 @@ export function CookieConsentBanner() {
           </Link>
           .
         </p>
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => choose("denied")}>
             Только необходимые
           </Button>

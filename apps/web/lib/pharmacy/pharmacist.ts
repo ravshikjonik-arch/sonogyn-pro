@@ -1,6 +1,11 @@
-import { pharmacyBrainCard, PHARMACY_ABSENT_FOR_BRAIN, type PharmacyBrainCard } from "./pharmacy-brain";
+import { pharmacyBrainCard, type PharmacyBrainCard } from "./pharmacy-brain";
 import { DRUG_SOURCES, drugSourceByCode } from "./source-registry";
-import type { GrlsHit } from "./grls-search";
+import {
+  findGrlsRegistration,
+  findGrlsTradeCertificates,
+  type GrlsHit,
+  type GrlsIndex,
+} from "./grls-search";
 
 export const PHARMACIST_DISCLAIMER =
   "Не является диагнозом и не является назначением. Решение принимает врач.";
@@ -10,14 +15,23 @@ export const PHARMACIST_SYSTEM =
 
 export type PharmacistIntent = "dose" | "mechanism" | "pregnancy" | "lactation" | "interaction" | "alternative" | "registration" | "other";
 
+export type PharmacistCandidate = {
+  registrationNumber: string;
+  tradeName: string;
+  statusLabel: string;
+  registeredOn: string;
+  endsOn: string;
+};
+
 export type PharmacistResult = {
   answer: string;
   refused: boolean;
   intent: PharmacistIntent;
   prompt: string;
-  /** The pure answer never calls a model. The route may call Colibri only when callModel is true. */
+  /** The registration extract is the whole answer. A model is never called. */
   usedModel: false;
-  callModel: boolean;
+  callModel: false;
+  candidates: PharmacistCandidate[];
   source: {
     name: string;
     url: string;
@@ -27,6 +41,14 @@ export type PharmacistResult = {
   clinicalEvidence: "not_loaded";
   disclaimer: string;
 };
+
+const ABSENT_FIELD_LINE = "в локальной выгрузке этого поля нет, значение не угадывается.";
+
+const LOCAL_EXTRACT_GAPS =
+  "В локальной выгрузке нет: МНН, форма выпуска, производитель, показания, беременность, лактация, взаимодействия. Эти поля не угадываются.";
+
+export const PHARMACIST_CHOOSE_NUMBER =
+  "Несколько удостоверений с таким торговым названием. Выберите номер.";
 
 const DOSE =
   /дозир|доз[аеуыой]|dose|dosage|\d\s*мг|\d\s*mg|(?:^|[^\p{L}])мг(?:$|[^\p{L}])|(?:^|[^\p{L}])mg(?:$|[^\p{L}])|как принимать|кратность|режим приёма|режим приема/iu;
@@ -48,15 +70,17 @@ export function detectPharmacistIntent(question: string): PharmacistIntent {
   return "other";
 }
 
-function askedGaps(question: string): string[] {
-  const gaps: string[] = [];
-  if (DOSE.test(question)) gaps.push("доза");
-  if (MECHANISM.test(question)) gaps.push("механизм");
-  if (PREGNANCY.test(question)) gaps.push("беременность");
-  if (LACTATION.test(question)) gaps.push("лактация");
-  if (INTERACTION.test(question)) gaps.push("взаимодействие");
-  if (ALTERNATIVE.test(question)) gaps.push("замена по МНН");
-  return gaps;
+const ASKED_FIELD_LABELS: Array<{ test: RegExp; label: string }> = [
+  { test: DOSE, label: "Доза" },
+  { test: MECHANISM, label: "Механизм" },
+  { test: PREGNANCY, label: "Беременность" },
+  { test: LACTATION, label: "Лактация" },
+  { test: INTERACTION, label: "Взаимодействия" },
+  { test: ALTERNATIVE, label: "Замена" },
+];
+
+function askedFieldLabels(question: string): string[] {
+  return ASKED_FIELD_LABELS.filter((field) => field.test.test(question)).map((field) => field.label);
 }
 
 export function buildPharmacistPrompt(input: {
@@ -104,14 +128,59 @@ export function buildPharmacistPrompt(input: {
   });
 }
 
+function shownDate(value: string, missing: string): string {
+  return value && value !== "-" ? value : missing;
+}
+
 function heldLines(card: PharmacyBrainCard): string[] {
   return [
     `Торговое название: ${card.tradeName}.`,
     `Номер удостоверения: ${card.registrationNumber}.`,
-    `Дата регистрации: ${card.registeredOn || "в выгрузке не указана"}.`,
-    `Окончание: ${card.endsOn && card.endsOn !== "-" ? card.endsOn : "в выгрузке не указано"}.`,
+    `Дата регистрации: ${shownDate(card.registeredOn, "в выгрузке не указана")}.`,
+    `Окончание: ${shownDate(card.endsOn, "в выгрузке не указано")}.`,
     `Статус: ${card.statusLabel}.`,
   ];
+}
+
+function candidateLine(candidate: PharmacistCandidate): string {
+  return [
+    `${candidate.registrationNumber} — ${candidate.tradeName}.`,
+    `${candidate.statusLabel}.`,
+    `Дата регистрации: ${shownDate(candidate.registeredOn, "в выгрузке не указана")}.`,
+    `Окончание: ${shownDate(candidate.endsOn, "в выгрузке не указано")}.`,
+  ].join(" ");
+}
+
+export function pharmacistCandidate(hit: GrlsHit): PharmacistCandidate {
+  return {
+    registrationNumber: hit.registrationNumber,
+    tradeName: hit.tradeName,
+    statusLabel: hit.statusLabel,
+    registeredOn: hit.registeredOn,
+    endsOn: hit.endsOn,
+  };
+}
+
+/**
+ * A registration number selects that certificate only.
+ * A trade name with several certificates returns the list and does not pick one.
+ * A row with no end date is never placed ahead of an active row.
+ */
+export function resolvePharmacistCertificates(
+  index: GrlsIndex,
+  input: { registrationNumber?: string; tradeName?: string; today?: string },
+): { hit: GrlsHit | null; candidates: PharmacistCandidate[] } {
+  const today = input.today;
+  const registrationNumber = input.registrationNumber?.trim() ?? "";
+  if (registrationNumber) {
+    return { hit: findGrlsRegistration(index, registrationNumber, today), candidates: [] };
+  }
+  const tradeName = input.tradeName?.trim() ?? "";
+  if (!tradeName) return { hit: null, candidates: [] };
+  const matches = findGrlsTradeCertificates(index, tradeName, today);
+  if (matches.length === 1) return { hit: matches[0] ?? null, candidates: [] };
+  if (matches.length > 1) return { hit: null, candidates: matches.map(pharmacistCandidate) };
+  return { hit: null, candidates: [] };
 }
 
 export function responseInventsClinical(text: string): boolean {
@@ -123,14 +192,16 @@ export function responseInventsClinical(text: string): boolean {
 export function answerPharmacist(input: {
   question: string;
   hit: GrlsHit | null;
+  candidates?: PharmacistCandidate[];
   sourceName: string;
   sourceUrl: string;
   createdAt: string;
 }): PharmacistResult {
   const intent = detectPharmacistIntent(input.question);
-  const gaps = askedGaps(input.question);
+  const gaps = askedFieldLabels(input.question);
   const refused = gaps.length > 0;
-  const card = input.hit ? pharmacyBrainCard(input.hit) : null;
+  const candidates = input.candidates ?? [];
+  const card = input.hit && candidates.length === 0 ? pharmacyBrainCard(input.hit) : null;
   const prompt = buildPharmacistPrompt({
     card,
     sourceName: input.sourceName,
@@ -151,21 +222,19 @@ export function answerPharmacist(input: {
     PHARMACIST_DISCLAIMER,
   ];
   const lines: string[] = [];
-  if (refused) {
-    lines.push(
-      `${gaps.join(", ")}: в локальном источнике нет. Данные не подставляются и не угадываются.`,
-    );
-    lines.push(`Пустые поля мозга: ${PHARMACY_ABSENT_FOR_BRAIN.join(", ")}.`);
+  for (const label of gaps) {
+    lines.push(`${label}: ${ABSENT_FIELD_LINE}`);
   }
-  if (card) {
+  if (candidates.length > 0) {
+    lines.push(PHARMACIST_CHOOSE_NUMBER);
+    for (const candidate of candidates) lines.push(candidateLine(candidate));
+  } else if (card) {
     lines.push(...heldLines(card));
     if (card.registryUrl) lines.push(`Поиск номера в ГРЛС: ${card.registryUrl}.`);
   } else {
     lines.push("Удостоверение в запросе не выбрано или в выгрузке не найдено.");
   }
-  if (!refused) {
-    lines.push("Клинические поля (МНН, форма, доза, показания, беременность, лактация, взаимодействия) в этой выгрузке отсутствуют.");
-  }
+  if (!refused) lines.push(LOCAL_EXTRACT_GAPS);
   lines.push(...footer);
   return {
     answer: lines.join("\n"),
@@ -173,7 +242,8 @@ export function answerPharmacist(input: {
     intent,
     prompt,
     usedModel: false,
-    callModel: !refused && intent === "registration",
+    callModel: false,
+    candidates,
     source,
     clinicalEvidence: "not_loaded",
     disclaimer: PHARMACIST_DISCLAIMER,
