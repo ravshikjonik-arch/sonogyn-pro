@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import Link from "next/link";
 
 import { Input } from "@/components/ui/input";
+import { EXTRACT_ABSENT_FIELDS, EXTRACT_ABSENT_LINE, EXTRACT_GAP_SOURCE } from "@/lib/pharmacy/absent-fields";
+import { normalizeGrlsQuery } from "@/lib/pharmacy/grls-search";
 import { pharmacyAssistantHref } from "@/lib/pharmacy/pharmacy-brain";
 import { rememberPharmacyQuery } from "@/lib/pharmacy/recent-queries";
-import {
-  CATEGORY_LABELS,
-  PREGNANCY_MEDICATIONS,
-  PREGNANCY_MEDS_DISCLAIMER,
-  type PregnancyMedication,
-} from "@repo/medical-calculations";
+
+import { pharmacyControlClass, PharmacyChrome } from "./PharmacyChrome";
 
 const RECENT_KEY = "sonogyn.pharmacy.recent";
 
@@ -28,10 +26,19 @@ type GrlsHit = {
   registryUrl: string;
 };
 
+type Comparison = {
+  tradeName: string;
+  tradeNameNormalized: string;
+  total: number;
+  shown: GrlsHit[];
+  interchangeable: false;
+  innInExtract: false;
+  note: string;
+};
+
 type GrlsResponse = {
   source: string;
   sourceUrl: string;
-  registryUrl: string;
   revision: number;
   createdAt: string;
   count: number;
@@ -41,6 +48,8 @@ type GrlsResponse = {
   other?: GrlsHit[];
   activeCount?: number;
   otherCount?: number;
+  counts?: { active: number; expired: number; unspecified: number };
+  suggestions?: GrlsHit[];
   error?: string;
 };
 
@@ -61,18 +70,34 @@ function readRecent(): string[] {
 
 export function DoctorPharmacy() {
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"active" | "expired" | "unspecified" | "all">("active");
   const [recent, setRecent] = useState<string[]>([]);
   const [catalog, setCatalog] = useState<GrlsResponse | null>(null);
   const [activeItems, setActiveItems] = useState<GrlsHit[]>([]);
   const [otherItems, setOtherItems] = useState<GrlsHit[]>([]);
-  const [otherCount, setOtherCount] = useState(0);
-  const [showAll, setShowAll] = useState(false);
+  const [suggestions, setSuggestions] = useState<GrlsHit[]>([]);
+  const [counts, setCounts] = useState({ active: 0, expired: 0, unspecified: 0 });
   const [selectedNumber, setSelectedNumber] = useState("");
+  const [comparison, setComparison] = useState<Comparison | null>(null);
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [canSaveState, setCanSaveState] = useState(false);
+  const [stateNote, setStateNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     setRecent(readRecent());
+    void fetch("/api/pharmacy/state", { credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const payload = (await response.json()) as { items?: Array<{ registration_number: string; kind: string }> };
+        const next = new Set(
+          (payload.items ?? []).filter((item) => item.kind === "favorite").map((item) => item.registration_number),
+        );
+        setFavorites(next);
+        setCanSaveState(true);
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -95,9 +120,10 @@ export function DoctorPharmacy() {
     if (trimmed.length < 2) {
       setActiveItems([]);
       setOtherItems([]);
-      setOtherCount(0);
-      setShowAll(false);
+      setSuggestions([]);
+      setCounts({ active: 0, expired: 0, unspecified: 0 });
       setSelectedNumber("");
+      setComparison(null);
       setLoading(false);
       return;
     }
@@ -105,7 +131,9 @@ export function DoctorPharmacy() {
     const timer = window.setTimeout(() => {
       setLoading(true);
       setError("");
-      void fetch(`/api/pharmacy/grls?q=${encodeURIComponent(trimmed)}`, {
+      const params = new URLSearchParams({ q: trimmed });
+      if (statusFilter !== "all") params.set("status", statusFilter);
+      void fetch(`/api/pharmacy/grls?${params.toString()}`, {
         signal: controller.signal,
         credentials: "same-origin",
       })
@@ -117,9 +145,10 @@ export function DoctorPharmacy() {
           setCatalog(payload);
           setActiveItems(active);
           setOtherItems(other);
-          setOtherCount(payload.otherCount ?? other.length);
-          setShowAll(false);
-          setSelectedNumber(active[0]?.registrationNumber ?? "");
+          setSuggestions(payload.suggestions ?? []);
+          setCounts(payload.counts ?? { active: 0, expired: 0, unspecified: 0 });
+          const visibleNow = statusFilter === "all" ? [...active, ...other] : statusFilter === "active" ? active : other;
+          setSelectedNumber(visibleNow[0]?.registrationNumber ?? "");
           setRecent((prev) => {
             const next = rememberPharmacyQuery(prev, trimmed);
             if (next.join("\n") !== prev.join("\n")) {
@@ -142,51 +171,138 @@ export function DoctorPharmacy() {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, statusFilter]);
 
-  const visible = showAll ? [...activeItems, ...otherItems] : activeItems;
+  const visible = statusFilter === "all" ? [...activeItems, ...otherItems] : statusFilter === "active" ? activeItems : otherItems;
   const selected = visible.find((item) => item.registrationNumber === selectedNumber) ?? visible[0] ?? null;
-  const note = useMemo(() => (selected ? pregnancyNote(`${query} ${selected.tradeName}`) : null), [query, selected]);
   const updated = catalog ? formatMoscow(catalog.createdAt) : "";
 
+  useEffect(() => {
+    if (!selected) {
+      setComparison(null);
+      return;
+    }
+    const expected = normalizeGrlsQuery(selected.tradeName);
+    const controller = new AbortController();
+    void fetch(`/api/pharmacy/grls?compareName=${encodeURIComponent(selected.tradeName)}`, {
+      signal: controller.signal,
+      credentials: "same-origin",
+    })
+      .then(async (response) => {
+        const payload = (await response.json()) as { comparison?: Comparison | null };
+        if (!response.ok) return;
+        if (payload.comparison && payload.comparison.tradeNameNormalized !== expected) return;
+        setComparison(payload.comparison ?? null);
+      })
+      .catch((reason: unknown) => {
+        if (reason instanceof DOMException && reason.name === "AbortError") return;
+        setComparison(null);
+      });
+    if (canSaveState) {
+      void fetch("/api/pharmacy/state", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ registrationNumber: selected.registrationNumber, kind: "recent" }),
+      }).catch(() => undefined);
+    }
+    return () => controller.abort();
+  }, [selected, canSaveState]);
+
+  async function toggleFavorite(registrationNumber: string) {
+    const favorite = favorites.has(registrationNumber);
+    const response = await fetch(
+      favorite
+        ? `/api/pharmacy/state?registrationNumber=${encodeURIComponent(registrationNumber)}&kind=favorite`
+        : "/api/pharmacy/state",
+      favorite
+        ? { method: "DELETE", credentials: "same-origin" }
+        : {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ registrationNumber, kind: "favorite" }),
+          },
+    );
+    if (response.status === 401) {
+      setStateNote("Избранное пишется только в учётную запись врача.");
+      return;
+    }
+    if (!response.ok) {
+      setStateNote("Избранное сейчас не сохранилось.");
+      return;
+    }
+    setStateNote("");
+    setFavorites((current) => {
+      const next = new Set(current);
+      if (favorite) next.delete(registrationNumber);
+      else next.add(registrationNumber);
+      return next;
+    });
+  }
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 lg:px-8" data-e2e-doctor-pharmacy>
-      <header className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-primary-deep)]">Реестр</p>
-        <h1 className="text-3xl font-black tracking-tight">Аптека врача</h1>
-        <p className="max-w-2xl text-sm text-[var(--clinical-foreground-muted)]">
-          Поиск по открытой выгрузке Государственного реестра лекарственных средств: торговое название или номер
-          удостоверения.
+    <PharmacyChrome>
+      {catalog ? (
+        <p className="text-xs text-[var(--clinical-foreground-muted)]">
+          {catalog.source}. Ревизия {catalog.revision}, {catalog.count.toLocaleString("ru-RU")} удостоверений, выгрузка{" "}
+          {updated}.
         </p>
-        {catalog ? (
-          <p className="text-xs text-[var(--clinical-foreground-muted)]">
-            {catalog.source}. Ревизия {catalog.revision}, {catalog.count.toLocaleString("ru-RU")} удостоверений,
-            выгрузка {updated}.
-          </p>
-        ) : null}
-      </header>
+      ) : null}
 
       <div className="max-w-xl space-y-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" aria-hidden />
           <Input
             className="pl-10"
             placeholder="Парацетамол, Утрожестан, ЛП-001777"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Поиск в ГРЛС"
+            role="combobox"
+            aria-expanded={suggestions.length > 0}
+            aria-controls={suggestions.length > 0 ? "pharmacy-suggestions" : undefined}
           />
         </div>
+        <label className="block text-sm font-semibold">
+          Статус удостоверения
+          <select
+            className={`${pharmacyControlClass} mt-1 w-full rounded-[var(--radius-control)] border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2 text-sm`}
+            value={statusFilter}
+            aria-label="Статус удостоверения"
+            onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
+          >
+            <option value="active">Действующие{counts.active ? ` · ${counts.active}` : ""}</option>
+            <option value="expired">Истёкшие{counts.expired ? ` · ${counts.expired}` : ""}</option>
+            <option value="unspecified">Без даты{counts.unspecified ? ` · ${counts.unspecified}` : ""}</option>
+            <option value="all">Все статусы</option>
+          </select>
+        </label>
+        {suggestions.length > 0 ? (
+          <ul id="pharmacy-suggestions" role="listbox" aria-label="Подсказки торговых названий" className="flex flex-wrap gap-2">
+            {suggestions.map((item) => (
+              <li key={item.tradeName}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={normalizeGrlsQuery(item.tradeName) === normalizeGrlsQuery(query)}
+                  className={`${pharmacyControlClass} rounded-full border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-1 text-sm font-semibold`}
+                  onClick={() => setQuery(item.tradeName)}
+                >
+                  {item.tradeName}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {query.trim().length < 2 && recent.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
-              Недавние
-            </span>
+            <span className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">Недавние</span>
             {recent.map((item) => (
               <button
                 key={item}
                 type="button"
-                className="rounded-full border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-1 text-sm font-semibold"
+                className={`${pharmacyControlClass} rounded-full border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-1 text-sm font-semibold`}
                 onClick={() => setQuery(item)}
               >
                 {item}
@@ -201,81 +317,72 @@ export function DoctorPharmacy() {
           {error}
         </p>
       ) : null}
+      {stateNote ? <p className="text-sm text-[var(--clinical-foreground-muted)]">{stateNote}</p> : null}
 
       {query.trim().length < 2 ? (
         recent.length === 0 ? (
           <p className="text-sm text-[var(--clinical-foreground-muted)]">Введите название или номер удостоверения.</p>
         ) : null
       ) : (
-        <div className="space-y-3">
-          {otherCount > 0 && !loading ? (
-            <button
-              type="button"
-              className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline"
-              onClick={() => {
-                if (showAll) {
-                  setShowAll(false);
-                  setSelectedNumber(activeItems[0]?.registrationNumber ?? "");
-                  return;
-                }
-                setShowAll(true);
-                if (!activeItems.some((item) => item.registrationNumber === selectedNumber)) {
-                  setSelectedNumber(otherItems[0]?.registrationNumber ?? "");
-                }
-              }}
-            >
-              {showAll ? "Только действующие" : `Истёкшие и без даты · ${otherCount.toLocaleString("ru-RU")}`}
-            </button>
-          ) : null}
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <ul className="max-h-[32rem] space-y-2 overflow-auto pr-1">
-              {loading ? (
-                <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
-                  Ищем в выгрузке…
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <ul className="max-h-[32rem] space-y-2 overflow-auto pr-1">
+            {loading ? (
+              <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
+                Ищем в выгрузке…
+              </li>
+            ) : visible.length === 0 ? (
+              <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
+                В выгрузке нет такого торгового названия или номера с выбранным статусом.
+              </li>
+            ) : (
+              visible.map((item) => (
+                <li key={item.registrationNumber}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNumber(item.registrationNumber)}
+                    className={`${pharmacyControlClass} flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left ${
+                      selected?.registrationNumber === item.registrationNumber
+                        ? "border-[var(--clinical-primary)] bg-[var(--clinical-muted)]"
+                        : "border-[var(--clinical-border)] bg-[var(--clinical-card)]"
+                    }`}
+                  >
+                    <span>
+                      <span className="block font-bold">{item.tradeName}</span>
+                      <span className="text-xs text-[var(--clinical-foreground-muted)]">{item.registrationNumber}</span>
+                    </span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${STATUS_COLORS[item.status]}`}>
+                      {item.status === "active" ? "действует" : item.status === "expired" ? "истёк" : "без даты"}
+                    </span>
+                  </button>
                 </li>
-              ) : visible.length === 0 ? (
-                <li className="rounded-2xl border border-dashed border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
-                  {otherCount > 0
-                    ? "Действующих удостоверений нет."
-                    : "В выгрузке нет такого торгового названия или номера."}
-                </li>
-              ) : (
-                visible.map((item) => (
-                  <li key={item.registrationNumber}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedNumber(item.registrationNumber)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left ${
-                        selected?.registrationNumber === item.registrationNumber
-                          ? "border-[var(--clinical-primary)] bg-[var(--clinical-muted)]"
-                          : "border-[var(--clinical-border)] bg-[var(--clinical-card)]"
-                      }`}
-                    >
-                      <span>
-                        <span className="block font-bold">{item.tradeName}</span>
-                        <span className="text-xs text-[var(--clinical-foreground-muted)]">{item.registrationNumber}</span>
-                      </span>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${STATUS_COLORS[item.status]}`}>
-                        {item.status === "active" ? "действует" : item.status === "expired" ? "истёк" : "без даты"}
-                      </span>
-                    </button>
-                  </li>
-                ))
-              )}
-            </ul>
-            <DrugCard item={selected} note={note} />
-          </div>
+              ))
+            )}
+          </ul>
+          <DrugCard
+            item={selected}
+            comparison={comparison}
+            favorite={selected ? favorites.has(selected.registrationNumber) : false}
+            onToggleFavorite={toggleFavorite}
+          />
         </div>
       )}
 
-      <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
-        {catalog?.note} Карточка реестра не заменяет инструкцию и решение врача.
-      </p>
-    </div>
+      <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">{catalog?.note}</p>
+    </PharmacyChrome>
   );
 }
 
-function DrugCard({ item, note }: { item: GrlsHit | null; note: PregnancyMedication | null }) {
+function DrugCard({
+  item,
+  comparison,
+  favorite,
+  onToggleFavorite,
+}: {
+  item: GrlsHit | null;
+  comparison: Comparison | null;
+  favorite: boolean;
+  onToggleFavorite: (registrationNumber: string) => void;
+}) {
   if (!item) {
     return (
       <article className="rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-5 text-sm text-[var(--clinical-foreground-muted)]">
@@ -284,6 +391,8 @@ function DrugCard({ item, note }: { item: GrlsHit | null; note: PregnancyMedicat
     );
   }
 
+  const sameName = comparison?.tradeNameNormalized === normalizeGrlsQuery(item.tradeName);
+
   return (
     <article
       className="rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-5"
@@ -291,70 +400,98 @@ function DrugCard({ item, note }: { item: GrlsHit | null; note: PregnancyMedicat
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-2xl font-black">{item.tradeName}</h2>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-black ${STATUS_COLORS[item.status]}`}>
-          {item.statusLabel}
-        </span>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-black ${STATUS_COLORS[item.status]}`}>{item.statusLabel}</span>
       </div>
       <p className="mt-1 text-sm text-[var(--clinical-foreground-muted)]">{item.registrationNumber}</p>
       <dl className="mt-4 space-y-3 text-sm">
-        <div>
-          <dt className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
-            Дата регистрации
-          </dt>
-          <dd className="mt-1">{item.registeredOn || "в выгрузке не указана"}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
-            Окончание удостоверения
-          </dt>
-          <dd className="mt-1">{item.endsOn && item.endsOn !== "-" ? item.endsOn : "в выгрузке не указано"}</dd>
-        </div>
+        <Field label="Дата регистрации" value={item.registeredOn || "в выгрузке не указана"} />
+        <Field label="Окончание удостоверения" value={item.endsOn && item.endsOn !== "-" ? item.endsOn : "в выгрузке не указано"} />
       </dl>
+      <section className="mt-4" aria-label="Поля, которых нет в локальной базе" data-e2e-pharmacy-absent>
+        <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">В локальной базе нет</h3>
+        <ul className="mt-2 space-y-1 text-sm">
+          {EXTRACT_ABSENT_FIELDS.map((field) => (
+            <li key={field.key}>
+              {field.label}: {EXTRACT_ABSENT_LINE}. Источник пропуска: {EXTRACT_GAP_SOURCE}.
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="mt-4 flex flex-col items-start gap-2">
-        <Link
-          className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline"
-          href={pharmacyAssistantHref(item)}
+        <button
+          type="button"
+          className={`${pharmacyControlClass} text-sm font-semibold text-[var(--clinical-primary-deep)] underline`}
+          aria-pressed={favorite}
+          onClick={() => onToggleFavorite(item.registrationNumber)}
         >
+          {favorite ? "В избранном" : "В избранное"}
+        </button>
+        <Link className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline" href={pharmacyAssistantHref(item)}>
           Спросить помощника: можно ли при беременности
         </Link>
-        <a
+        <Link
           className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline"
-          href={item.registryUrl}
-          target="_blank"
-          rel="noreferrer"
+          href={`/tools/pharmacy/pharmacist?registration=${encodeURIComponent(item.registrationNumber)}&trade=${encodeURIComponent(item.tradeName)}`}
         >
+          Спросить фармацевта по этой карточке
+        </Link>
+        <a className="text-sm font-semibold text-[var(--clinical-primary-deep)] underline" href={item.registryUrl} target="_blank" rel="noreferrer">
           Открыть поиск этого номера в ГРЛС
         </a>
       </div>
-      {note ? <PregnancyNote item={note} /> : null}
+      {sameName && comparison ? <ComparisonTable comparison={comparison} /> : null}
     </article>
   );
 }
 
-function PregnancyNote({ item }: { item: PregnancyMedication }) {
+function ComparisonTable({ comparison }: { comparison: Comparison }) {
   return (
-    <section className="mt-5 rounded-2xl border border-dashed border-[var(--clinical-border)] p-4">
-      <p className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
-        Заметка по беременности
+    <section className="mt-5 space-y-2" aria-label="Сравнение удостоверений с тем же названием">
+      <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
+        То же торговое название · {comparison.total.toLocaleString("ru-RU")}
+      </h3>
+      <p className="text-sm">{comparison.note}</p>
+      <p className="text-xs text-[var(--clinical-foreground-muted)]">
+        Взаимозаменяемость: нет данных. МНН в выгрузке: {comparison.innInExtract ? "есть" : "нет"}.
       </p>
-      <p className="mt-1 text-sm font-semibold">{CATEGORY_LABELS[item.category]}</p>
-      <p className="mt-2 text-sm">{item.trimesterNotes}</p>
-      <p className="mt-2 text-sm">{item.summary}</p>
-      {item.alternatives ? <p className="mt-2 text-sm font-semibold">{item.alternatives}</p> : null}
-      <p className="mt-3 text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">{PREGNANCY_MEDS_DISCLAIMER}</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">Номер, даты и статус удостоверений с одним торговым названием</caption>
+          <thead>
+            <tr className="text-xs uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
+              <th className="py-1 pr-3 font-bold">Номер</th>
+              <th className="py-1 pr-3 font-bold">Регистрация</th>
+              <th className="py-1 pr-3 font-bold">Окончание</th>
+              <th className="py-1 font-bold">Статус</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.shown.map((row) => (
+              <tr key={row.registrationNumber} className="border-t border-[var(--clinical-border)]">
+                <td className="py-1 pr-3">{row.registrationNumber}</td>
+                <td className="py-1 pr-3">{row.registeredOn || "—"}</td>
+                <td className="py-1 pr-3">{row.endsOn && row.endsOn !== "-" ? row.endsOn : "—"}</td>
+                <td className="py-1">{row.statusLabel}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {comparison.total > comparison.shown.length ? (
+        <p className="text-xs text-[var(--clinical-foreground-muted)]">
+          В таблице первые {comparison.shown.length} из {comparison.total}.
+        </p>
+      ) : null}
     </section>
   );
 }
 
-function pregnancyNote(text: string): PregnancyMedication | null {
-  const haystack = text.toLowerCase().replace(/ё/g, "е");
+function Field({ label, value }: { label: string; value: string }) {
   return (
-    PREGNANCY_MEDICATIONS.find((item) =>
-      [item.nameRu, item.name, ...item.searchTerms].some((term) => {
-        const needle = term.toLowerCase().replace(/ё/g, "е");
-        return needle.length >= 5 && haystack.includes(needle);
-      }),
-    ) ?? null
+    <div>
+      <dt className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">{label}</dt>
+      <dd className="mt-1">{value}</dd>
+    </div>
   );
 }
 

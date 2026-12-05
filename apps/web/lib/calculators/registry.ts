@@ -174,7 +174,7 @@ export const CALCULATORS: CalculatorDefinition[] = [
     slug: "pregnancy-medications",
     code: "PREG_MEDS",
     title: "Аптека врача",
-    subtitle: "Препараты при беременности, ориентир по категории",
+    subtitle: "Регистрационные удостоверения ГРЛС: название, номер и даты",
     externalHref: "/tools/pharmacy",
     fields: [],
   },

@@ -19,7 +19,7 @@ const GROUPS: DomainHubGroup[] = [
       {
         href: "/tools/pharmacy",
         title: "Аптека врача",
-        description: "Препараты для практики",
+        description: "Регистрационные удостоверения ГРЛС",
       },
       {
         href: "/tools/contraception",

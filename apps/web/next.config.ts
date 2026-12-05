@@ -126,6 +126,8 @@ const nextConfig: NextConfig = {
     ],
     "/api/ai/lexicon/term": ["../../packages/knowledge-bus/src/lexicon/**/*.json"],
     "/api/pharmacy/grls": ["./lib/pharmacy/grls-index.json"],
+    "/api/pharmacy/interactions": ["./lib/pharmacy/grls-index.json"],
+    "/api/pharmacy/pharmacist": ["./lib/pharmacy/grls-index.json"],
   },
   assetPrefix: productionAssetPrefix(),
   /** Custom domain also breaks optimized images (proxy bootstrap HTML + truncation); optimize on the asset host. */

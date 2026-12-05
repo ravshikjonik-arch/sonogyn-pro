@@ -75,13 +75,22 @@ function scoreItem(number: string, trade: string, query: string): number {
   return 0;
 }
 
+export type GrlsStatusCounts = Record<GrlsStatus, number>;
+
 export type GrlsPartition = {
   active: GrlsHit[];
   other: GrlsHit[];
   activeCount: number;
   otherCount: number;
+  counts: GrlsStatusCounts;
 };
 
+/**
+ * Linear scan over the JSON extract. Tens of thousands of rows finish inside one
+ * request, so this stays the live search. When `drug_registrations` is loaded,
+ * `search_drug_registrations(query)` (pg_trgm + tsvector) is the path for a
+ * much larger table. Do not add a second in-memory index beside this loop.
+ */
 function rankedHits(index: GrlsIndex, query: string, today: string): GrlsHit[] {
   const normalized = normalizeGrlsQuery(query);
   if (normalized.length < 2) return [];
@@ -108,20 +117,53 @@ function rankedHits(index: GrlsIndex, query: string, today: string): GrlsHit[] {
 export function searchGrls(
   index: GrlsIndex,
   query: string,
-  options: { limit?: number; today?: string } = {},
+  options: { limit?: number; today?: string; status?: GrlsStatus } = {},
 ): GrlsHit[] {
   const today = options.today ?? moscowDateIso();
   const limit = options.limit ?? 25;
-  return rankedHits(index, query, today).slice(0, limit);
+  const hits = rankedHits(index, query, today);
+  const filtered = options.status ? hits.filter((hit) => hit.status === options.status) : hits;
+  return filtered.slice(0, limit);
+}
+
+/** Prefix of the trade name only, one row per normalized name, active certificate preferred. */
+export function suggestGrlsTradeNames(
+  index: GrlsIndex,
+  query: string,
+  options: { limit?: number; today?: string; status?: GrlsStatus } = {},
+): GrlsHit[] {
+  const limit = options.limit ?? 8;
+  const hits = rankedHits(index, query, options.today ?? moscowDateIso());
+  const normalized = normalizeGrlsQuery(query);
+  if (normalized.length < 2) return [];
+  const out: GrlsHit[] = [];
+  const seen = new Map<string, number>();
+  for (const hit of hits) {
+    if (options.status && hit.status !== options.status) continue;
+    const trade = normalizeGrlsQuery(hit.tradeName);
+    if (!trade.startsWith(normalized)) continue;
+    const existing = seen.get(trade);
+    if (existing === undefined) {
+      if (out.length >= limit) continue;
+      seen.set(trade, out.length);
+      out.push(hit);
+      continue;
+    }
+    if (out[existing]?.status !== "active" && hit.status === "active") out[existing] = hit;
+  }
+  return out;
 }
 
 /** Active certificates first, so the opened card is one that can still be prescribed. */
 export function searchGrlsPartition(
   index: GrlsIndex,
   query: string,
-  options: { today?: string; activeLimit?: number; otherLimit?: number } = {},
+  options: { today?: string; activeLimit?: number; otherLimit?: number; status?: GrlsStatus } = {},
 ): GrlsPartition {
-  const hits = rankedHits(index, query, options.today ?? moscowDateIso());
+  const ranked = rankedHits(index, query, options.today ?? moscowDateIso());
+  const counts: GrlsStatusCounts = { active: 0, expired: 0, unspecified: 0 };
+  for (const hit of ranked) counts[hit.status] += 1;
+  const hits = options.status ? ranked.filter((hit) => hit.status === options.status) : ranked;
   const activeLimit = options.activeLimit ?? 15;
   const otherLimit = options.otherLimit ?? 12;
   const active: GrlsHit[] = [];
@@ -137,5 +179,5 @@ export function searchGrlsPartition(
       if (other.length < otherLimit) other.push(hit);
     }
   }
-  return { active, other, activeCount, otherCount };
+  return { active, other, activeCount, otherCount, counts };
 }

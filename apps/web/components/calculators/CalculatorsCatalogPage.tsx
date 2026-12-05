@@ -20,7 +20,7 @@ const GROUP_SLUGS: { title: string; slugs: string[] }[] = [
     slugs: ["o-rads", "iota", "bi-rads", "ti-rads", "ln-rads"],
   },
   {
-    title: "Аптека",
+    title: "Аптека врача",
     slugs: ["pregnancy-medications"],
   },
 ];
