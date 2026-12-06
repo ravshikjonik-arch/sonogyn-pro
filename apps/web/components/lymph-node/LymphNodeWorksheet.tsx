@@ -10,11 +10,16 @@ import {
   LYMPH_NODE_LOCATIONS,
   describeLymphNodeWorksheet,
   emptyLymphNodeWorksheet,
+  formatCaliperMillimetres,
   formatOneDecimalComma,
   isLymphNodeDescriptionComplete,
   lymphNodeLimitations,
   lymphNodeLongShortRatio,
+  objectContainContentBox,
+  segmentMillimetres,
+  segmentPixels,
   type ElastographyUnit,
+  type LymphCaliperPoint,
   type LymphNodeContourValue,
   type LymphNodeEchogenicityValue,
   type LymphNodeHilumValue,
@@ -24,6 +29,7 @@ import {
   type LymphNodeVascularity,
   type LymphNodeWorksheet as LymphNodeWorksheetState,
   type MorphologyAssessment,
+  type ObjectContainBox,
 } from "@/lib/lymph-node/describe-lymph-node";
 
 const controlClass =
@@ -73,6 +79,67 @@ const VASCULAR_VALUES: { id: Exclude<LymphNodeVascularity, "not_assessed">; labe
   { id: "avascular", label: "аваскулярный" },
   { id: "unclear", label: "неясно" },
 ];
+
+const VASCULAR_OPTIONS: { id: LymphNodeVascularity; label: string }[] = [
+  { id: "not_assessed", label: "не оценено" },
+  ...VASCULAR_VALUES,
+];
+
+const FRAME_TABS = [
+  { id: "gray", label: "Серошкальный", hint: "Шаг 1 из 3. Серошкальный кадр: размеры и структура." },
+  { id: "cdi", label: "ЦДК", hint: "Шаг 2 из 3. ЦДК." },
+  { id: "edi", label: "ЭДК", hint: "Шаг 3 из 3. ЭДК." },
+] as const;
+
+type FrameKey = (typeof FRAME_TABS)[number]["id"];
+
+type LocalFrame = {
+  file: File | null;
+  phiClear: boolean;
+};
+
+const CALIPER_TOOLS = [
+  { id: "scale", label: "Шкала", mark: "Ш" },
+  { id: "long", label: "Длинная ось", mark: "Д" },
+  { id: "short", label: "Короткая ось", mark: "К" },
+] as const;
+
+type CaliperTool = (typeof CALIPER_TOOLS)[number]["id"];
+type CaliperSegment = { a: LymphCaliperPoint; b: LymphCaliperPoint };
+
+const EMPTY_SEGMENTS: Record<CaliperTool, CaliperSegment | null> = {
+  scale: null,
+  long: null,
+  short: null,
+};
+
+function caliperDash(tool: CaliperTool): string | undefined {
+  if (tool === "long") return "7 4";
+  if (tool === "short") return "2 3";
+  return undefined;
+}
+
+function clamp01(value: number): number {
+  if (value < 0) return 0;
+  if (value > 1) return 1;
+  return value;
+}
+
+function useBrowserObjectUrl(file: File | null): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file) {
+      setUrl(null);
+      return;
+    }
+    const next = URL.createObjectURL(file);
+    setUrl(next);
+    return () => {
+      URL.revokeObjectURL(next);
+    };
+  }, [file]);
+  return url;
+}
 
 function parseOptionalNumber(raw: string): number | null {
   const trimmed = raw.trim().replace(/\s/g, "").replace(",", ".");
@@ -150,50 +217,274 @@ function MillimetreField({
   );
 }
 
+function GrayCaliperStage({
+  src,
+  segments,
+  pending,
+  onPlace,
+  onNaturalSize,
+}: {
+  src: string;
+  segments: Record<CaliperTool, CaliperSegment | null>;
+  pending: LymphCaliperPoint | null;
+  onPlace: (point: LymphCaliperPoint) => void;
+  onNaturalSize: (size: { width: number; height: number }) => void;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const naturalRef = useRef<{ width: number; height: number } | null>(null);
+  const [box, setBox] = useState<ObjectContainBox | null>(null);
+  const [cursor, setCursor] = useState<LymphCaliperPoint>({ x: 0.5, y: 0.5 });
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => {
+      const natural = naturalRef.current;
+      if (!natural) return;
+      const rect = node.getBoundingClientRect();
+      setBox(objectContainContentBox(rect.width, rect.height, natural.width, natural.height));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [src]);
+
+  function publishNatural(width: number, height: number) {
+    const size = { width, height };
+    naturalRef.current = size;
+    onNaturalSize(size);
+    const node = stageRef.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    setBox(objectContainContentBox(rect.width, rect.height, width, height));
+  }
+
+  function pointFromClient(clientX: number, clientY: number): LymphCaliperPoint | null {
+    const node = stageRef.current;
+    const natural = naturalRef.current;
+    if (!node || !natural) return null;
+    const rect = node.getBoundingClientRect();
+    const content = objectContainContentBox(rect.width, rect.height, natural.width, natural.height);
+    if (!content) return null;
+    const x = (clientX - rect.left - content.left) / content.width;
+    const y = (clientY - rect.top - content.top) / content.height;
+    if (x < 0 || y < 0 || x > 1 || y > 1) return null;
+    return { x, y };
+  }
+
+  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    const point = pointFromClient(event.clientX, event.clientY);
+    if (!point) return;
+    setCursor(point);
+    onPlace(point);
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const step = event.shiftKey ? 0.05 : 0.01;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setCursor((current) => ({
+        x: clamp01(current.x + (event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0)),
+        y: clamp01(current.y + (event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0)),
+      }));
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onPlace(cursor);
+    }
+  }
+
+  return (
+    <div
+      ref={stageRef}
+      tabIndex={0}
+      aria-label="Калиперы серошкального кадра. Два нажатия замыкают отрезок. Стрелки двигают точку, Enter ставит её."
+      className={`relative h-64 w-full max-w-full touch-none ${controlClass}`}
+      style={{ touchAction: "none" }}
+      onPointerDown={onPointerDown}
+      onKeyDown={onKeyDown}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+    >
+      {/* Object URL stays in this browser. next/image would try to optimize a file that must not leave the page. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt="Локальный просмотр серошкального кадра на этом экране"
+        className="pointer-events-none h-full w-full object-contain"
+        draggable={false}
+        onLoad={(event) => publishNatural(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
+      />
+      {box ? (
+        <svg
+          className="pointer-events-none absolute"
+          style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
+          width={box.width}
+          height={box.height}
+          aria-hidden="true"
+        >
+          {CALIPER_TOOLS.map((item) => {
+            const segment = segments[item.id];
+            if (!segment) return null;
+            const x1 = segment.a.x * box.width;
+            const y1 = segment.a.y * box.height;
+            const x2 = segment.b.x * box.width;
+            const y2 = segment.b.y * box.height;
+            const labelX = (x1 + x2) / 2;
+            const labelY = (y1 + y2) / 2;
+            return (
+              <g key={item.id}>
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke="var(--clinical-primary)"
+                  strokeWidth={2}
+                  strokeDasharray={caliperDash(item.id)}
+                />
+                <circle cx={x1} cy={y1} r={4} fill="var(--clinical-card)" stroke="var(--clinical-primary)" strokeWidth={2} />
+                <circle cx={x2} cy={y2} r={4} fill="var(--clinical-card)" stroke="var(--clinical-primary)" strokeWidth={2} />
+                <rect x={labelX - 8} y={labelY - 8} width={16} height={16} rx={4} fill="var(--clinical-card)" stroke="var(--clinical-primary)" />
+                <text
+                  x={labelX}
+                  y={labelY}
+                  fill="var(--clinical-foreground)"
+                  fontSize={12}
+                  fontWeight={700}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                >
+                  {item.mark}
+                </text>
+              </g>
+            );
+          })}
+          {pending ? <circle cx={pending.x * box.width} cy={pending.y * box.height} r={4} fill="var(--clinical-primary)" /> : null}
+          {focused ? (
+            <g>
+              <line
+                x1={cursor.x * box.width - 8}
+                y1={cursor.y * box.height}
+                x2={cursor.x * box.width + 8}
+                y2={cursor.y * box.height}
+                stroke="var(--clinical-foreground)"
+                strokeWidth={1}
+              />
+              <line
+                x1={cursor.x * box.width}
+                y1={cursor.y * box.height - 8}
+                x2={cursor.x * box.width}
+                y2={cursor.y * box.height + 8}
+                stroke="var(--clinical-foreground)"
+                strokeWidth={1}
+              />
+            </g>
+          ) : null}
+        </svg>
+      ) : null}
+    </div>
+  );
+}
+
 export function LymphNodeWorksheet() {
-  const phiId = useId();
-  const fileId = useId();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const grayPhiId = useId();
+  const cdiPhiId = useId();
+  const ediPhiId = useId();
+  const grayFileRef = useRef<HTMLInputElement>(null);
+  const cdiFileRef = useRef<HTMLInputElement>(null);
+  const ediFileRef = useRef<HTMLInputElement>(null);
+  const phiIds: Record<FrameKey, string> = { gray: grayPhiId, cdi: cdiPhiId, edi: ediPhiId };
   const [worksheet, setWorksheet] = useState<LymphNodeWorksheetState>(emptyLymphNodeWorksheet);
   const [longRaw, setLongRaw] = useState("");
   const [shortRaw, setShortRaw] = useState("");
   const [cortexRaw, setCortexRaw] = useState("");
   const [elastoRaw, setElastoRaw] = useState("");
-  const [frame, setFrame] = useState<File | null>(null);
-  const [phiClear, setPhiClear] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [scaleRaw, setScaleRaw] = useState("10");
+  const [activeFrame, setActiveFrame] = useState<FrameKey>("gray");
+  const [frames, setFrames] = useState<Record<FrameKey, LocalFrame>>({
+    gray: { file: null, phiClear: false },
+    cdi: { file: null, phiClear: false },
+    edi: { file: null, phiClear: false },
+  });
+  const [tool, setTool] = useState<CaliperTool>("scale");
+  const [segments, setSegments] = useState<Record<CaliperTool, CaliperSegment | null>>(EMPTY_SEGMENTS);
+  const [pending, setPending] = useState<LymphCaliperPoint | null>(null);
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  const [pickerKey, setPickerKey] = useState<Record<FrameKey, number>>({ gray: 0, cdi: 0, edi: 0 });
   const [copyNote, setCopyNote] = useState("");
+  const grayUrl = useBrowserObjectUrl(frames.gray.file);
+  const cdiUrl = useBrowserObjectUrl(frames.cdi.file);
+  const ediUrl = useBrowserObjectUrl(frames.edi.file);
 
   useEffect(() => {
-    if (!frame || !phiClear) {
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(frame);
-    setPreviewUrl(url);
-    return () => {
-      setPreviewUrl((current) => (current === url ? null : current));
-      URL.revokeObjectURL(url);
-    };
-  }, [frame, phiClear]);
+    setSegments(EMPTY_SEGMENTS);
+    setPending(null);
+    setNatural(null);
+  }, [frames.gray.file]);
 
+  const scaleMm = parseOptionalNumber(scaleRaw);
+  const scalePx =
+    segments.scale && natural ? segmentPixels(segments.scale.a, segments.scale.b, natural.width, natural.height) : null;
+  const longPx =
+    segments.long && natural ? segmentPixels(segments.long.a, segments.long.b, natural.width, natural.height) : null;
+  const shortPx =
+    segments.short && natural ? segmentPixels(segments.short.a, segments.short.b, natural.width, natural.height) : null;
+  const longFromCaliper = segmentMillimetres(longPx, scalePx, scaleMm ?? Number.NaN);
+  const shortFromCaliper = segmentMillimetres(shortPx, scalePx, scaleMm ?? Number.NaN);
+
+  useEffect(() => {
+    if (longFromCaliper == null) return;
+    setLongRaw(formatCaliperMillimetres(longFromCaliper));
+  }, [longFromCaliper]);
+
+  useEffect(() => {
+    if (shortFromCaliper == null) return;
+    setShortRaw(formatCaliperMillimetres(shortFromCaliper));
+  }, [shortFromCaliper]);
+
+  const active = frames[activeFrame];
+  const activeHint = FRAME_TABS.find((item) => item.id === activeFrame)?.hint ?? FRAME_TABS[0].hint;
   const model: LymphNodeWorksheetState = {
     ...worksheet,
     longAxisMm: parseOptionalNumber(longRaw),
     shortAxisMm: parseOptionalNumber(shortRaw),
     cortexThicknessMm: parseOptionalNumber(cortexRaw),
     vascularity: worksheet.cdcPerformed ? worksheet.vascularity : "not_assessed",
+    ediVascularity: worksheet.ediPerformed ? worksheet.ediVascularity : "not_assessed",
     elastographyValue: worksheet.elastographyPerformed ? parseOptionalNumber(elastoRaw) : null,
+    cdiFrameAttached: frames.cdi.file != null && frames.cdi.phiClear,
+    ediFrameAttached: frames.edi.file != null && frames.edi.phiClear,
   };
   const description = describeLymphNodeWorksheet(model);
   const limitations = lymphNodeLimitations(model);
   const ratio = lymphNodeLongShortRatio(model.longAxisMm, model.shortAxisMm);
   const complete = isLymphNodeDescriptionComplete(model);
 
-  function clearFrame() {
-    setFrame(null);
-    setPhiClear(false);
-    if (fileRef.current) fileRef.current.value = "";
+  function clearFrame(key: FrameKey) {
+    setFrames((current) => ({ ...current, [key]: { file: null, phiClear: false } }));
+    setPickerKey((current) => ({ ...current, [key]: current[key] + 1 }));
+  }
+
+  function openFramePicker() {
+    const input =
+      activeFrame === "gray" ? grayFileRef.current : activeFrame === "cdi" ? cdiFileRef.current : ediFileRef.current;
+    input?.click();
+  }
+
+  function placePoint(point: LymphCaliperPoint) {
+    if (!pending) {
+      setPending(point);
+      return;
+    }
+    setSegments((current) => ({ ...current, [tool]: { a: pending, b: point } }));
+    setPending(null);
+  }
+
+  function rememberNatural(size: { width: number; height: number }) {
+    setNatural((current) => (current && current.width === size.width && current.height === size.height ? current : size));
   }
 
   async function copyDescription() {
@@ -215,14 +506,41 @@ export function LymphNodeWorksheet() {
 
       <div className="grid min-w-0 max-w-full gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <div className="min-w-0 space-y-4">
-          <section className="min-w-0 space-y-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4">
-            <h2 className="text-sm font-bold">Кадр для своего просмотра</h2>
+          <section className="relative min-w-0 space-y-3 overflow-x-clip rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4">
+            <h2 className="text-sm font-bold">Кадры для своего просмотра</h2>
             <p className="text-sm text-[var(--clinical-foreground-muted)]">
-              Файл остаётся в браузере. На сервер он не отправляется и никуда не сохраняется.
+              Каждый файл остаётся в браузере. На сервер он не отправляется и никуда не сохраняется.
             </p>
+            <p id="lymph-frame-step" className="break-words text-sm font-semibold" data-lymph-step={activeFrame}>
+              {activeHint}
+            </p>
+            <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Кадры">
+              {FRAME_TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`${chipClass} max-w-full whitespace-normal ${chipTone(activeFrame === item.id)}`}
+                  aria-pressed={activeFrame === item.id}
+                  onClick={() => setActiveFrame(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <ul className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-sm">
+              {FRAME_TABS.map((item) => {
+                const frame = frames[item.id];
+                const status = !frame.file ? "не выбран" : frame.phiClear ? "открыт на этом экране" : "ждёт подтверждения";
+                return (
+                  <li key={item.id} className="min-w-0 break-words">
+                    {item.label}: {status}
+                  </li>
+                );
+              })}
+            </ul>
             <input
-              id={fileId}
-              ref={fileRef}
+              key={`gray-${pickerKey.gray}`}
+              ref={grayFileRef}
               className="sr-only"
               type="file"
               accept="image/*"
@@ -230,42 +548,131 @@ export function LymphNodeWorksheet() {
               aria-hidden="true"
               onChange={(event) => {
                 const next = event.target.files?.[0] ?? null;
-                setFrame(next);
-                setPhiClear(false);
+                setFrames((current) => ({ ...current, gray: { file: next, phiClear: false } }));
               }}
             />
-            <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>
-              {frame ? "Выбрать другой кадр" : "Выбрать кадр"}
+            <input
+              key={`cdi-${pickerKey.cdi}`}
+              ref={cdiFileRef}
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(event) => {
+                const next = event.target.files?.[0] ?? null;
+                setFrames((current) => ({ ...current, cdi: { file: next, phiClear: false } }));
+              }}
+            />
+            <input
+              key={`edi-${pickerKey.edi}`}
+              ref={ediFileRef}
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(event) => {
+                const next = event.target.files?.[0] ?? null;
+                setFrames((current) => ({ ...current, edi: { file: next, phiClear: false } }));
+              }}
+            />
+            <Button type="button" variant="secondary" onClick={openFramePicker}>
+              {active.file ? "Выбрать другой кадр" : "Выбрать кадр"}
             </Button>
-            {frame ? <p className="text-sm">Кадр выбран и остаётся на этом экране.</p> : null}
+            {active.file ? <p className="text-sm">Кадр выбран и остаётся на этом экране.</p> : null}
             <div className="flex min-w-0 items-start gap-3">
               <Checkbox
-                id={phiId}
+                id={phiIds[activeFrame]}
                 className="mt-0.5"
-                checked={phiClear}
-                disabled={!frame}
-                onCheckedChange={(checked) => setPhiClear(checked === true)}
+                checked={active.phiClear}
+                disabled={!active.file}
+                onCheckedChange={(checked) =>
+                  setFrames((current) => ({
+                    ...current,
+                    [activeFrame]: { ...current[activeFrame], phiClear: checked === true },
+                  }))
+                }
               />
-              <label htmlFor={phiId} className="min-w-0 text-sm leading-snug">
+              <label htmlFor={phiIds[activeFrame]} className="min-w-0 text-sm leading-snug">
                 На кадре нет имени, даты рождения и номера исследования
               </label>
             </div>
-            {frame && !phiClear ? (
+            {active.file && !active.phiClear ? (
               <p className="text-sm text-[var(--clinical-foreground-muted)]">
                 Отметьте подтверждение — тогда кадр откроется только здесь.
               </p>
             ) : null}
-            {frame && phiClear && previewUrl ? (
+            {activeFrame === "gray" && active.phiClear && grayUrl ? (
+              <div className="min-w-0 space-y-3">
+                <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Калиперы">
+                  {CALIPER_TOOLS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`${chipClass} max-w-full whitespace-normal ${chipTone(tool === item.id)}`}
+                      aria-pressed={tool === item.id}
+                      onClick={() => {
+                        setTool(item.id);
+                        setPending(null);
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-sm">Сейчас: {CALIPER_TOOLS.find((item) => item.id === tool)?.label}.</p>
+                <MillimetreField id="lymph-scale" label="Длина шкалы, мм" value={scaleRaw} onChange={setScaleRaw} />
+                <div className="max-w-full overflow-hidden rounded-2xl border border-[var(--clinical-border)]">
+                  <GrayCaliperStage
+                    src={grayUrl}
+                    segments={segments}
+                    pending={pending}
+                    onPlace={placePoint}
+                    onNaturalSize={rememberNatural}
+                  />
+                </div>
+                <p className="break-words text-sm" role="status">
+                  {pending
+                    ? "Первая точка поставлена. Поставьте вторую — отрезок замкнётся."
+                    : "Два нажатия замыкают один отрезок."}
+                </p>
+                <p className="break-words text-sm text-[var(--clinical-foreground-muted)]">
+                  Шкала — сплошная линия (Ш), длинная ось — пунктир (Д), короткая ось — точки (К).
+                </p>
+                <p className="break-words text-sm">
+                  {longFromCaliper != null
+                    ? `Длинная ось по шкале: ${formatCaliperMillimetres(longFromCaliper)} мм. Число записано в поле.`
+                    : "Миллиметры длинной оси появятся после шкалы и отрезка. Без шкалы число не выдумывается."}
+                </p>
+                <p className="break-words text-sm">
+                  {shortFromCaliper != null
+                    ? `Короткая ось по шкале: ${formatCaliperMillimetres(shortFromCaliper)} мм. Число записано в поле.`
+                    : "Миллиметры короткой оси появятся после шкалы и отрезка."}
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setSegments(EMPTY_SEGMENTS);
+                    setPending(null);
+                  }}
+                >
+                  Сбросить отрезки
+                </Button>
+              </div>
+            ) : null}
+            {activeFrame !== "gray" && active.phiClear && (activeFrame === "cdi" ? cdiUrl : ediUrl) ? (
               // Object URL stays in this browser. next/image would try to optimize a file that must not leave the page.
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={previewUrl}
-                alt="Локальный просмотр кадра на этом экране"
-                className="max-h-64 max-w-full rounded-2xl border border-[var(--clinical-border)] object-contain"
+                src={activeFrame === "cdi" ? cdiUrl ?? undefined : ediUrl ?? undefined}
+                alt={activeFrame === "cdi" ? "Локальный просмотр кадра ЦДК на этом экране" : "Локальный просмотр кадра ЭДК на этом экране"}
+                className="max-h-64 w-full max-w-full rounded-2xl border border-[var(--clinical-border)] object-contain"
               />
             ) : null}
-            {frame ? (
-              <Button type="button" variant="secondary" onClick={clearFrame}>
+            {active.file ? (
+              <Button type="button" variant="secondary" onClick={() => clearFrame(activeFrame)}>
                 Убрать кадр
               </Button>
             ) : null}
@@ -299,7 +706,7 @@ export function LymphNodeWorksheet() {
             )}
 
             <div className="flex min-w-0 items-center justify-between gap-3">
-              <label htmlFor="lymph-cdc" className="text-sm font-semibold">
+              <label htmlFor="lymph-cdc" className="min-w-0 break-words text-sm font-semibold">
                 ЦДК выполнялось
               </label>
               <Switch
@@ -315,7 +722,23 @@ export function LymphNodeWorksheet() {
               />
             </div>
             <div className="flex min-w-0 items-center justify-between gap-3">
-              <label htmlFor="lymph-elasto" className="text-sm font-semibold">
+              <label htmlFor="lymph-edi" className="min-w-0 break-words text-sm font-semibold">
+                ЭДК выполнялось
+              </label>
+              <Switch
+                id="lymph-edi"
+                checked={worksheet.ediPerformed}
+                onCheckedChange={(checked) =>
+                  setWorksheet((current) => ({
+                    ...current,
+                    ediPerformed: checked,
+                    ediVascularity: checked ? current.ediVascularity : "not_assessed",
+                  }))
+                }
+              />
+            </div>
+            <div className="flex min-w-0 items-center justify-between gap-3">
+              <label htmlFor="lymph-elasto" className="min-w-0 break-words text-sm font-semibold">
                 Эластография выполнялась
               </label>
               <Switch
@@ -464,17 +887,25 @@ export function LymphNodeWorksheet() {
           </section>
 
           <section className="min-w-0 space-y-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4">
-            <h2 className="text-sm font-bold">ЦДК и эластография</h2>
+            <h2 className="text-sm font-bold">ЦДК, ЭДК и эластография</h2>
             {worksheet.cdcPerformed ? (
               <ChoiceChips
-                legend="Васкуляризация"
+                legend="Васкуляризация ЦДК"
                 value={worksheet.vascularity}
-                options={[{ id: "not_assessed", label: "не оценено" }, ...VASCULAR_VALUES]}
+                options={VASCULAR_OPTIONS}
                 onChange={(vascularity) => setWorksheet((current) => ({ ...current, vascularity }))}
               />
             ) : (
               <p className="text-sm">ЦДК не выполнялось. Выбор васкуляризации выключен.</p>
             )}
+            <ChoiceChips
+              legend="Васкуляризация ЭДК"
+              value={worksheet.ediPerformed ? worksheet.ediVascularity : "not_assessed"}
+              options={VASCULAR_OPTIONS}
+              disabled={!worksheet.ediPerformed}
+              onChange={(ediVascularity) => setWorksheet((current) => ({ ...current, ediVascularity }))}
+            />
+            {worksheet.ediPerformed ? null : <p className="text-sm">ЭДК не выполнялось. Выбор васкуляризации выключен.</p>}
             {worksheet.elastographyPerformed ? (
               <div className="min-w-0 space-y-3">
                 <MillimetreField

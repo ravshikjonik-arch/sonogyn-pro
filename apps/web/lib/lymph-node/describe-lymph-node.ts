@@ -36,6 +36,17 @@ export type LymphNodeVascularity =
 
 export type ElastographyUnit = "kpa" | "m_s";
 
+/** Точка на содержании кадра, нормализованная 0–1. Это не пиксели контейнера. */
+export type LymphCaliperPoint = { x: number; y: number };
+
+/** Прямоугольник самого снимка внутри object-contain, без полей letterbox. */
+export type ObjectContainBox = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
 export type LymphNodeWorksheet = {
   location: LymphNodeLocationId | null;
   cdcPerformed: boolean;
@@ -57,6 +68,12 @@ export type LymphNodeWorksheet = {
   calcifications: MorphologyAssessment;
   necrosis: MorphologyAssessment;
   vascularity: LymphNodeVascularity;
+  ediPerformed: boolean;
+  ediVascularity: LymphNodeVascularity;
+  /** Кадр ЦДК приложен и врач подтвердил отсутствие идентификаторов. Сам файл не хранится. */
+  cdiFrameAttached: boolean;
+  /** Кадр ЭДК приложен и врач подтвердил отсутствие идентификаторов. Сам файл не хранится. */
+  ediFrameAttached: boolean;
   elastographyValue: number | null;
   elastographyUnit: ElastographyUnit;
 };
@@ -119,6 +136,10 @@ export function emptyLymphNodeWorksheet(): LymphNodeWorksheet {
     calcifications: "not_assessed",
     necrosis: "not_assessed",
     vascularity: "not_assessed",
+    ediPerformed: false,
+    ediVascularity: "not_assessed",
+    cdiFrameAttached: false,
+    ediFrameAttached: false,
     elastographyValue: null,
     elastographyUnit: "kpa",
   };
@@ -153,6 +174,79 @@ function formatFlexibleNumber(value: number): string {
   return String(rounded).replace(".", ",");
 }
 
+function positiveSize(value: number): boolean {
+  return Number.isFinite(value) && value > 0;
+}
+
+/** Прямоугольник снимка внутри контейнера object-contain. Null, если любой размер не положительный. */
+export function objectContainContentBox(
+  containerWidth: number,
+  containerHeight: number,
+  imageWidth: number,
+  imageHeight: number,
+): ObjectContainBox | null {
+  if (![containerWidth, containerHeight, imageWidth, imageHeight].every(positiveSize)) return null;
+  const imageAspect = imageWidth / imageHeight;
+  const containerAspect = containerWidth / containerHeight;
+  if (imageAspect >= containerAspect) {
+    const height = containerWidth / imageAspect;
+    const top = (containerHeight - height) / 2;
+    const box = { left: 0, top, width: containerWidth, height };
+    if (!positiveSize(box.width) || !positiveSize(box.height)) return null;
+    return box;
+  }
+  const width = containerHeight * imageAspect;
+  const left = (containerWidth - width) / 2;
+  const box = { left, top: 0, width, height: containerHeight };
+  if (!positiveSize(box.width) || !positiveSize(box.height)) return null;
+  return box;
+}
+
+function isUnitInterval(value: number): boolean {
+  return Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+/** Длина отрезка в пикселях снимка. Null, если точка вне 0–1 или длина не положительная. */
+export function segmentPixels(
+  a: LymphCaliperPoint,
+  b: LymphCaliperPoint,
+  naturalWidth: number,
+  naturalHeight: number,
+): number | null {
+  if (![a.x, a.y, b.x, b.y].every(isUnitInterval)) return null;
+  if (!positiveSize(naturalWidth) || !positiveSize(naturalHeight)) return null;
+  const dx = (b.x - a.x) * naturalWidth;
+  const dy = (b.y - a.y) * naturalHeight;
+  const length = Math.hypot(dx, dy);
+  if (!(length > 0)) return null;
+  return length;
+}
+
+/** Округление половины от нуля. Сдвиг на 1_000_000 гасит двоичную ошибку перед floor. */
+export function roundHalfAwayFromZero(value: number, digits: number): number {
+  const factor = 10 ** digits;
+  const sign = value < 0 ? -1 : 1;
+  const shifted = Math.round(Math.abs(value) * factor * 1_000_000) / 1_000_000;
+  const rounded = Math.floor(shifted + 0.5);
+  return (sign * rounded) / factor;
+}
+
+/** Миллиметры отрезка по шкале. Null, пока шкала не положительная или длины нет. */
+export function segmentMillimetres(segmentPx: number | null, scalePx: number | null, scaleMm: number): number | null {
+  if (!(scaleMm > 0) || segmentPx == null || scalePx == null) return null;
+  if (!(segmentPx > 0) || !(scalePx > 0)) return null;
+  return roundHalfAwayFromZero((segmentPx / scalePx) * scaleMm, 2);
+}
+
+/** Число для поля ввода: запятая, без лишних нулей. */
+export function formatCaliperMillimetres(value: number): string {
+  const rounded = roundHalfAwayFromZero(value, 2);
+  if (!Number.isFinite(rounded)) return "";
+  const sign = rounded < 0 ? "-" : "";
+  const text = Math.abs(rounded).toFixed(2).replace(/\.?0+$/, "");
+  return `${sign}${text.replace(".", ",")}`;
+}
+
 function locationLabel(id: LymphNodeLocationId): string {
   return LYMPH_NODE_LOCATIONS.find((item) => item.id === id)?.label ?? id;
 }
@@ -177,15 +271,32 @@ function pushAssessment(
   lines.push(detectedLine ?? missingDetailLine);
 }
 
-export function lymphNodeLimitations(state: Pick<LymphNodeWorksheet, "cdcPerformed" | "elastographyPerformed">): string[] {
+export function lymphNodeLimitations(
+  state: Pick<LymphNodeWorksheet, "cdcPerformed" | "ediPerformed" | "elastographyPerformed">,
+): string[] {
   const lines = ["Детектор не подключён"];
   if (!state.cdcPerformed) lines.push("ЦДК не выполнялось");
+  if (!state.ediPerformed) lines.push("ЭДК не выполнялось");
   if (!state.elastographyPerformed) lines.push("Эластография не выполнялась");
   return lines;
 }
 
 export function isLymphNodeDescriptionComplete(state: Pick<LymphNodeWorksheet, "location">): boolean {
   return state.location != null;
+}
+
+function dopplerSentence(
+  name: "ЦДК" | "ЭДК",
+  performed: boolean,
+  vascularity: LymphNodeVascularity,
+  frameAttached: boolean,
+): string {
+  let sentence: string;
+  if (!performed) sentence = `${name} не выполнялось.`;
+  else if (vascularity === "not_assessed") sentence = `${name} выполнялось.`;
+  else sentence = `${name} выполнялось. Васкуляризация: ${VASCULAR_LABEL[vascularity]}.`;
+  if (frameAttached) sentence = `${sentence} Кадр приложен.`;
+  return sentence;
 }
 
 /** Текст описания. Строка морфологии попадает сюда только после отметки врача. */
@@ -270,13 +381,8 @@ export function describeLymphNodeWorksheet(input: LymphNodeWorksheet): string {
     "Некроз: есть.",
   );
 
-  if (!input.cdcPerformed) {
-    lines.push("ЦДК не выполнялось.");
-  } else if (input.vascularity === "not_assessed") {
-    lines.push("ЦДК выполнялось.");
-  } else {
-    lines.push(`ЦДК выполнялось. Васкуляризация: ${VASCULAR_LABEL[input.vascularity]}.`);
-  }
+  lines.push(dopplerSentence("ЦДК", input.cdcPerformed, input.vascularity, input.cdiFrameAttached));
+  lines.push(dopplerSentence("ЭДК", input.ediPerformed, input.ediVascularity, input.ediFrameAttached));
 
   if (!input.elastographyPerformed) {
     lines.push("Эластография не выполнялась.");
