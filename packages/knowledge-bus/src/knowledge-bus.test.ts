@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Bm25Index, tokenize } from "./bm25.js";
+import { stemRu } from "./ru-stem.js";
 import { KnowledgeBus } from "./bus.js";
 import { fmfLikeToPack, toKnowledgeChunk } from "./types.js";
 import type { FmfLikeChunk, KnowledgePack } from "./types.js";
@@ -85,6 +86,21 @@ describe("knowledge-bus: evidence-шина клинического мозга",
     assert.equal(hits[0].index, 0);
     const hits2 = idx.search("мегацистис мочевой пузырь 7 мм", 3);
     assert.equal(hits2[0].index, 2);
+  });
+
+  it("Bm25Index: падеж миомы находит чанк с миома", () => {
+    assert.equal(stemRu("миома"), stemRu("миомы"));
+    assert.equal(stemRu("миома"), stemRu("миоме"));
+    assert.equal(stemRu("миома"), "миом");
+    assert.equal(stemRu("вагона"), "вагон");
+    assert.equal(stemRu("важная"), "важн");
+    assert.equal(stemRu("важнее"), "важн");
+    assert.deepEqual(tokenize("миомы"), ["миомы"], "поверхностный токен не стеммится");
+    const idx = new Bm25Index(["Миома матки. FIGO тип 2."]);
+    assert.equal(idx.search("миомы", 1).length, 1);
+    assert.equal(idx.search("миоме", 1).length, 1);
+    const other = new Bm25Index(["Киста яичника."]);
+    assert.equal(other.search("миомы", 1).length, 0);
   });
 
   it("Bm25Index: нерелевантный запрос → пусто", () => {

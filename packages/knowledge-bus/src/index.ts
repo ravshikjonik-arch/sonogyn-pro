@@ -1,5 +1,6 @@
 export * from "./types.js";
 export * from "./bm25.js";
+export * from "./ru-stem.js";
 export * from "./bus.js";
 export * from "./packs.js";
 export * from "./visionChecklists.js";
