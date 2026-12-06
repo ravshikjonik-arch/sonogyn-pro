@@ -17,16 +17,6 @@ export type QuizHubEntry = {
 
 export const QUIZ_HUB_ENTRIES: QuizHubEntry[] = [
   {
-    id: "academy-lab",
-    title: "Academy · учебный прототип",
-    subtitle: "Маршрут, повтор ошибки, сценарий и подписи таза · черновик",
-    href: "/tools/refs/academy",
-    personas: ["doctor", "intern"],
-    difficulty: "doctor",
-    topics: ["O-RADS", "маршрут", "анатомия"],
-    sourceLabel: "Черновик SonoGyn · не рекомендация",
-  },
-  {
     id: "exam-set-pieces",
     title: "OBGYN exam practice · set-pieces",
     subtitle: "История → отчёт → differential · Radiopaedia-style",

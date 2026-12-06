@@ -39,32 +39,3 @@ export {
 } from "./schema";
 
 export { assertQuizBankInDev } from "./validate";
-
-export {
-  reviveCard,
-  scheduleRecall,
-  scheduleRecallGrade,
-  serializeCard,
-  weakCompetencies,
-  type CompetencyStat,
-  type RecallGrade,
-  type SerializedCard,
-} from "./recall";
-
-export { decideReview, importReviewStatus, type ReviewDecisionInput, type ReviewStatus } from "./review-gate";
-
-export { presentTutorAnswer } from "./tutor-guard";
-
-export {
-  ACADEMY_ANATOMY,
-  ACADEMY_ATTRIBUTION,
-  ACADEMY_MATCH,
-  ACADEMY_MCQ,
-  ACADEMY_PATH,
-  ACADEMY_SCENARIO,
-  missedScenarioChoices,
-  scoreMatch,
-  stepScenario,
-  type AcademyChoice,
-  type AcademyNode,
-} from "./academy-lab";
