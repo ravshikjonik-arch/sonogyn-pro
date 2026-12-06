@@ -34,15 +34,17 @@ pnpm brain:verify
 ```bash
 # macOS: ollama.com или brew install ollama
 ollama serve
-ollama pull qwen3:4b
+ollama pull qwen3:4b-instruct-2507-q4_K_M
 ```
 
 В `apps/web/.env.local`:
 
 ```bash
 OLLAMA_URL=http://127.0.0.1:11434
-OLLAMA_MODEL=qwen3:4b
+OLLAMA_MODEL=qwen3:4b-instruct-2507-q4_K_M
 ```
+
+Короткий тег `qwen3:4b` на Ollama — thinking-квантование `qwen3:4b-thinking-2507-q4_K_M`. Классификатор ждёт JSON, поэтому нужен instruct-тег. Если `OLLAMA_MODEL` не задан, тот же тег стоит в `packages/edge-llm`. Клиент веса сам не скачивает.
 
 Перезапустить `pnpm dev:web`. На странице индикатор Ollama станет зелёным; переключатель **«+ LLM (Ollama)»** включит серверный слот-парсер с откатом на детерминированный мозг при сбое.
 

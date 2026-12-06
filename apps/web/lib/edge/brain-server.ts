@@ -3,7 +3,7 @@
  * (изменение №8 этап 3: LLM-слой). Клинический мозг и движки живут на сервере
  * вместе с Ollama — PHI не покидает машину врача (server ↔ localhost Ollama).
  * Ollama настраивается env: OLLAMA_URL (по умолчанию http://127.0.0.1:11434),
- * OLLAMA_MODEL (по умолчанию qwen3:4b). Нет Ollama → детерминированный мозг.
+ * OLLAMA_MODEL (по умолчанию qwen3:4b-instruct-2507-q4_K_M). Нет Ollama → детерминированный мозг.
  */
 import {
   buildContract,

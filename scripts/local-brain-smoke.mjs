@@ -27,7 +27,7 @@ async function checkOllama() {
         .map((m) => m.name || m.model)
         .filter(Boolean)
         .slice(0, 6);
-      console.log("ollama_models", names.join(", ") || "(none — run: ollama pull qwen3:4b)");
+      console.log("ollama_models", names.join(", ") || "(none — run: ollama pull qwen3:4b-instruct-2507-q4_K_M)");
     } catch {
       console.log("ollama_body", text.slice(0, 120));
     }
@@ -93,7 +93,7 @@ const ollamaOk = await checkOllama();
 await checkBrainApi();
 
 if (!ollamaOk) {
-  console.log("\nOllama optional: brew install ollama && ollama serve && ollama pull qwen3:4b");
+  console.log("\nOllama optional: brew install ollama && ollama serve && ollama pull qwen3:4b-instruct-2507-q4_K_M");
 }
 console.log("\nDoc: docs/integrations/local-clinical-brain.md");
 process.exitCode = exit;

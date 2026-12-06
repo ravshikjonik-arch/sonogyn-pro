@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LlmClinicalBrain } from "./brainLlm.js";
-import { OllamaProvider } from "./ollama.js";
+import { DEFAULT_OLLAMA_MODEL, OllamaProvider } from "./ollama.js";
 import { extractJsonBlock, parseClassification, safeParseJson, toolCatalogPrompt } from "./provider.js";
 import type { BrainLike, BrainTurnLike, SessionLike } from "./brainLlm.js";
 import type { LlmChatRequest, ToolSummary } from "./provider.js";
@@ -266,6 +266,31 @@ test("OllamaProvider: health и chat на подменённом fetch; json-ф�
   assert.ok(bodies[0].includes('"format":"json"'));
   assert.ok(bodies[0].includes('"stream":false'));
   assert.ok(bodies[0].includes("qwen3:4b"));
+});
+
+test("OllamaProvider: без модели и без OLLAMA_MODEL берёт instruct-2507", { timeout: 10000 }, async () => {
+  const prev = process.env.OLLAMA_MODEL;
+  delete process.env.OLLAMA_MODEL;
+  try {
+    const bodies: string[] = [];
+    const fake = (async (url: string | URL, init?: RequestInit) => {
+      if (String(url).endsWith("/api/chat")) bodies.push(String(init?.body));
+      return new Response(JSON.stringify({ message: { content: "{}" } }), { status: 200 });
+    }) as typeof fetch;
+    const p = new OllamaProvider({ fetchImpl: fake });
+    assert.equal(p.model, DEFAULT_OLLAMA_MODEL);
+    assert.equal(DEFAULT_OLLAMA_MODEL, "qwen3:4b-instruct-2507-q4_K_M");
+    await p.chat({ messages: [{ role: "user", content: "x" }] });
+    const sent = JSON.parse(bodies[0]) as { model: string };
+    assert.equal(sent.model, "qwen3:4b-instruct-2507-q4_K_M");
+
+    process.env.OLLAMA_MODEL = "local-override";
+    assert.equal(new OllamaProvider({ fetchImpl: fake }).model, "local-override");
+    assert.equal(new OllamaProvider({ model: "explicit-tag", fetchImpl: fake }).model, "explicit-tag");
+  } finally {
+    if (prev === undefined) delete process.env.OLLAMA_MODEL;
+    else process.env.OLLAMA_MODEL = prev;
+  }
 });
 
 test("OllamaProvider: HTTP 500 → chat бросает; health ok=false", { timeout: 10000 }, async () => {
