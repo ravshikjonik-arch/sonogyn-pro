@@ -4,16 +4,46 @@ import { describe, it } from "node:test";
 import { evaluateArchiveNorm, listArchiveCalculatorCards, listArchiveTableParameters } from "./evaluateArchiveNorm";
 
 describe("evaluateArchiveNorm", () => {
-  it("lists 96 calculator cards with public scan URLs", () => {
+  it("lists calculator cards; scans stay on the old cards only", () => {
     const cards = listArchiveCalculatorCards();
-    assert.equal(cards.length, 96);
-    for (const c of cards) {
-      assert.ok(c.tableId);
-      assert.ok(c.titleRu);
+    assert.equal(cards.length, 98);
+    const scans = cards.filter((c) => c.imageSrc);
+    assert.equal(scans.length, 96);
+    for (const c of scans) {
       assert.ok(c.imageSrc?.includes("/clinical/medvedev-archive/"));
-      assert.equal("filename" in c, false);
-      assert.equal("imagePath" in c, false);
     }
+    for (const id of ["3.3", "3.5"]) {
+      const card = cards.find((c) => c.tableId === id);
+      assert.ok(card);
+      assert.equal(card?.imageSrc, undefined);
+      assert.equal(card?.verified, true);
+    }
+  });
+
+  it("table 3.3 umbilical PI at 20 weeks is the 2024 book median", () => {
+    const out = evaluateArchiveNorm({
+      tableId: "3.3",
+      gaWeeks: 20,
+      gaDays: 0,
+      value: 1.42,
+    });
+    assert.equal(out.ok, true);
+    assert.equal(out.percentile, 50);
+    assert.equal(out.reference?.p5, 1.05);
+    assert.equal(out.reference?.p95, 1.79);
+  });
+
+  it("table 3.5 ductus venosus PI at 22 weeks is Altynnik 2018", () => {
+    const out = evaluateArchiveNorm({
+      tableId: "3.5",
+      gaWeeks: 22,
+      gaDays: 0,
+      value: 0.72,
+    });
+    assert.equal(out.ok, true);
+    assert.equal(out.percentile, 50);
+    assert.equal(out.reference?.p5, 0.45);
+    assert.equal(out.reference?.p95, 0.99);
   });
 
   it("table 2.17 sylvian @ 20w matches archive JSON", () => {

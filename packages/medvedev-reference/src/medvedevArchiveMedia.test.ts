@@ -20,10 +20,10 @@ describe("medvedevArchiveMedia", () => {
     assert.ok(src?.includes("medvedev-archive"));
   });
 
-  it("book stats cover all cards", () => {
+  it("book stats cover scan cards and the two 2024 tables", () => {
     const s = medvedevArchiveBookStats();
-    assert.equal(s.totalCards, 96);
+    assert.equal(s.totalCards, 98);
     const sum = Object.values(s.byStatus).reduce((a, b) => a + b, 0);
-    assert.equal(sum, 96);
+    assert.equal(sum, 98);
   });
 });

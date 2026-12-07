@@ -11,7 +11,7 @@ export const MEDVEDEV_DV_SOURCE =
   "DV · перцентили I скрининга (учебный справочник SonoGyn).";
 
 export const MEDVEDEV_DV_LATE_SOURCE =
-  "DV · перцентили II–III триместра (учебный справочник SonoGyn).";
+  "Медведев М.В., Алтынник Н.А., 2018. Ультразвуковая фетометрия / под ред. Н.А. Алтынник, 2024.";
 
 export const MEDVEDEV_MCA_SOURCE =
   "СМА PI · перцентили (учебный справочник SonoGyn).";
@@ -25,6 +25,9 @@ export const MEDVEDEV_UTA_SOURCE =
 export const MEDVEDEV_UA_RI_SOURCE =
   "Артерия пуповины RI · перцентили (учебный справочник SonoGyn).";
 
+export const ALTYNNIK_UA_PI_SOURCE =
+  "М.В. Медведев, 1996. Ультразвуковая фетометрия / под ред. Н.А. Алтынник, 2024.";
+
 export type MedvedevDopplerMarker =
   | "dvPi"
   | "uterinePiRight"
@@ -32,7 +35,8 @@ export type MedvedevDopplerMarker =
   | "uterinePiMean"
   | "mcaPi"
   | "mcaPsv"
-  | "uaRi";
+  | "uaRi"
+  | "uaPi";
 
 export type McaPsvReference = {
   median: number;
@@ -124,8 +128,10 @@ const UTA_PI_BY_WEEK: Record<number, PercentileBand> = {
   40: { p5: 0.45, p50: 0.63, p95: 0.83 },
 };
 
-/** Прил. 39 — ПИ средней мозговой артерии по неделям 20–40. */
+/** ПИ средней мозговой артерии по неделям 18–40. Недели 18–19 — Алтынник, 2024, табл. 3.4. */
 const MCA_PI_BY_WEEK: Record<number, PercentileBand> = {
+  18: { p5: 1.29, p50: 1.76, p95: 2.23 },
+  19: { p5: 1.32, p50: 1.79, p95: 2.27 },
   20: { p5: 1.36, p50: 1.83, p95: 2.31 },
   21: { p5: 1.4, p50: 1.87, p95: 2.34 },
   22: { p5: 1.44, p50: 1.91, p95: 2.37 },
@@ -153,29 +159,65 @@ const MCA_WEEKS = Object.keys(MCA_PI_BY_WEEK)
   .map(Number)
   .sort((a, b) => a - b);
 
-/** Прил. 41 — ПИ венозного протока 21–39 нед (Kessler). */
+/** Табл. 3.5 — ПИ венозного протока 16–39 нед (Медведев, Алтынник, 2018). */
 const DV_PI_LATE_BY_WEEK: Record<number, PercentileBand> = {
-  21: { p5: 0.32, p50: 0.57, p95: 0.83 },
-  22: { p5: 0.32, p50: 0.57, p95: 0.83 },
-  23: { p5: 0.32, p50: 0.57, p95: 0.83 },
-  24: { p5: 0.32, p50: 0.57, p95: 0.83 },
-  25: { p5: 0.32, p50: 0.57, p95: 0.83 },
-  26: { p5: 0.31, p50: 0.57, p95: 0.82 },
-  27: { p5: 0.31, p50: 0.56, p95: 0.82 },
+  16: { p5: 0.61, p50: 0.9, p95: 1.19 },
+  17: { p5: 0.58, p50: 0.87, p95: 1.16 },
+  18: { p5: 0.56, p50: 0.84, p95: 1.12 },
+  19: { p5: 0.54, p50: 0.81, p95: 1.08 },
+  20: { p5: 0.51, p50: 0.78, p95: 1.05 },
+  21: { p5: 0.48, p50: 0.75, p95: 1.02 },
+  22: { p5: 0.45, p50: 0.72, p95: 0.99 },
+  23: { p5: 0.42, p50: 0.69, p95: 0.96 },
+  24: { p5: 0.4, p50: 0.66, p95: 0.92 },
+  25: { p5: 0.37, p50: 0.63, p95: 0.89 },
+  26: { p5: 0.34, p50: 0.6, p95: 0.86 },
+  27: { p5: 0.31, p50: 0.57, p95: 0.83 },
   28: { p5: 0.31, p50: 0.56, p95: 0.81 },
-  29: { p5: 0.3, p50: 0.55, p95: 0.81 },
-  30: { p5: 0.29, p50: 0.54, p95: 0.8 },
-  31: { p5: 0.28, p50: 0.53, p95: 0.79 },
-  32: { p5: 0.28, p50: 0.53, p95: 0.78 },
-  33: { p5: 0.27, p50: 0.52, p95: 0.77 },
-  34: { p5: 0.26, p50: 0.51, p95: 0.76 },
-  35: { p5: 0.25, p50: 0.5, p95: 0.75 },
-  36: { p5: 0.24, p50: 0.49, p95: 0.74 },
-  37: { p5: 0.23, p50: 0.48, p95: 0.73 },
-  38: { p5: 0.22, p50: 0.46, p95: 0.72 },
-  39: { p5: 0.21, p50: 0.45, p95: 0.71 },
-  40: { p5: 0.21, p50: 0.45, p95: 0.71 },
+  29: { p5: 0.3, p50: 0.55, p95: 0.8 },
+  30: { p5: 0.29, p50: 0.54, p95: 0.79 },
+  31: { p5: 0.28, p50: 0.53, p95: 0.78 },
+  32: { p5: 0.28, p50: 0.52, p95: 0.76 },
+  33: { p5: 0.27, p50: 0.51, p95: 0.75 },
+  34: { p5: 0.26, p50: 0.5, p95: 0.74 },
+  35: { p5: 0.25, p50: 0.49, p95: 0.73 },
+  36: { p5: 0.24, p50: 0.48, p95: 0.72 },
+  37: { p5: 0.23, p50: 0.47, p95: 0.71 },
+  38: { p5: 0.22, p50: 0.46, p95: 0.7 },
+  39: { p5: 0.21, p50: 0.45, p95: 0.69 },
 };
+
+/** Табл. 3.3 — ПИ артерий пуповины, 16–39 нед (Медведев, 1996). */
+const UA_PI_BY_WEEK: Record<number, PercentileBand> = {
+  16: { p5: 1.37, p50: 1.69, p95: 2.07 },
+  17: { p5: 1.27, p50: 1.62, p95: 1.97 },
+  18: { p5: 1.17, p50: 1.55, p95: 1.93 },
+  19: { p5: 1.1, p50: 1.48, p95: 1.86 },
+  20: { p5: 1.05, p50: 1.42, p95: 1.79 },
+  21: { p5: 0.99, p50: 1.36, p95: 1.73 },
+  22: { p5: 0.94, p50: 1.3, p95: 1.66 },
+  23: { p5: 0.88, p50: 1.24, p95: 1.6 },
+  24: { p5: 0.83, p50: 1.18, p95: 1.53 },
+  25: { p5: 0.79, p50: 1.13, p95: 1.47 },
+  26: { p5: 0.76, p50: 1.1, p95: 1.44 },
+  27: { p5: 0.74, p50: 1.07, p95: 1.4 },
+  28: { p5: 0.72, p50: 1.04, p95: 1.36 },
+  29: { p5: 0.69, p50: 1.01, p95: 1.33 },
+  30: { p5: 0.67, p50: 0.98, p95: 1.29 },
+  31: { p5: 0.65, p50: 0.95, p95: 1.25 },
+  32: { p5: 0.63, p50: 0.93, p95: 1.23 },
+  33: { p5: 0.62, p50: 0.91, p95: 1.2 },
+  34: { p5: 0.61, p50: 0.89, p95: 1.17 },
+  35: { p5: 0.61, p50: 0.89, p95: 1.17 },
+  36: { p5: 0.6, p50: 0.88, p95: 1.16 },
+  37: { p5: 0.6, p50: 0.88, p95: 1.16 },
+  38: { p5: 0.59, p50: 0.87, p95: 1.15 },
+  39: { p5: 0.59, p50: 0.87, p95: 1.15 },
+};
+
+const UA_PI_WEEKS = Object.keys(UA_PI_BY_WEEK)
+  .map(Number)
+  .sort((a, b) => a - b);
 
 const DV_LATE_WEEKS = Object.keys(DV_PI_LATE_BY_WEEK)
   .map(Number)
@@ -384,6 +426,33 @@ export function listUaRiAtWeek(week: number): { marker: "uaRi"; label: string; r
   };
 }
 
+export function getUaPiReferenceBand(gaWeeksFraction: number): PercentileBand | null {
+  if (!Number.isFinite(gaWeeksFraction) || gaWeeksFraction < UA_PI_WEEKS[0] || gaWeeksFraction > UA_PI_WEEKS[UA_PI_WEEKS.length - 1]) {
+    return null;
+  }
+  if (gaWeeksFraction <= UA_PI_WEEKS[0]) return UA_PI_BY_WEEK[UA_PI_WEEKS[0]];
+  if (gaWeeksFraction >= UA_PI_WEEKS[UA_PI_WEEKS.length - 1]) {
+    return UA_PI_BY_WEEK[UA_PI_WEEKS[UA_PI_WEEKS.length - 1]];
+  }
+  for (let i = 0; i < UA_PI_WEEKS.length - 1; i += 1) {
+    const w0 = UA_PI_WEEKS[i];
+    const w1 = UA_PI_WEEKS[i + 1];
+    if (gaWeeksFraction >= w0 && gaWeeksFraction <= w1) {
+      const t = (gaWeeksFraction - w0) / (w1 - w0);
+      return lerpBand(UA_PI_BY_WEEK[w0], UA_PI_BY_WEEK[w1], t);
+    }
+  }
+  return UA_PI_BY_WEEK[UA_PI_WEEKS[UA_PI_WEEKS.length - 1]];
+}
+
+export function listUaPiAtWeek(week: number): { marker: "uaPi"; label: string; reference: PercentileBand | null } {
+  return {
+    marker: "uaPi",
+    label: "ПИ артерий пуповины",
+    reference: getUaPiReferenceBand(week),
+  };
+}
+
 export function getMcaPsvReference(gaWeeksFraction: number): McaPsvReference | null {
   if (
     !Number.isFinite(gaWeeksFraction) ||
@@ -425,7 +494,7 @@ export function listDvPiAtWeek(week: number): {
   reference: PercentileBand | { min: number; meanLow: number; meanHigh: number; max: number } | null;
   source: "40" | "41" | null;
 } {
-  if (week >= 21) {
+  if (week >= 16) {
     return {
       marker: "dvPi",
       label: "ПИ венозного протока (DV)",
@@ -494,6 +563,58 @@ function assessUaRi(
     percentile,
     flag,
     summary: `${label} ${formatPi(value)} (~${gaWeeksFraction.toFixed(1)} нед) → ~${percentile}-й перц. (${flagText}; p5 ${formatPi(reference.p5)} · p50 ${formatPi(reference.p50)} · p95 ${formatPi(reference.p95)}).`,
+  };
+}
+
+function assessUaPi(
+  value: number | undefined,
+  gaWeeksFraction: number | null | undefined,
+): MedvedevDopplerAssessment | null {
+  const marker = "uaPi" as const;
+  const label = "ПИ артерий пуповины";
+  if (value === undefined) return null;
+
+  if (gaWeeksFraction == null) {
+    return {
+      marker,
+      label,
+      value,
+      reference: null,
+      flag: "unknown",
+      summary: `${label} ${formatPi(value)}: укажите срок беременности (нед + дни).`,
+    };
+  }
+
+  const reference = getUaPiReferenceBand(gaWeeksFraction);
+  if (!reference) {
+    return {
+      marker,
+      label,
+      value,
+      reference: null,
+      flag: "out_of_range",
+      summary: `${label}: таблица для 16–39 нед (сейчас ~${gaWeeksFraction.toFixed(1)} нед).`,
+    };
+  }
+
+  const percentile = percentileFromMedvedevBand(value, reference);
+  const flag: MedvedevDopplerAssessment["flag"] =
+    percentile <= 5 ? "low" : percentile >= 95 ? "high" : "normal";
+  const flagText =
+    flag === "high"
+      ? "выше 95-го перцентиля"
+      : flag === "low"
+        ? "ниже 5-го перцентиля"
+        : "в пределах нормы";
+
+  return {
+    marker,
+    label,
+    value,
+    reference,
+    percentile,
+    flag,
+    summary: `${label} ${formatPi(value)} (~${gaWeeksFraction.toFixed(1)} нед) → ~${percentile}-й перц. (${flagText}; p5 ${formatPi(reference.p5)} · p50 ${formatPi(reference.p50)} · p95 ${formatPi(reference.p95)}). ${ALTYNNIK_UA_PI_SOURCE}`,
   };
 }
 
@@ -574,7 +695,7 @@ function assessMcaPi(
       value,
       reference: null,
       flag: "out_of_range",
-      summary: `${label}: таблица Прил. 39 для 20–40 нед (сейчас ~${gaWeeksFraction.toFixed(1)} нед).`,
+      summary: `${label}: таблица для 18–40 нед (сейчас ~${gaWeeksFraction.toFixed(1)} нед).`,
     };
   }
 
@@ -685,7 +806,7 @@ function assessDvPiLate(
       value,
       reference: null,
       flag: "out_of_range",
-      summary: `${label}: таблица Прил. 41 для 21–40 нед (сейчас ~${gaWeeksFraction.toFixed(1)} нед).`,
+      summary: `${label}: таблица для 16–39 нед (сейчас ~${gaWeeksFraction.toFixed(1)} нед).`,
     };
   }
 
@@ -716,7 +837,7 @@ function assessDvPi(
   gaWeeksFraction: number | null | undefined,
 ): MedvedevDopplerAssessment | null {
   if (value === undefined) return null;
-  if (gaWeeksFraction != null && gaWeeksFraction >= 21) {
+  if (gaWeeksFraction != null && gaWeeksFraction >= 16) {
     return assessDvPiLate(value, gaWeeksFraction);
   }
   if (gaDaysTotal != null) {
@@ -724,18 +845,18 @@ function assessDvPi(
     if (week >= 11 && week <= 14) {
       return assessDvPiFirstTrimester(value, gaDaysTotal);
     }
-    if (gaWeeksFraction != null && gaWeeksFraction >= 21) {
+    if (gaWeeksFraction != null && gaWeeksFraction >= 16) {
       return assessDvPiLate(value, gaWeeksFraction);
     }
   }
-  if (gaWeeksFraction != null && gaWeeksFraction < 21) {
+  if (gaWeeksFraction != null && gaWeeksFraction < 16) {
     return {
       marker: "dvPi",
       label: "ПИ венозного протока (DV)",
       value,
       reference: null,
       flag: "out_of_range",
-      summary: `ПИ DV: для ${gaWeeksFraction.toFixed(1)} нед используйте Прил. 41 (с 21 нед) или I скрининг 11–14 (Прил. 40).`,
+      summary: `ПИ DV: для ${gaWeeksFraction.toFixed(1)} нед таблица II–III триместра начинается с 16 нед, I скрининг — 11–14 нед.`,
     };
   }
   return assessDvPiFirstTrimester(value, gaDaysTotal);
@@ -798,6 +919,7 @@ export type MedvedevDopplerInput = {
   mcaPi?: number;
   mcaPsv?: number;
   uaRi?: number;
+  uaPi?: number;
 };
 
 export function assessMedvedevDoppler(input: MedvedevDopplerInput): MedvedevDopplerAssessment[] {
@@ -833,6 +955,9 @@ export function assessMedvedevDoppler(input: MedvedevDopplerInput): MedvedevDopp
 
   const uaRi = assessUaRi(input.uaRi, gaWeeksFraction);
   if (uaRi) rows.push(uaRi);
+
+  const uaPi = assessUaPi(input.uaPi, gaWeeksFraction);
+  if (uaPi) rows.push(uaPi);
 
   return rows;
 }

@@ -93,6 +93,8 @@ import t88 from "../data/archive-tables/table-A-6.json";
 import t89 from "../data/archive-tables/table-A-7.json";
 import t90 from "../data/archive-tables/table-A-8.json";
 import t91 from "../data/archive-tables/table-A-9.json";
+import t92 from "../data/archive-tables/table-3-3.json";
+import t93 from "../data/archive-tables/table-3-5.json";
 
 import type { ArchiveTableDocument } from "./archiveTableTypes";
 
@@ -189,6 +191,8 @@ export const ARCHIVE_TABLES_BY_ID: Record<string, ArchiveTableDocument> = {
   "A.7": t89,
   "A.8": t90,
   "A.9": t91,
+  "3.3": t92,
+  "3.5": t93,
 };
 
 export const ARCHIVE_TABLE_IDS = Object.keys(ARCHIVE_TABLES_BY_ID);

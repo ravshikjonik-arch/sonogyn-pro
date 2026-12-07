@@ -3,7 +3,10 @@ import { describe, it } from "node:test";
 
 import {
   assessMedvedevDoppler,
+  getDvPiLateReferenceBand,
   getDvPiReference,
+  getMcaPiReferenceBand,
+  getUaPiReferenceBand,
   getUterinePiReferenceBand,
 } from "./medvedevDoppler";
 
@@ -41,6 +44,25 @@ describe("medvedevDoppler", () => {
     const psv = rows.find((r) => r.marker === "mcaPsv");
     assert.equal(psv?.flag, "high");
     assert.ok(psv?.mom != null && psv.mom > 1.5);
+  });
+
+  it("reads umbilical PI at 20 weeks from the 2024 table", () => {
+    const band = getUaPiReferenceBand(20);
+    assert.equal(band?.p50, 1.42);
+    const rows = assessMedvedevDoppler({ gaDaysTotal: 20 * 7, uaPi: 1.79 });
+    const ua = rows.find((r) => r.marker === "uaPi");
+    assert.equal(ua?.flag, "high");
+  });
+
+  it("reads ductus venosus PI at 22 weeks from Altynnik 2018", () => {
+    const band = getDvPiLateReferenceBand(22);
+    assert.equal(band?.p50, 0.72);
+    assert.equal(band?.p5, 0.45);
+  });
+
+  it("includes MCA PI at 18 weeks", () => {
+    const band = getMcaPiReferenceBand(18);
+    assert.equal(band?.p50, 1.76);
   });
 
   it("accepts normal MCA PSV at 30 weeks (Прил. 38)", () => {

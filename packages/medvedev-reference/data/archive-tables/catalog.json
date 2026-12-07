@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceBook": "Медведев М.В. Основы ультразвуковой фетометрии, 2016",
-  "totalCards": 96,
+  "sourceBook": "Медведев М.В. Основы ультразвуковой фетометрии, 2016. Дополнение: Ультразвуковая фетометрия / под ред. Н.А. Алтынник, 2024, табл. 3.3 и 3.5.",
+  "totalCards": 98,
   "cards": [
     {
       "cardIndex": 1,
@@ -114,7 +114,8 @@
       "tableType": "percentile_by_ga",
       "extractionStatus": "extracted",
       "dataFile": "table-2-66.json",
-      "verified": false
+      "verified": true,
+      "verificationSource": "Ультразвуковая фетометрия / под ред. Н.А. Алтынник. М., 2024"
     },
     {
       "cardIndex": 10,
@@ -1193,12 +1194,34 @@
       "extractionStatus": "extracted",
       "dataFile": "table-2-45.json",
       "verified": false
+    },
+    {
+      "cardIndex": 97,
+      "tableId": "3.3",
+      "titleRu": "Пульсационный индекс артерий пуповины во II и III триместрах",
+      "clinicalBlock": "doppler_late",
+      "tableType": "percentile_by_ga",
+      "extractionStatus": "extracted",
+      "dataFile": "table-3-3.json",
+      "verified": true,
+      "verificationSource": "Ультразвуковая фетометрия / под ред. Н.А. Алтынник. М., 2024"
+    },
+    {
+      "cardIndex": 98,
+      "tableId": "3.5",
+      "titleRu": "Пульсационный индекс венозного протока во II и III триместрах",
+      "clinicalBlock": "doppler_late",
+      "tableType": "percentile_by_ga",
+      "extractionStatus": "extracted",
+      "dataFile": "table-3-5.json",
+      "verified": true,
+      "verificationSource": "Ультразвуковая фетометрия / под ред. Н.А. Алтынник. М., 2024"
     }
   ],
   "stats": {
-    "extractedCards": 96,
+    "extractedCards": 98,
     "pendingCards": 0,
-    "tableJsonCount": 92,
+    "tableJsonCount": 94,
     "updatedAt": "2026-10-22T13:35:43.351Z"
   }
 }
