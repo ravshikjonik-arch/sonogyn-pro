@@ -158,7 +158,7 @@ export function analyzeFirst(input: FirstTrimesterInput): AssistantOutput {
   const missingQuestions: string[] = [];
   if (!input.crlMm) missingQuestions.push("Введите КТР.");
   if (typeof input.ntMm !== "number") missingQuestions.push("Введите ТВП по FMF.");
-  if (!input.nasalBone) missingQuestions.push("Уточните наличие носовой кости.");
+  if (!input.nasalBone) missingQuestions.push("Уточните наличие носовых костей.");
   if (!input.dvFlow || input.dvFlow === "unknown") missingQuestions.push("Уточните допплер венозного протока.");
   const alerts: string[] = [];
   const hypotheses: string[] = [];
@@ -223,10 +223,10 @@ export function analyzeFirst(input: FirstTrimesterInput): AssistantOutput {
     alerts.push("⚠️ ТВП увеличено (≥3,5 мм)");
   }
   if (input.nasalBone === "not_seen" || nbMarker?.flag === "low") {
-    alerts.push("⚠️ Носовая кость не визуализируется или ниже 5-го перцентиля");
+    alerts.push("⚠️ Носовые кости не визуализируются или ниже 5-го перцентиля");
   }
   if (nbMarker?.flag === "high" && input.nasalBoneLengthMm !== undefined) {
-    alerts.push(`⚠️ Длина носовой кости выше 95-го перцентиля (~${nbMarker.percentile ?? ">95"}-й)`);
+    alerts.push(`⚠️ Длина носовых костей выше 95-го перцентиля (~${nbMarker.percentile ?? ">95"}-й)`);
   }
   if (ivMarker?.flag === "high") {
     alerts.push(`⚠️ IV желудочек выше 95-го перцентиля (~${ivMarker.percentile ?? ">95"}-й)`);
@@ -333,7 +333,7 @@ export function analyzeSecondThird(input: SecondThirdInput, trimester: "second" 
   if (input.nasalBoneSeen === false) alerts.push("⚠️ Носовые кости не визуализируются");
   const nbLengthMarker = medvedevBiometry.find((m) => m.marker === "nasalBoneLength");
   if (nbLengthMarker?.flag === "low") {
-    alerts.push(`⚠️ Длина носовой кости ниже 5-го перцентиля (~${nbLengthMarker.percentile ?? "<5"}-й, Прил. 12)`);
+    alerts.push(`⚠️ Длина носовых костей ниже 5-го перцентиля (~${nbLengthMarker.percentile ?? "<5"}-й, Прил. 12)`);
   }
   const cspMarker = medvedevBiometry.find((m) => m.marker === "csp");
   if (cspMarker?.flag === "high") {

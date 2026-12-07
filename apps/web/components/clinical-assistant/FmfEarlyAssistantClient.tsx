@@ -156,7 +156,7 @@ const FIRST_CHECKLIST = [
   "Срединный сагиттальный срез, нейтральное положение головы",
   "Плод 70–80% экрана, увеличение (zoom) для ТВП",
   "ТВП — строго по FMF (максимум, не среднее)",
-  "Носовая кость + допплер DV и TR по протоколу",
+  "Носовые кости + допплер DV и TR по протоколу",
   "КТР для датировки, затем расчёт комбинированного риска",
 ];
 
@@ -839,7 +839,7 @@ function FirstForm({
         </FieldBlock>
       </div>
 
-      <FieldGroup label="Носовая кость">
+      <FieldGroup label="Носовые кости">
         <Chip
           label="Визуализируется"
           selected={first.nasalBone === "seen" || first.nasalBoneCategory === "present"}
@@ -859,7 +859,7 @@ function FirstForm({
       </FieldGroup>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <FieldBlock label="Длина носовой кости (ДНК), мм · I трим. (опц.)">
+        <FieldBlock label="Длина носовых костей (ДНК), мм · I трим. (опц.)">
           <Input
             inputMode="decimal"
             placeholder="для перцентиля FMF"

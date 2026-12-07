@@ -8,7 +8,7 @@
   "gaAxisNote": "Диапазон КТР в мм, не календарная дата",
   "parameter": {
     "id": "nasalBoneLength",
-    "labelRu": "Длина носовой кости",
+    "labelRu": "Длина носовых костей",
     "unit": "mm"
   },
   "rows": [

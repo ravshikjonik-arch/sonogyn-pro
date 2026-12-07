@@ -23,7 +23,7 @@ export type EarlyInput = {
 export type FirstTrimesterInput = {
   crlMm?: number;
   ntMm?: number;
-  /** Длина носовой кости, мм — для перцентиля I скрининга. */
+  /** Длина носовых костей, мм — для перцентиля I скрининга. */
   nasalBoneLengthMm?: number;
   /** Передне-задний размер IV желудочка, мм — Прил. 11. */
   ivVentricleMm?: number;

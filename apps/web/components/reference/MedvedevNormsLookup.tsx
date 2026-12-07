@@ -56,7 +56,7 @@ const ANATOMY_OPTIONS = [
   { id: "cerebellumAp", label: "ПЗР мозжечка", unit: "мм", group: "brain" as const },
   { id: "sylvianDepth", label: "Сильвиева борозда", unit: "мм", group: "brain" as const },
   { id: "cerebellarAngle", label: "Угол ствол–мозжечок", unit: "°", group: "brain" as const },
-  { id: "nasalBoneLength", label: "Длина кости носа", unit: "мм", group: "face" as const },
+  { id: "nasalBoneLength", label: "Длина носовых костей", unit: "мм", group: "face" as const },
 ];
 
 function formatBandValue(value: number, unit: string): string {

@@ -135,7 +135,7 @@ const MARKER_LABELS: Record<MedvedevAnatomyMarker, string> = {
   sylvianDepth: "Глубина сильвиевой борозды",
   cerebellarAngle: "Угол ствол–мозжечок",
   csp: "Ширина ППП",
-  nasalBoneLength: "Длина кости носа (II трим.)",
+  nasalBoneLength: "Длина носовых костей (II трим.)",
 };
 
 const MARKER_UNITS: Record<MedvedevAnatomyMarker, string> = {
@@ -193,7 +193,7 @@ export const SECOND_TRIMESTER_SLICE_CHECKLIST: SecondTrimesterSliceItem[] = [
     id: "face-profile",
     block: "Лицо",
     slice: "Срединный профиль",
-    structures: ["носовая кость", "верхняя/нижняя челюсть", "губы"],
+    structures: ["носовые кости", "верхняя/нижняя челюсть", "губы"],
     markers: ["nasalBoneLength"],
     appendix: "12",
   },

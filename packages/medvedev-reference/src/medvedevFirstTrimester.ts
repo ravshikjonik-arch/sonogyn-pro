@@ -97,7 +97,7 @@ const CRL_ROWS: CrlRow[] = [
 
 const MARKER_LABELS: Record<MedvedevFirstMarker, string> = {
   nt: "ТВП (NT)",
-  nasalBone: "Длина носовой кости (ДНК)",
+  nasalBone: "Длина носовых костей (ДНК)",
   ivVentricle: "IV желудочек (ПЗР)",
 };
 
@@ -258,9 +258,9 @@ export function assessFirstTrimesterMedvedev(input: FirstTrimesterMedvedevInput)
 
   if (nasalBone === "not_seen" && nb.reference) {
     nb.flag = "high";
-    nb.summary = `Носовая кость не визуализируется (маркер риска). Ожидаемая ДНК при КТР ${formatMm(crlMm ?? 0)} мм: ${formatBandRef(nb.reference)}.`;
+    nb.summary = `Носовые кости не визуализируются (маркер риска). Ожидаемая ДНК при КТР ${formatMm(crlMm ?? 0)} мм: ${formatBandRef(nb.reference)}.`;
   } else if (nasalBone === "seen" && nasalBoneLengthMm === undefined && nb.reference) {
-    nb.summary = `Носовая кость визуализируется. Для перцентиля введите длину (мм). Норма: ${formatBandRef(nb.reference)}.`;
+    nb.summary = `Носовые кости визуализируются. Для перцентиля введите длину (мм). Норма: ${formatBandRef(nb.reference)}.`;
   }
 
   return [nt, nb, iv];
@@ -271,7 +271,7 @@ export function formatMedvedevMarkerForProtocol(item: MedvedevMarkerAssessment):
     return `- ${item.label}: ${formatMm(item.valueMm)} мм (~${item.percentile}-й перц.)`;
   }
   if (item.reference && item.marker === "nasalBone") {
-    return `- ${item.label}: ${item.summary.replace(/^Длина носовой кости \(ДНК\): /, "")}`;
+    return `- ${item.label}: ${item.summary.replace(/^Длина носовых костей \(ДНК\): /, "")}`;
   }
   return `- ${item.summary}`;
 }

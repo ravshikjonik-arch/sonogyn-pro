@@ -23,7 +23,7 @@ export const MEDVEDEV_TEACH_BY_MARKER: Record<string, MedvedevTeachCard> = {
     referenceTopicId: "nt",
   },
   nasalBone: {
-    title: "Носовая кость",
+    title: "Носовые кости",
     howToMeasure: "Срединный профиль, обе кортикальные линии. I трим.: длина ДНК; II трим.: Прил. 12.",
     clinicalMeaning: "Отсутствие или гипоплазия — маркер риска (трисомии, особенно 21).",
     redFlags: ["Не визуализируется", "Длина <5-го перцентиля"],

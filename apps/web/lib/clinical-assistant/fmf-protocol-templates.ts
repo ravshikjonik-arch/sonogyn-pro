@@ -244,7 +244,7 @@ export function buildYakubovSecondThirdProtocol(
     `Лицевые структуры: профиль – ${bo(undefined)}`,
     `Носовые кости – ${presentProtocolText(input.nasalBoneSeen)}`,
     ...(input.nasalBoneLengthMm != null
-      ? [`Длина носовой кости (НК), мм – ${formatProtocolField(input.nasalBoneLengthMm, " мм")}`]
+      ? [`Длина носовых костей (НК), мм – ${formatProtocolField(input.nasalBoneLengthMm, " мм")}`]
       : []),
     `Толщина преназальной ткани – ${formatProtocolField(input.prenasalThicknessMm, " мм")}`,
     `Соотношение ТПТ/ДНК – ${formatProtocolField(input.tptNbRatio)}`,
