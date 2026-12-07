@@ -146,9 +146,7 @@ export function ClinicalBrainClient() {
     {
       role: "brain",
       text:
-        "Клинический ассистент: движки + единая шина знаний (FMF, FIGO…).\n" +
-        "При книгах на сервере запросы идут через защищённый мозг (короткие цитаты, без PDF). «+ Evidence» — сначала КР Минздрава РФ, затем PubMed и реестр.\n" +
-        "Полный EBM-кабинет: /tools/refs/evidence-assistant",
+        "Спросите про КТР, NT, миома или FIGO. Калькулятор посчитает сам. Источник, если он есть, будет под ответом.",
     },
   ]);
 
@@ -262,7 +260,7 @@ export function ClinicalBrainClient() {
         <div>
           <p style={{ margin: 0, fontWeight: 800, fontSize: 15 }}>ИИ-ассистент платформы</p>
           <p style={{ margin: 0, fontSize: 11.5, color: "var(--clinical-foreground-muted, #8a94a6)" }}>
-            движки считают · пороги из базы знаний с цитатами · решение за врачом
+            Расчёт делает калькулятор. Источник рядом с ответом. Решение за вами.
           </p>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-end" }}>
