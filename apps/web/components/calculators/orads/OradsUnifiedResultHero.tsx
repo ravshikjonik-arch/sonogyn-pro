@@ -1,7 +1,8 @@
 "use client";
 
 import type { OradsUs2022Result } from "@repo/orads-us/pro";
-import { cdssOradsCategoryBandLabel, CDSS_SHORT_DISCLAIMER } from "@repo/clinical-tools";
+import { cdssOradsCategoryBandLabel, CDSS_SHORT_DISCLAIMER, oradsProtocolSentence } from "@repo/clinical-tools";
+import { CopyProtocolButton } from "@/components/clinical/CopyProtocolButton";
 import { chapterToneClasses } from "@/lib/orads-pro";
 import { cn } from "@/lib/utils/cn";
 
@@ -84,6 +85,8 @@ export function OradsUnifiedResultHero({ result, className }: Props) {
           {result.warning}
         </p>
       ) : null}
+
+      {cat !== null ? <CopyProtocolButton text={oradsProtocolSentence(cat, result.risk)} /> : null}
 
       <p className="mt-4 text-xs leading-relaxed text-[var(--clinical-foreground)]" data-e2e-clinical-disclaimer>
         {CDSS_SHORT_DISCLAIMER}

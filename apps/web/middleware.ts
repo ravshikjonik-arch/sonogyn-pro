@@ -18,6 +18,7 @@ import {
   CUSTOM_DOMAIN_CANONICAL_ORIGIN,
   customDomainCorsOrigin,
   isSonogynCustomDomainHost,
+  shouldNoindexHost,
 } from "@/lib/shell/custom-domain";
 import { proxyCustomDomainDocument } from "@/lib/shell/custom-domain-proxy";
 
@@ -128,11 +129,11 @@ function redirectWithSessionCookies(request: NextRequest, response: NextResponse
   response.cookies.getAll().forEach((cookie) => {
     redirectResponse.cookies.set(cookie);
   });
-  applySecurityHeaders(redirectResponse);
+  applySecurityHeaders(redirectResponse, request.headers.get("host"));
   return redirectResponse;
 }
 
-function applySecurityHeaders(response: NextResponse): void {
+function applySecurityHeaders(response: NextResponse, host?: string | null): void {
   // Базовые заголовки и CSP централизованно заданы в next.config.ts (headers()).
   // Здесь дублируем минимум для middleware-ответов (redirect/429/403), где конфиг
   // не всегда применяется. Значения согласованы с next.config (X-Frame-Options: DENY).
@@ -141,6 +142,9 @@ function applySecurityHeaders(response: NextResponse): void {
   response.headers.set("X-Frame-Options", "DENY");
   if (process.env.NODE_ENV === "production") {
     response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+  }
+  if (shouldNoindexHost(host)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 }
 
@@ -165,11 +169,26 @@ function allowCrossOriginDocumentRead(response: NextResponse): void {
 
 export default async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const host = request.headers.get("host");
+
+  if (shouldNoindexHost(host) && (pathname === "/robots.txt" || pathname === "/sitemap.xml")) {
+    const isSitemap = pathname === "/sitemap.xml";
+    const body = isSitemap
+      ? `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`
+      : "User-agent: *\nDisallow: /\n";
+    return new NextResponse(body, {
+      headers: {
+        "Content-Type": isSitemap ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
 
   // Book scans / PDF / atlas galleries — not for end users (engines stay internal).
   if (isCopyrightLockedAsset(pathname)) {
     const blocked = new NextResponse("Not Found", { status: 404 });
-    applySecurityHeaders(blocked);
+    applySecurityHeaders(blocked, request.headers.get("host"));
     return blocked;
   }
   if (isCopyrightLockedRoute(pathname)) {
@@ -177,7 +196,7 @@ export default async function middleware(request: NextRequest) {
     url.pathname = COPYRIGHT_SAFE_LANDING;
     url.search = "";
     const redirect = NextResponse.redirect(url);
-    applySecurityHeaders(redirect);
+    applySecurityHeaders(redirect, request.headers.get("host"));
     return redirect;
   }
 
@@ -190,7 +209,7 @@ export default async function middleware(request: NextRequest) {
     const preflight = new NextResponse(null, { status: origin ? 204 : 403 });
     preflight.headers.set("Vary", "Origin");
     if (!origin) {
-      applySecurityHeaders(preflight);
+      applySecurityHeaders(preflight, request.headers.get("host"));
       return preflight;
     }
     preflight.headers.set("Access-Control-Allow-Origin", origin);
@@ -201,13 +220,13 @@ export default async function middleware(request: NextRequest) {
         "RSC, Next-Router-Prefetch, Next-Router-State-Tree, Next-Url, Accept",
     );
     preflight.headers.set("Access-Control-Max-Age", "86400");
-    applySecurityHeaders(preflight);
+    applySecurityHeaders(preflight, request.headers.get("host"));
     return preflight;
   }
 
   const proxied = await proxyCustomDomainDocument(request);
   if (proxied) {
-    applySecurityHeaders(proxied);
+    applySecurityHeaders(proxied, request.headers.get("host"));
     return proxied;
   }
 
@@ -220,7 +239,7 @@ export default async function middleware(request: NextRequest) {
       if (corsHeaders) {
         for (const [k, v] of Object.entries(corsHeaders)) preflight.headers.set(k, v);
       }
-      applySecurityHeaders(preflight);
+      applySecurityHeaders(preflight, request.headers.get("host"));
       return preflight;
     }
 
@@ -231,7 +250,7 @@ export default async function middleware(request: NextRequest) {
         pathname.startsWith("/api/e2e")
       ) {
         const res = NextResponse.json({ error: "Not found" }, { status: 404 });
-        applySecurityHeaders(res);
+        applySecurityHeaders(res, request.headers.get("host"));
         applyCorsHeaders(res, corsHeaders);
         return res;
       }
@@ -252,7 +271,7 @@ export default async function middleware(request: NextRequest) {
           { error: "Слишком много запросов. Подождите минуту.", retryAfterSec: rl.retryAfterSec },
           { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } },
         );
-        applySecurityHeaders(res);
+        applySecurityHeaders(res, request.headers.get("host"));
         applyCorsHeaders(res, corsHeaders);
         return res;
       }
@@ -260,7 +279,7 @@ export default async function middleware(request: NextRequest) {
 
     if (shouldBlockSuspiciousApiBot(request)) {
       const res = NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      applySecurityHeaders(res);
+      applySecurityHeaders(res, request.headers.get("host"));
       applyCorsHeaders(res, corsHeaders);
       return res;
     }
@@ -270,7 +289,7 @@ export default async function middleware(request: NextRequest) {
     }));
     response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
     response.headers.set("Pragma", "no-cache");
-    applySecurityHeaders(response);
+    applySecurityHeaders(response, request.headers.get("host"));
     applyCorsHeaders(response, corsHeaders);
     return response;
   }
@@ -287,7 +306,7 @@ export default async function middleware(request: NextRequest) {
   // avoids a 8–10s TTFB and a stalled chunked body on the custom domain.
   if (skipAuthRoundTrip) {
     const response = NextResponse.next({ request });
-    applySecurityHeaders(response);
+    applySecurityHeaders(response, request.headers.get("host"));
     allowCrossOriginDocumentRead(response);
     if (
       process.env.VERCEL === "1" &&
@@ -302,7 +321,7 @@ export default async function middleware(request: NextRequest) {
   }
 
   const { supabase, response } = await updateSession(request);
-  applySecurityHeaders(response);
+  applySecurityHeaders(response, request.headers.get("host"));
 
   if (pathname === "/verify-phone") {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");

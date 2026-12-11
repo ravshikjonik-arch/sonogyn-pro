@@ -1,5 +1,12 @@
 const CUSTOM_DOMAIN_SUFFIXES = ["sonogyn-pro.ru"] as const;
 
+/** Технический адрес (превью Vercel и прочие хосты) не должен попадать в поиск. */
+export function shouldNoindexHost(hostHeader: string | null | undefined): boolean {
+  const host = hostHeader?.split(":")[0]?.toLowerCase() ?? "";
+  if (!host || host === "localhost" || host === "127.0.0.1" || host.endsWith(".local")) return false;
+  return !isSonogynCustomDomainHost(host);
+}
+
 export function isSonogynCustomDomainHost(hostHeader: string | null): boolean {
   const host = hostHeader?.split(":")[0]?.toLowerCase() ?? "";
   if (!host) return false;
