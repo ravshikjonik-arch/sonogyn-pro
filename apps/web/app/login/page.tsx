@@ -19,7 +19,7 @@ import { postForgotPassword, postMfaVerifyLogin, postPhoneSendOtp, postPhoneVeri
 import { CAPTCHA_FAILURE_THRESHOLD } from "@/lib/auth/auth-attempts";
 import { markSessionAnchorNow } from "@/lib/security/session-anchor";
 import { parseRegistrationMethod, readTelegramBotDisplayName, type AuthRegistrationMethod } from "@/lib/auth/registration-methods";
-import { isAuthEmailOnlyClient } from "@/lib/auth/auth-methods-config";
+import { isAuthEmailOnlyClient } from "@/lib/auth/auth-methods-public";
 import { AUTH_OTP_DIGITS, normalizeOtpInput } from "@/lib/auth/otp-digits";
 import { isPilotClosedAccessClient, isPilotTelegramPrimary, PILOT_AUTH_SUBTITLE } from "@/lib/auth/auth-pilot-config";
 import { isFullOpenAccessEnabledClient } from "@/lib/auth/guest-demo-account";

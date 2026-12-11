@@ -12,7 +12,7 @@ import {
   REGISTRATION_METHOD_LABELS,
   type AuthRegistrationMethod,
 } from "@/lib/auth/registration-methods";
-import { isAuthEmailOnlyClient } from "@/lib/auth/auth-methods-config";
+import { isAuthEmailOnlyClient } from "@/lib/auth/auth-methods-public";
 import { isPilotClosedAccessClient } from "@/lib/auth/auth-pilot-config";
 
 type AuthScreenShellProps = {
