@@ -160,6 +160,7 @@ export function OradsAcrWizardExperience({
           <div className="space-y-6">
             <OradsAcrResultBadge result={view.result} romLabel={locale.t("orads.wizard.rom_label")} />
             <CopyProtocolButton
+              mode="text"
               text={oradsProtocolSentence(
                 view.result.categoryNumber,
                 view.result.riskPercent,
@@ -237,6 +238,20 @@ export function OradsAcrWizardExperience({
       </main>
 
       <footer className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 mt-auto border-t border-[var(--clinical-border)] bg-[var(--clinical-canvas)]/95 p-3 backdrop-blur-sm lg:bottom-0">
+        {view.kind === "result" ? (
+          <div className="mx-auto mb-2 max-w-lg">
+            <CopyProtocolButton
+              mode="button"
+              text={oradsProtocolSentence(
+                view.result.categoryNumber,
+                view.result.riskPercent,
+                nav.pathSummary.some((line) => /экстраовар/i.test(line))
+                  ? "Образование"
+                  : "Образование яичника",
+              )}
+            />
+          </div>
+        ) : null}
         <div
           className={cn(
             "mx-auto grid max-w-lg gap-2",
