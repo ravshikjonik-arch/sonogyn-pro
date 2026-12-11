@@ -24,9 +24,16 @@ import { isFullDiagnosticsAllowed } from "@/lib/security/diagnostics-access";
 
 export const runtime = "nodejs";
 
-/** Публичная диагностика auth (без секретов). */
+/**
+ * Снаружи — только «вход жив».
+ * Карта SMS, оплаты, почты и имя бота доступны лишь с внутренним заголовком
+ * (локально или x-sonogyn-internal-secret).
+ */
 export async function GET(req: Request) {
-  const full = isFullDiagnosticsAllowed(req);
+  if (!isFullDiagnosticsAllowed(req)) {
+    return NextResponse.json({ ok: true });
+  }
+
   const appOrigin = resolveAppOrigin(req);
   const emailRedirectTo = resolveEmailConfirmRedirect(req, "/app");
 
@@ -90,24 +97,6 @@ export async function GET(req: Request) {
     notes.push(
       `SMS.ru: низкий дневной лимит ${smsRuLimit.used}/${smsRuLimit.total}. Для продакшена поднимите до 100–500 в настройках кабинета.`,
     );
-  }
-
-  if (!full) {
-    return NextResponse.json({
-      ok: issues.length === 0,
-      issueCount: issues.length,
-      telegramBotUsername: readTelegramBotUsername(),
-      features: {
-        authEmailOnly: isAuthEmailOnly(),
-        emailAutoConfirm: shouldAutoConfirmEmail(),
-        smtpConfigured: isSmtpConfigured(),
-        smsReady: customSms && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
-        smsDailyLimit: smsRuLimit?.total ?? null,
-        smsDailyUsed: smsRuLimit?.used ?? null,
-        smsDailyRemaining: smsRuLimit?.remaining ?? null,
-        yookassaConfigured: isYooKassaConfigured(),
-      },
-    });
   }
 
   return NextResponse.json({

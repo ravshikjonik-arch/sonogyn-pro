@@ -32,8 +32,10 @@ for (const path of pages) {
 
 try {
   const { status, json } = await fetchJson("/api/auth/status");
-  if (status !== 200 || !json) {
+  if (status !== 200 || !json?.ok) {
     console.log(`✗ /api/auth/status → HTTP ${status}`);
+  } else if (!json.features) {
+    console.log("✓ /api/auth/status → ok, подробности снаружи скрыты");
   } else {
     console.log(`✓ /api/auth/status → appOrigin=${json.appOrigin}`);
     console.log(`  smsProvider=${json.features?.smsProvider ?? "?"} customSms=${json.features?.customSmsAuth}`);

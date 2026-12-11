@@ -121,8 +121,13 @@ for (const pathname of EDUCATION_PILOT_PATHS) {
   else fail(`GET ${pathname}`, `HTTP ${page.status}, ожидали 200 или redirect`);
 }
 
-const authStatus = await request("GET", "/api/auth/status");
-if (authStatus.status === 200) {
+const authHeaders = {};
+const authSecret = process.env.SONOGYN_AUTH_INTERNAL_SECRET?.trim() || loadEnv().SONOGYN_AUTH_INTERNAL_SECRET?.trim();
+if (authSecret) authHeaders["x-sonogyn-internal-secret"] = authSecret;
+const authStatus = await request("GET", "/api/auth/status", { headers: authHeaders });
+if (authStatus.status === 200 && authStatus.json?.ok === true && !authStatus.json?.features) {
+  ok("/api/auth/status → 200, подробности снаружи скрыты");
+} else if (authStatus.status === 200) {
   ok("/api/auth/status → 200");
   const f = authStatus.json?.features ?? {};
   const issues = authStatus.json?.issues ?? [];
@@ -131,14 +136,14 @@ if (authStatus.status === 200) {
   if (f.authEmailOnly) ok("Auth pilot: email-only (SMS/Telegram/Яндекс скрыты)");
   else if (f.smsReady) ok("SMS auth готов на prod (smsReady=true)");
   else if (f.customSmsAuth && f.smsProvider)
-    warn("SMS auth", `провайдер ${f.smsProvider}, но smsReady=false — нужен SUPABASE_SERVICE_ROLE_KEY`);
+    warn("SMS auth", `провайдер ${f.smsProvider}, но smsReady=false — нужен ключ сервера`);
   else if (smsIssueLines.length)
     warn("SMS auth", smsIssueLines.join("; "));
-  else warn("SMS auth", "smsReady=false — проверь SMSRU_API_ID + redeploy Production");
+  else warn("SMS auth", "smsReady=false — проверьте SMS на сервере и повторите выкладку");
 
   if (f.emailAutoConfirm)
     warn("emailAutoConfirm", "true на prod — пользователи входят без письма; для пилота нужно false");
-  else if (f.authEmailOnly) ok("Email confirm: письмо Mail.ru перед входом (autoConfirm=false)");
+  else if (f.authEmailOnly) ok("Email confirm: письмо перед входом (autoConfirm=false)");
 } else {
   fail("/api/auth/status", `HTTP ${authStatus.status}`);
 }

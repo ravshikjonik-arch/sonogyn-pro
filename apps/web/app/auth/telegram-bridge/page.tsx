@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useState } from "react";
 
 import { TelegramLoginButton } from "@/components/auth/TelegramLoginButton";
+import { readTelegramBotDisplayName } from "@/lib/auth/registration-methods";
 import { AuthMessage } from "@/components/auth/AuthScreenShell";
 
 function TelegramBridgeInner() {
@@ -47,7 +48,7 @@ function TelegramBridgeInner() {
     [redirect, router],
   );
 
-  const botUsername = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "";
+  const botUsername = readTelegramBotDisplayName().replace(/^@/, "");
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--clinical-canvas)] px-4 py-12">

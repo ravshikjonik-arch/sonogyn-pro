@@ -32,9 +32,7 @@ export function PdfSourcePanel({ nosology }: { nosology: Nosology }) {
         </div>
       ) : (
         <p className="mt-3 rounded-lg bg-[var(--clinical-muted)] p-3 text-xs text-[var(--clinical-foreground-muted)]">
-          PDF-книга не подключена. Задайте <code className="text-[10px]">NEXT_PUBLIC_NOSOLOGY_PDF_URL</code> в
-          `.env.local` или импортируйте файл в `public/books/`. Индексация страниц будет доступна в следующем
-          обновлении.
+          PDF-книга на этой странице пока не подключена.
         </p>
       )}
 

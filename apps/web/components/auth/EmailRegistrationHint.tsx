@@ -9,6 +9,10 @@ export function EmailRegistrationHint() {
   const [autoConfirm, setAutoConfirm] = useState<boolean | null>(null);
 
   useEffect(() => {
+    if (process.env.NODE_ENV === "production") {
+      setAutoConfirm(false);
+      return;
+    }
     void fetch("/api/auth/status", { cache: "no-store" })
       .then((r) => r.json())
       .then((json: { features?: AuthFeatures }) => setAutoConfirm(Boolean(json.features?.emailAutoConfirm)))

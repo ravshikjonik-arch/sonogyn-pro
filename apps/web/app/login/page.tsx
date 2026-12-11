@@ -114,16 +114,13 @@ function LegacyLoginForm() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (searchParams.get("dev_setup") === "service_role") {
-      setMessage(
-        "Автовход: добавьте SUPABASE_SERVICE_ROLE_KEY в apps/web/.env.local (Supabase → Settings → API → service_role), затем npm run setup:dev-login. Пока войдите email + пароль вручную.",
-      );
-    }
-    if (searchParams.get("dev_setup") === "failed") {
-      setMessage(
-        "Автовход не удался. Выполните npm run setup:dev-login или войдите вручную: yakubovr564@gmail.com",
-      );
-    }
+    if (process.env.NODE_ENV === "production") return;
+    const flag = searchParams.get("dev_setup");
+    if (flag !== "service_role" && flag !== "failed") return;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { devSetupMessage } = require("@/lib/auth/dev-setup-messages") as typeof import("@/lib/auth/dev-setup-messages");
+    const text = devSetupMessage(flag);
+    if (text) setMessage(text);
   }, [searchParams]);
 
   useEffect(() => {
