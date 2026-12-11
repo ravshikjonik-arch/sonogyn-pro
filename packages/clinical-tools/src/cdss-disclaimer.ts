@@ -16,7 +16,7 @@ export function oradsProtocolSentence(category: number, risk: string): string {
   const band = cdssOradsCategoryBandLabel(category);
   const riskText = risk.trim();
   const riskSentence =
-    riskText && riskText !== "—" && riskText !== "-"
+    riskText && /%|Неоценим/i.test(riskText)
       ? ` Риск злокачественности по O-RADS US: ${riskText}.`
       : "";
   return `Образование яичника соответствует категории O-RADS ${category} (${band}).${riskSentence} ${CDSS_SHORT_DISCLAIMER}`;

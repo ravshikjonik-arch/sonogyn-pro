@@ -1,5 +1,6 @@
 "use client";
 
+import { oradsProtocolSentence } from "@repo/clinical-tools";
 import { useOradsNavigator } from "@repo/orads-us";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ import { LexiconTermHint } from "@/components/clinical/LexiconTermHint";
 import { OradsWizardOptionButton } from "@/components/calculators/orads/wizard/OradsWizardOptionButton";
 import { OradsWizardResultTabs } from "@/components/calculators/orads/wizard/OradsWizardResultTabs";
 import { ClinicalCdssDisclaimer } from "@/components/clinical/ClinicalCdssDisclaimer";
+import { CopyProtocolButton } from "@/components/clinical/CopyProtocolButton";
 import { OradsUnifiedCalculator } from "@/components/calculators/orads/OradsUnifiedCalculator";
 import { Button } from "@/components/ui/button";
 import {
@@ -157,6 +159,9 @@ export function OradsAcrWizardExperience({
         ) : view.kind === "result" ? (
           <div className="space-y-6">
             <OradsAcrResultBadge result={view.result} romLabel={locale.t("orads.wizard.rom_label")} />
+            <CopyProtocolButton
+              text={oradsProtocolSentence(view.result.categoryNumber, view.result.riskPercent)}
+            />
             <div className="space-y-3 rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4 text-sm leading-relaxed">
               {view.result.rationaleKey ? (
                 <p className="text-[var(--clinical-foreground-muted)]">• {locale.t(view.result.rationaleKey)}</p>

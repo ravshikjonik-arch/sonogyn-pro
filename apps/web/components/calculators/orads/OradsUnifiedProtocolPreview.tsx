@@ -1,8 +1,9 @@
 "use client";
 
+import { cdssOradsCategoryBandLabel, oradsProtocolSentence } from "@repo/clinical-tools";
 import type { OradsUs2022Result, OradsUs2022Input } from "@repo/orads-us/pro";
-import { cdssOradsCategoryBandLabel } from "@repo/clinical-tools";
 import { ClinicalCdssDisclaimer } from "@/components/clinical/ClinicalCdssDisclaimer";
+import { CopyProtocolButton } from "@/components/clinical/CopyProtocolButton";
 import { formatOradsPreviewLines } from "@/lib/orads-pro/formatOradsPreviewLines";
 import { cn } from "@/lib/utils/cn";
 
@@ -83,6 +84,9 @@ export function OradsUnifiedProtocolPreview({ input, result, className }: Props)
             >
               {result.warning}
             </p>
+          ) : null}
+          {cat !== null ? (
+            <CopyProtocolButton text={oradsProtocolSentence(cat, result.risk)} />
           ) : null}
           {result.missing.length ? (
             <ul className="mt-3 space-y-1 text-xs text-[var(--clinical-foreground-muted)]" aria-label="Незаполненные поля">

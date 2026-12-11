@@ -13,6 +13,8 @@ test("protocol sentence uses the given risk and stays a reference", () => {
   assert.match(text, /< 1%/);
   assert.match(text, /Не является диагнозом/);
   assert.equal(text.includes("правого"), false);
+  const withoutRisk = oradsProtocolSentence(0, "N/A");
+  assert.equal(withoutRisk.includes("N/A"), false);
 });
 
 test("category band labels cover 0-5", () => {
