@@ -1,4 +1,5 @@
 import type { CareerProgress } from "@/lib/career/ladder";
+import { isServiceMessageBlocked } from "@/lib/mail/email-opt-out";
 import { listUnsubscribeHeaders, unsubscribeEmailLines } from "@/lib/mail/unsubscribe-lines";
 
 export type MilestoneEmailResult = { ok: true } | { ok: false; errorCode: string };
@@ -8,6 +9,11 @@ async function sendResendEmail(params: {
   subject: string;
   text: string;
 }): Promise<MilestoneEmailResult> {
+  if (await isServiceMessageBlocked(params.to)) {
+    console.info("[career/milestone] email_skipped_opt_out");
+    return { ok: true };
+  }
+
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim() || "SonoGyn Pro <noreply@sonogyn.app>";
 
@@ -27,7 +33,7 @@ async function sendResendEmail(params: {
       to: [params.to],
       subject: params.subject,
       text: params.text,
-      headers: listUnsubscribeHeaders(),
+      headers: listUnsubscribeHeaders(params.to),
     }),
   });
 
@@ -59,7 +65,7 @@ export async function sendDoctorMilestoneEmail(params: {
     "Инструмент справочный. Заключение и решение — за лечащим врачом.",
     "",
     "— SonoGyn Pro",
-    ...unsubscribeEmailLines(),
+    ...unsubscribeEmailLines(params.to),
   ].join("\n");
 
   return sendResendEmail({
@@ -91,7 +97,7 @@ export async function sendInternMilestoneEmail(params: {
     `→ Заполнить профиль: ${profileUrl}`,
     "",
     "— SonoGyn Pro",
-    ...unsubscribeEmailLines(),
+    ...unsubscribeEmailLines(params.to),
   ].join("\n");
 
   return sendResendEmail({
