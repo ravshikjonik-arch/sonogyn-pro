@@ -1,4 +1,4 @@
-import { isAuthEmailOnly } from "@/lib/auth/auth-methods-config";
+import { isAuthEmailOnlyClient } from "@/lib/auth/auth-methods-public";
 
 export type AuthRegistrationMethod = "telegram" | "email" | "phone" | "social";
 
@@ -22,7 +22,7 @@ export const REGISTRATION_METHOD_HINTS: Record<AuthRegistrationMethod, string> =
 export const AUTH_TAB_ORDER: AuthRegistrationMethod[] = ["email", "telegram", "social", "phone"];
 
 export function parseRegistrationMethod(raw: string | null): AuthRegistrationMethod {
-  if (isAuthEmailOnly()) return "email";
+  if (isAuthEmailOnlyClient()) return "email";
   if (raw === "google") return "social";
   if (raw === "email" || raw === "phone" || raw === "telegram" || raw === "social") return raw;
   return "email";
