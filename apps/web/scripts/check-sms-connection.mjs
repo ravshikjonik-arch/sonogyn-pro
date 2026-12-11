@@ -42,9 +42,15 @@ const base =
 
 console.log(`\n🔍 Auth/SMS check → ${base}/api/auth/status\n`);
 
+const local = loadEnv(envPath);
+const headers = {};
+if (local.SONOGYN_AUTH_INTERNAL_SECRET) {
+  headers["x-sonogyn-internal-secret"] = local.SONOGYN_AUTH_INTERNAL_SECRET;
+}
+
 let status;
 try {
-  const res = await fetch(`${base}/api/auth/status`, { cache: "no-store" });
+  const res = await fetch(`${base}/api/auth/status`, { headers, cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   status = await res.json();
 } catch (e) {
@@ -54,9 +60,12 @@ try {
 }
 
 const f = status.features ?? {};
+if (!status.features) {
+  console.log("Публичный ответ скрыт. Для подробностей нужен локальный секрет в окружении.");
+}
 console.log(`SMS provider:     ${f.smsProvider ?? "—"}`);
 console.log(`Custom SMS path:  ${f.customSmsAuth ? "✓" : "✗"}`);
-console.log(`SMS ready:        ${f.smsReady ? "✓" : "✗"} (нужен service role + провайдер)`);
+console.log(`SMS ready:        ${f.smsReady ? "✓" : status.features ? "✗" : "скрыто"}`);
 console.log(`Turnstile:        ${f.turnstileConfigured ? "✓" : "—"}`);
 
 if (status.issues?.length) {
@@ -64,7 +73,6 @@ if (status.issues?.length) {
   for (const i of status.issues) console.log(`  ○ ${i}`);
 }
 
-const local = loadEnv(envPath);
 if (local.SMSRU_API_ID) {
   console.log("\n📱 SMS.ru balance check…");
   const bal = await checkSmsRuBalance(local.SMSRU_API_ID);

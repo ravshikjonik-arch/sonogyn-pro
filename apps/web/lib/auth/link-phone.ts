@@ -22,7 +22,7 @@ export async function sendLinkPhoneOtp(params: {
   if (!isCustomSmsAuthEnabled()) {
     return {
       ok: false,
-      error: "Привязка телефона доступна при SMS_PROVIDER=smsru (или mock в dev).",
+      error: "Привязка телефона сейчас недоступна. Войдите по почте или напишите в поддержку.",
       status: 503,
     };
   }

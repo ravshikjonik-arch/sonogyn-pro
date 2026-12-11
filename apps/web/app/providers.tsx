@@ -33,32 +33,21 @@ function mapServerUser(raw: Record<string, unknown> | null): User | null {
 }
 
 function SupabaseEnvMissing() {
-  return (
-    <div className="min-h-screen bg-slate-100 px-6 py-16 text-slate-900">
-      <div className="mx-auto max-w-xl rounded-2xl border border-slate-300 bg-white p-8 shadow-lg">
-        <h1 className="text-xl font-bold text-slate-950">Не подключён Supabase в браузере</h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-700">
-          Переменные <code className="rounded bg-slate-100 px-1">NEXT_PUBLIC_SUPABASE_URL</code> и{" "}
-          <code className="rounded bg-slate-100 px-1">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> не попали в клиентский
-          бандл (пустые, неверный URL или файл не там, где ждёт Next.js).
-        </p>
-        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-slate-700">
-          <li>
-            Файл должен быть <strong className="font-semibold">apps/web/.env.local</strong> (не только в корне
-            монорепы).
-          </li>
-          <li>
-            Без кавычек вокруг значений. После правки — <strong className="font-semibold">полный перезапуск</strong>{" "}
-            <code className="rounded bg-slate-100 px-1">pnpm dev</code>.
-          </li>
-          <li>
-            Ключ: JWT <code className="rounded bg-slate-100 px-1">eyJ…</code> (anon) или publishable из Dashboard →
-            Settings → API.
-          </li>
-        </ul>
+  if (process.env.NODE_ENV === "production") {
+    return (
+      <div className="min-h-screen bg-slate-100 px-6 py-16 text-slate-900">
+        <div className="mx-auto max-w-xl rounded-2xl border border-slate-300 bg-white p-8 shadow-lg">
+          <h1 className="text-xl font-bold text-slate-950">Вход сейчас недоступен</h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-700">
+            Напишите на <span className="font-semibold">support@sonogyn-pro.ru</span>. Мы починим подключение.
+          </p>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { SupabaseEnvMissingDev } = require("./supabase-env-missing-dev") as typeof import("./supabase-env-missing-dev");
+  return <SupabaseEnvMissingDev />;
 }
 
 function AuthStateInner({ children }: { children: ReactNode }) {

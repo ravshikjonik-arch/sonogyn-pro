@@ -162,7 +162,11 @@ async function main() {
   const results = { base: BASE, phone: PHONE, steps: [] };
 
   // Status
-  const statusRes = await fetch(`${BASE}/api/auth/status`, { headers: { "User-Agent": UA } });
+  const statusHeaders = { "User-Agent": UA };
+  if (process.env.SONOGYN_AUTH_INTERNAL_SECRET?.trim()) {
+    statusHeaders["x-sonogyn-internal-secret"] = process.env.SONOGYN_AUTH_INTERNAL_SECRET.trim();
+  }
+  const statusRes = await fetch(`${BASE}/api/auth/status`, { headers: statusHeaders });
   const status = await statusRes.json();
   log("auth/status", status);
   const smsReady = status.smsReady ?? status.features?.smsReady;
@@ -172,7 +176,13 @@ async function main() {
     smsProvider: status.smsProvider ?? status.features?.smsProvider,
     hasDevOtp: false,
   });
-  if (!smsReady) throw new Error("Production SMS not ready");
+  if (!smsReady) {
+    throw new Error(
+      status.features
+        ? "Production SMS not ready"
+        : "Public status hides SMS readiness. Set SONOGYN_AUTH_INTERNAL_SECRET for this check.",
+    );
+  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
