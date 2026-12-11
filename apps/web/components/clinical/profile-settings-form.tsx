@@ -108,7 +108,7 @@ export function ProfileSettingsForm({ initial }: Props) {
         });
       } else if (payload?.career?.milestone === "doctor") {
         toast.success("Вы — врач на платформе (75%)", {
-          description: "Остался шаг PRO — без лимитов AI и кейсов. Письмо отправлено на email.",
+          description: "Остался шаг PRO. Что входит в тариф — на странице оплаты. Письмо отправлено на email.",
           action: {
             label: "Оформить PRO",
             onClick: () => {

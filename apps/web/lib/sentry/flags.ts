@@ -41,26 +41,32 @@ export function resolveTracesSampleRate(): number {
   return 0.05;
 }
 
-/** Replay only on low-risk public surfaces; blocked on clinical routes. */
+/**
+ * Запись экрана выключена, пока оператор явно не задаст долю.
+ * Баннер cookie эту запись не спрашивает, поэтому доля по умолчанию — ноль.
+ */
 export function resolveReplaySessionSampleRate(): number {
   if (typeof window !== "undefined" && isReplayBlockedPath(window.location.pathname)) {
     return 0;
   }
-  const env = resolveSentryEnvironment();
-  if (env === "development") return 0;
   const raw = process.env.NEXT_PUBLIC_SENTRY_REPLAY_SAMPLE_RATE?.trim();
   if (raw) {
     const n = Number.parseFloat(raw);
     if (Number.isFinite(n) && n >= 0 && n <= 1) return n;
   }
-  return env === "production" ? 0.01 : 0;
+  return 0;
 }
 
 export function resolveReplayOnErrorSampleRate(): number {
   if (typeof window !== "undefined" && isReplayBlockedPath(window.location.pathname)) {
     return 0;
   }
-  return resolveSentryEnvironment() === "production" ? 0.1 : 0;
+  const raw = process.env.NEXT_PUBLIC_SENTRY_REPLAY_ON_ERROR_SAMPLE_RATE?.trim();
+  if (raw) {
+    const n = Number.parseFloat(raw);
+    if (Number.isFinite(n) && n >= 0 && n <= 1) return n;
+  }
+  return 0;
 }
 
 /** Clinical routes — strip request bodies, drop breadcrumbs, block replay. */

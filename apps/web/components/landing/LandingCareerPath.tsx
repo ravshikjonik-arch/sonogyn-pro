@@ -17,7 +17,7 @@ export function LandingCareerPath({ isAuthenticated, progress }: LandingCareerPa
     ...buildCareerProgress(null, false),
     headline: "От студента — к ординатору, врачу и PRO",
     subline:
-      "Четыре понятных шага: сначала бесплатно, потом кабинет, потом практика, потом подписка без лимитов.",
+      "Четыре шага: сначала бесплатно, потом кабинет, потом практика, потом тариф PRO. Состав и цена — на странице тарифов.",
     ctaLabel: "Открыть кабинет — без регистрации",
     ctaHref: "/app",
   };

@@ -67,7 +67,7 @@ export function LandingFooter({ isAuthenticated }: LandingFooterProps) {
         </div>
       </section>
 
-      <footer className="border-t border-[var(--clinical-border)] pt-10 text-center text-xs text-[var(--clinical-foreground-muted)]">
+      <footer className="border-t border-[var(--clinical-border)] pt-10 text-center text-xs text-[var(--clinical-foreground-muted)] [&_a]:rounded-sm [&_a]:focus-visible:outline [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-[var(--clinical-ring)]">
         <div className="mx-auto mb-6 max-w-md space-y-3">
           <TelegramChannelLink />
           <ContentErrorReportLink pagePath="/" className="text-left sm:text-center" />
@@ -88,8 +88,14 @@ export function LandingFooter({ isAuthenticated }: LandingFooterProps) {
           <Link href="/privacy" className="hover:text-[var(--clinical-primary-deep)]">
             Политика
           </Link>
+          <Link href="/terms" className="hover:text-[var(--clinical-primary-deep)]">
+            Соглашение
+          </Link>
           <Link href="/offer" className="hover:text-[var(--clinical-primary-deep)]">
             Оферта
+          </Link>
+          <Link href="/cookies" className="hover:text-[var(--clinical-primary-deep)]">
+            Cookie
           </Link>
           <Link href="/contacts" className="hover:text-[var(--clinical-primary-deep)]">
             Контакты

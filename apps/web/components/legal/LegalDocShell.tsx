@@ -41,25 +41,37 @@ export function LegalDocShell({ title, subtitle, children }: Props) {
         >
           <Link
             href="/"
-            className="rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
+            className="sg-focus-ring rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
           >
             На главную
           </Link>
           <Link
             href="/privacy"
-            className="rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
+            className="sg-focus-ring rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
           >
             Политика
           </Link>
           <Link
+            href="/terms"
+            className="sg-focus-ring rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
+          >
+            Соглашение
+          </Link>
+          <Link
             href="/offer"
-            className="rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
+            className="sg-focus-ring rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
           >
             Оферта
           </Link>
           <Link
+            href="/cookies"
+            className="sg-focus-ring rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
+          >
+            Cookie
+          </Link>
+          <Link
             href="/contacts"
-            className="rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
+            className="sg-focus-ring rounded-xl border border-[var(--clinical-border)] px-4 py-2 hover:bg-[var(--clinical-muted)]"
           >
             Контакты
           </Link>

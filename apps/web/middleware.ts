@@ -484,6 +484,8 @@ export const config = {
     "/offer",
     "/contacts",
     "/terms",
+    "/cookies",
+    "/unsubscribe",
     "/blog",
     "/blog/:path*",
     "/auth/:path*",

@@ -126,9 +126,12 @@ export default function PrivacyPage() {
           <a className="underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>
-          . Ответ — в течение 10 рабочих дней. Отзыв согласия, без которого аккаунт не может работать,
-          прекращает доступ к кабинету. Уже созданный аккаунт при этом не удаляется автоматически: удаление
-          выполняется по отдельному запросу.
+          . Ответ — в течение 10 рабочих дней. Отписка от писем о кабинете и курсах — на странице{" "}
+          <Link href="/unsubscribe" className="underline underline-offset-2">
+            отписки
+          </Link>
+          . Отзыв согласия, без которого аккаунт не может работать, прекращает доступ к кабинету. Уже
+          созданный аккаунт при этом не удаляется автоматически: удаление выполняется по отдельному запросу.
         </p>
       </section>
 
@@ -138,7 +141,11 @@ export default function PrivacyPage() {
           Необходимые cookies сессии ставятся всегда: без них нельзя войти. Аналитические cookies
           (Яндекс Метрика, Google Analytics, Firebase) загружаются только после кнопки «Разрешить
           аналитику». «Только необходимые» сохраняет отказ и не загружает Метрику, Google Analytics и
-          Firebase.
+          Firebase. Подробности — в{" "}
+          <Link href="/cookies" className="underline underline-offset-2">
+            политике cookie
+          </Link>
+          .
         </p>
       </section>
 

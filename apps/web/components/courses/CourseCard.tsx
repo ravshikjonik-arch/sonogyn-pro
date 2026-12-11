@@ -27,7 +27,7 @@ export function CourseCard({ course, enrolling, onEnroll }: CourseCardProps) {
     <Card className="sonogyn-tile-hover flex h-full flex-col overflow-hidden">
       {course.coverUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={course.coverUrl} alt="" className="h-40 w-full object-cover" />
+        <img src={course.coverUrl} alt={`Обложка курса «${course.title}»`} className="h-40 w-full object-cover" />
       ) : (
         <div className="flex h-40 items-center justify-center bg-gradient-to-br from-[var(--clinical-primary-muted)] to-slate-100 text-sm text-slate-500">
           Курс

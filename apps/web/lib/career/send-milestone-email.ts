@@ -1,4 +1,5 @@
 import type { CareerProgress } from "@/lib/career/ladder";
+import { listUnsubscribeHeaders, unsubscribeEmailLines } from "@/lib/mail/unsubscribe-lines";
 
 export type MilestoneEmailResult = { ok: true } | { ok: false; errorCode: string };
 
@@ -26,6 +27,7 @@ async function sendResendEmail(params: {
       to: [params.to],
       subject: params.subject,
       text: params.text,
+      headers: listUnsubscribeHeaders(),
     }),
   });
 
@@ -49,14 +51,15 @@ export async function sendDoctorMilestoneEmail(params: {
     `Вы прошли 75% пути на SonoGyn Pro — статус «${params.progress.currentStage === "doctor" ? "Врач" : "Врач"}».`,
     "Профиль заполнен, курс подключён — полный клинический кабинет уже ваш.",
     "",
-    "Следующий шаг — PRO (100%): без лимитов AI-разборов и расширенные квоты кейсов.",
+    "Тариф PRO и его состав указаны на странице тарифов. Это не обещание результата лечения.",
     "",
-    `→ Оформить PRO: ${paywallUrl}`,
+    `→ Посмотреть тариф: ${paywallUrl}`,
     `→ Открыть кабинет: ${appUrl}`,
     "",
-    "Инструмент ассистивный. Заключение и решение — за лечащим врачом.",
+    "Инструмент справочный. Заключение и решение — за лечащим врачом.",
     "",
     "— SonoGyn Pro",
+    ...unsubscribeEmailLines(),
   ].join("\n");
 
   return sendResendEmail({
@@ -88,6 +91,7 @@ export async function sendInternMilestoneEmail(params: {
     `→ Заполнить профиль: ${profileUrl}`,
     "",
     "— SonoGyn Pro",
+    ...unsubscribeEmailLines(),
   ].join("\n");
 
   return sendResendEmail({

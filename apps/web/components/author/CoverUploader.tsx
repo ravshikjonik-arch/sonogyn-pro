@@ -30,7 +30,7 @@ export function CoverUploader({ coverUrl, onUpload }: CoverUploaderProps) {
     <div className="space-y-3">
       {coverUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={coverUrl} alt="" className="aspect-video w-full rounded-xl object-cover" />
+        <img src={coverUrl} alt="Загруженная обложка" className="aspect-video w-full rounded-xl object-cover" />
       ) : (
         <div className="flex aspect-video items-center justify-center rounded-xl bg-slate-100 text-sm text-slate-500 dark:bg-slate-900">
           Нет обложки

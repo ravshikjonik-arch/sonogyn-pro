@@ -1,3 +1,4 @@
+import { listUnsubscribeHeaders, unsubscribeEmailLines } from "@/lib/mail/unsubscribe-lines";
 import { TelegramService } from "@/services/telegram";
 import { sendSmsRuText } from "@/lib/auth/sms-providers/smsru-text";
 import { createCourseAdminClient } from "@/lib/courses/admin-client";
@@ -23,7 +24,13 @@ async function sendCourseEmail(to: string, subject: string, text: string): Promi
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], subject, text }),
+    body: JSON.stringify({
+      from,
+      to: [to],
+      subject,
+      text: `${text}${unsubscribeEmailLines().join("\n")}`,
+      headers: listUnsubscribeHeaders(),
+    }),
   });
   return res.ok;
 }
