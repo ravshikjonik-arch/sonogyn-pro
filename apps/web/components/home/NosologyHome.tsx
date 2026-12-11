@@ -119,7 +119,7 @@ export function NosologyHome() {
     <div className="mx-auto min-h-[100dvh] max-w-lg space-y-6 px-4 py-6 pb-28 sm:max-w-xl">
       <header className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/sonogyn-avatar.png" alt="" className="h-14 w-14 rounded-2xl object-cover" />
+        <img src="/brand/sonogyn-avatar.png" alt="Знак SonoGyn Pro" className="h-14 w-14 rounded-2xl object-cover" />
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--clinical-foreground)]">SonoGyn Pro</h1>
           <p className="text-sm text-[var(--clinical-foreground-muted)]">Разделы по нозологиям. Решение остаётся за врачом.</p>

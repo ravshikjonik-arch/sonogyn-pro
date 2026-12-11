@@ -39,6 +39,10 @@ export function LegalConsentCheckbox({
         Я ознакомлен(а) с{" "}
         <Link href="/privacy" className="font-semibold underline underline-offset-2" target="_blank">
           Политикой конфиденциальности
+        </Link>
+        ,{" "}
+        <Link href="/terms" className="font-semibold underline underline-offset-2" target="_blank">
+          Пользовательским соглашением
         </Link>{" "}
         и{" "}
         <Link href="/offer" className="font-semibold underline underline-offset-2" target="_blank">

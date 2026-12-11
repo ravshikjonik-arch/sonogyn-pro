@@ -86,7 +86,7 @@ export function LandingMarketingHero({ isAuthenticated }: Props) {
       <div className="absolute inset-0">
         <Image
           src={HERO_ART}
-          alt=""
+          alt="Иллюстрация платформы SonoGyn Pro"
           fill
           priority
           className="object-cover object-[58%_center] opacity-90 sm:object-[62%_center] lg:object-center"

@@ -64,7 +64,7 @@ export function BookNosologyDetailClient({ entryId }: Props) {
             <figure key={src} className="overflow-hidden rounded-xl border border-[var(--clinical-border)]">
               <Image
                 src={src}
-                alt=""
+                alt={`Иллюстрация к теме «${entry.titleRu}»`}
                 width={480}
                 height={360}
                 className="h-auto max-h-[280px] w-full object-contain bg-[var(--clinical-background)]"

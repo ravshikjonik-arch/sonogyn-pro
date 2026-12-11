@@ -59,6 +59,10 @@ export function CookieConsentBanner() {
           только с вашего согласия. Подробнее в{" "}
           <Link href="/privacy" className="font-medium underline underline-offset-2">
             политике конфиденциальности
+          </Link>{" "}
+          и в{" "}
+          <Link href="/cookies" className="font-medium underline underline-offset-2">
+            политике cookie
           </Link>
           .
         </p>

@@ -495,13 +495,13 @@ export function FetalAnatomy22ViewsClient() {
                 <FetalAnatomyAtlasImage
                   viewId={entry.viewId}
                   kind="normal"
-                  alt=""
+                  alt={`${entry.titleRu}: схема нормы`}
                   className="h-24 w-full rounded-lg object-cover bg-sky-950/20"
                 />
                 <FetalAnatomyAtlasImage
                   viewId={entry.viewId}
                   kind="pathology"
-                  alt=""
+                  alt={`${entry.titleRu}: схема находки`}
                   className="h-24 w-full rounded-lg object-cover bg-red-950/20"
                 />
               </CardContent>

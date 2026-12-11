@@ -84,7 +84,7 @@ function buildMotivation(
     return {
       headline: "Вы врач на платформе — остался PRO",
       subline: nextStage
-        ? `${nextStage.unlocks[0]}. ${nextStage.unlocks[1] ?? ""} Следующая покупка — подписка без лимитов.`
+        ? `${nextStage.unlocks[0]}. ${nextStage.unlocks[1] ?? ""} Следующий шаг — тариф PRO, состав на странице тарифов.`
         : "Снимите лимиты AI и кейсов — финальный шаг пути.",
       ctaLabel: "Перейти на PRO — 100%",
       ctaHref: "/paywall",

@@ -701,7 +701,7 @@ export function SonogynCopilot() {
                         {pendingImages.map((img, idx) => (
                           <div key={idx} className="relative h-14 w-14 overflow-hidden rounded-lg border">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={img.previewUrl} alt="" className="h-full w-full object-cover" />
+                            <img src={img.previewUrl} alt="Прикреплённое изображение" className="h-full w-full object-cover" />
                             <button
                               type="button"
                               className="absolute right-0 top-0 bg-black/60 p-0.5 text-white"

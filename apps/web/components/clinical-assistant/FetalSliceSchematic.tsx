@@ -7,6 +7,17 @@ import { cn } from "@/lib/utils/cn";
 
 type Props = { sliceId: string; className?: string };
 
+const SLICE_ALT: Record<string, string> = {
+  "head-trans": "Схема поперечного среза головки",
+  "head-cerebellum": "Схема среза мозжечка",
+  "face-profile": "Схема профиля лица",
+  "face-orbit": "Схема орбит",
+  "heart-4ch": "Схема четырёх камер сердца",
+  "heart-outflow": "Схема выносящих трактов",
+  spine: "Схема позвоночника",
+  abdomen: "Схема живота",
+};
+
 const SLICE_ASSETS: Record<string, string> = {
   "head-trans": "/clinical/fetal-slices/head-trans.svg",
   "head-cerebellum": "/clinical/fetal-slices/head-cerebellum.svg",
@@ -47,7 +58,7 @@ export function FetalSliceSchematic({ sliceId, className }: Props) {
     <div className={cn("relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-violet-100/50 dark:bg-violet-950/40", className)}>
       <Image
         src={src}
-        alt=""
+        alt={SLICE_ALT[sliceId] ?? "Схема среза"}
         fill
         className="object-contain p-1"
         onError={() => setFailed(true)}

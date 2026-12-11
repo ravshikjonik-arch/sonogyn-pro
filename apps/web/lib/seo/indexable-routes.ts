@@ -22,9 +22,11 @@ const MARKETING_ROUTES: SitemapRow[] = [
   { path: "/pricing", priority: 0.65, changeFrequency: "monthly" },
   { path: "/blog", priority: 0.72, changeFrequency: "weekly" },
   { path: "/privacy", priority: 0.4, changeFrequency: "yearly" },
+  { path: "/terms", priority: 0.4, changeFrequency: "yearly" },
+  { path: "/cookies", priority: 0.35, changeFrequency: "yearly" },
+  { path: "/unsubscribe", priority: 0.3, changeFrequency: "yearly" },
   { path: "/offer", priority: 0.45, changeFrequency: "yearly" },
   { path: "/contacts", priority: 0.45, changeFrequency: "yearly" },
-  { path: "/terms", priority: 0.4, changeFrequency: "yearly" },
   { path: "/lp/orads-iota", priority: 0.75, changeFrequency: "monthly" },
 ];
 

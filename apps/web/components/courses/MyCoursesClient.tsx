@@ -59,7 +59,11 @@ export function MyCoursesClient() {
         <Card key={row.enrollmentId} className="overflow-hidden">
           {row.course?.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={row.course.coverUrl} alt="" className="h-36 w-full object-cover" />
+            <img
+              src={row.course.coverUrl}
+              alt={row.course.title ? `Обложка курса «${row.course.title}»` : "Обложка курса"}
+              className="h-36 w-full object-cover"
+            />
           ) : null}
           <CardHeader>
             <CardTitle className="text-lg">{row.course?.title ?? "Курс"}</CardTitle>

@@ -116,7 +116,7 @@ export function CourseDetailClient({ courseId }: CourseDetailClientProps) {
         <div className="space-y-4">
           {course.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={course.coverUrl} alt="" className="max-h-72 w-full rounded-2xl object-cover" />
+            <img src={course.coverUrl} alt={`Обложка курса «${course.title}»`} className="max-h-72 w-full rounded-2xl object-cover" />
           ) : null}
           <h1 className="text-3xl font-semibold tracking-tight">{course.title}</h1>
           <div

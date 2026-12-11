@@ -25,7 +25,7 @@ export function LandingHero({ isAuthenticated }: LandingHeroProps) {
       <div className="absolute inset-0">
         <Image
           src={HERO_IMAGE}
-          alt=""
+          alt="Ультразвуковой снимок яичника на фоне главной страницы"
           fill
           priority
           className="object-cover object-[70%_center] scale-110 sonogyn-hero-kenburns sm:object-right"
