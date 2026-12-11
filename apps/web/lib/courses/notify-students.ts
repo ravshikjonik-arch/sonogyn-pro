@@ -1,3 +1,4 @@
+import { isServiceMessageBlocked } from "@/lib/mail/email-opt-out";
 import { listUnsubscribeHeaders, unsubscribeEmailLines } from "@/lib/mail/unsubscribe-lines";
 import { TelegramService } from "@/services/telegram";
 import { sendSmsRuText } from "@/lib/auth/sms-providers/smsru-text";
@@ -28,8 +29,8 @@ async function sendCourseEmail(to: string, subject: string, text: string): Promi
       from,
       to: [to],
       subject,
-      text: `${text}${unsubscribeEmailLines().join("\n")}`,
-      headers: listUnsubscribeHeaders(),
+      text: `${text}${unsubscribeEmailLines(to).join("\n")}`,
+      headers: listUnsubscribeHeaders(to),
     }),
   });
   return res.ok;
@@ -64,6 +65,13 @@ export async function notifyCourseStudents(params: {
     const meta = userData.user?.user_metadata ?? {};
     const phone = typeof meta.phone === "string" ? meta.phone : userData.user?.phone ?? null;
     const telegramId = meta.telegram_id ? String(meta.telegram_id) : null;
+
+    if (email && (await isServiceMessageBlocked(email))) {
+      if (params.channels.email) result.email.skipped += 1;
+      if (params.channels.sms) result.sms.skipped += 1;
+      if (params.channels.telegram) result.telegram.skipped += 1;
+      continue;
+    }
 
     if (params.channels.email) {
       if (email && !email.endsWith("@telegram.sonogyn.app")) {

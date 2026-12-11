@@ -126,7 +126,9 @@ export default function PrivacyPage() {
           <a className="underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
           </a>
-          . Ответ — в течение 10 рабочих дней. Отписка от писем о кабинете и курсах — на странице{" "}
+          . Ответ — в течение 10 рабочих дней. Отписка от писем о кабинете и курсах — кнопкой в самом
+          письме: отказ сохраняется сразу и останавливает также SMS и Telegram об этих сообщениях. Если
+          ссылки в письме нет, откройте страницу{" "}
           <Link href="/unsubscribe" className="underline underline-offset-2">
             отписки
           </Link>
