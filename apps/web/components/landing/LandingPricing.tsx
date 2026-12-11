@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { PAYMENT_PROVIDER_PUBLIC_NAME_RU, SUPPORT_EMAIL } from "@/lib/config/platform";
+import { PAYMENT_PROVIDER_PUBLIC_NAME_RU } from "@/lib/config/platform";
 import { resolveProCheckoutPublicState } from "@/lib/payment/pro-checkout-public";
 
 import { PRICING_PLANS } from "./data";
@@ -20,14 +20,16 @@ export function LandingPricing({ isAuthenticated }: LandingPricingProps) {
   return (
     <section id="pricing" className="scroll-mt-24">
       <div className="mb-12 max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--clinical-primary-deep)]">Тарифы</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--clinical-primary-deep)]">
+          {paymentsLive ? "Тарифы" : "Ранний доступ"}
+        </p>
         <h2 className="mt-3 text-2xl font-black tracking-tight text-[var(--clinical-foreground)] sm:text-3xl">
-          Free и PRO
+          {paymentsLive ? "Free и PRO" : "Бесплатный пилот для врачей"}
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-[var(--clinical-foreground-muted)] sm:text-base">
           {paymentsLive
             ? `Сначала — бесплатное знакомство и демо-кабинет. PRO оформляется после входа через ${PAYMENT_PROVIDER_PUBLIC_NAME_RU}.`
-            : "Сначала — бесплатное знакомство и демо-кабинет. Подписка PRO скоро откроется — без ложных обещаний оплаты."}
+            : "Оплата не подключена, списаний нет. Войдите или зарегистрируйтесь и работайте в кабинете."}
         </p>
       </div>
       <div className="grid gap-8 md:grid-cols-2">
@@ -35,7 +37,9 @@ export function LandingPricing({ isAuthenticated }: LandingPricingProps) {
           const isPro = plan.id === "pro";
           const href =
             isPro && !paymentsLive
-              ? `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("SonoGyn Pro — интерес к PRO")}`
+              ? isAuthenticated
+                ? "/app"
+                : "/login?redirectedFrom=/app"
               : isPro && isAuthenticated
                 ? "/profile/pro"
                 : plan.id === "free" && isAuthenticated
@@ -43,17 +47,19 @@ export function LandingPricing({ isAuthenticated }: LandingPricingProps) {
                   : plan.href;
           const cta =
             isPro && !paymentsLive
-              ? "Написать о PRO"
+              ? isAuthenticated
+                ? "Открыть кабинет"
+                : "Войти"
               : isPro && isAuthenticated
                 ? "Оформить PRO"
                 : plan.id === "free" && isAuthenticated
                   ? "Открыть кабинет"
                   : plan.cta;
-          const price = isPro && !paymentsLive ? "скоро" : plan.price;
-          const period = isPro && !paymentsLive ? "ожидание" : plan.period;
+          const price = isPro && !paymentsLive ? "Бесплатный пилот" : plan.price;
+          const period = isPro && !paymentsLive ? "для врачей" : plan.period;
           const description =
             isPro && !paymentsLive
-              ? "Расширенные лимиты кейсов и AI. Оплата откроется после настройки — оставьте запрос."
+              ? "Ранний доступ. Калькуляторы и справочники открыты. Оплата появится позже, сейчас ничего не списывается."
               : plan.description;
           const features =
             isPro && !paymentsLive
@@ -71,7 +77,7 @@ export function LandingPricing({ isAuthenticated }: LandingPricingProps) {
             >
               <CardHeader>
                 <CardTitle className={plan.highlighted ? "text-[var(--clinical-primary-deep)]" : undefined}>
-                  {plan.title}
+                  {isPro && !paymentsLive ? "Ранний доступ" : plan.title}
                 </CardTitle>
                 <CardDescription>{description}</CardDescription>
                 <p className="pt-2 text-3xl font-black text-[var(--clinical-foreground)]">

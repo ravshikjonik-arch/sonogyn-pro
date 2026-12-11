@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = buildPublicMetadata({
   title: "Тарифы",
-  description: "Оплата PRO приостановлена. Справочные калькуляторы и материалы доступны. 500 ₽ / 30 дней сейчас не списываются.",
+  description: "Ранний доступ: бесплатный пилот для врачей. Оплата не подключена, списаний нет.",
   path: "/pricing",
   skipCdsDisclaimer: true,
 });
@@ -38,11 +38,11 @@ export default function PricingPage() {
       <main id="main-content" className="mx-auto max-w-5xl px-4 py-16">
         <div className="mb-12 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-[var(--clinical-foreground)] sm:text-4xl">
-            Тарифы
+            Ранний доступ
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--clinical-foreground-muted)]">
-            {PAYMENT_PAUSED_MESSAGE} Справочные калькуляторы, каталог рекомендаций и поиск по аптеке
-            остаются доступны. Автоматического продления нет.
+            Бесплатный пилот для врачей. Оплата не подключена, списаний нет. Калькуляторы и справочники
+            открыты. Войдите, чтобы сохранить свои заметки.
           </p>
         </div>
 
@@ -69,17 +69,19 @@ export default function PricingPage() {
 
           <Card className="border-[var(--clinical-primary)] shadow-lg shadow-blue-900/5">
             <CardHeader>
-              <CardTitle className="text-[var(--clinical-primary-deep)]">PRO</CardTitle>
-              <CardDescription>Оплата приостановлена. Сейчас ничего не списывается.</CardDescription>
+              <CardTitle className="text-[var(--clinical-primary-deep)]">Бесплатный пилот</CardTitle>
+              <CardDescription>Оплата не подключена. Сейчас ничего не списывается.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm text-[var(--clinical-foreground-muted)]">
               <p>
-                Когда оплата вернётся, цена будет 500 ₽ за 30 дней. Эта сумма сейчас не списывается.
-                Доступ заканчивается в конце оплаченного периода. Карта сервисом не хранится.
-                Автоматического продления нет.
+                {PAYMENT_PAUSED_MESSAGE} Когда оплата вернётся, условия будут в оферте. Карта сейчас не
+                спрашивается.
               </p>
             </CardContent>
             <CardContent className="space-y-4 border-t border-[var(--clinical-border)] pt-6">
+              <Button className="w-full" asChild>
+                <Link href="/login?redirectedFrom=/app">Войти</Link>
+              </Button>
               <Button variant="outline" className="w-full" asChild>
                 <Link href="/offer">Условия в оферте</Link>
               </Button>

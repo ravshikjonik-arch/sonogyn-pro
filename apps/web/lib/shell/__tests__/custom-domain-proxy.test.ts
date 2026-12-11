@@ -10,6 +10,7 @@ import {
   CUSTOM_DOMAIN_HTML_BYTE_BUDGET,
   customDomainCorsOrigin,
   isSonogynCustomDomainHost,
+  shouldNoindexHost,
 } from "../custom-domain";
 
 describe("custom domain shell", () => {
@@ -29,6 +30,16 @@ describe("custom domain shell", () => {
     ]) {
       assert.equal(customDomainCorsOrigin(bad), null, String(bad));
     }
+  });
+
+  it("hides preview hosts from search and keeps the public domain", () => {
+    assert.equal(shouldNoindexHost("sonogyn-pro.ru"), false);
+    assert.equal(shouldNoindexHost("www.sonogyn-pro.ru"), false);
+    assert.equal(shouldNoindexHost("localhost:3000"), false);
+    assert.equal(
+      shouldNoindexHost("sonogyn-pro-web-ravshan-s-projects3.vercel.app"),
+      true,
+    );
   });
 
   it("detects sonogyn hosts", () => {

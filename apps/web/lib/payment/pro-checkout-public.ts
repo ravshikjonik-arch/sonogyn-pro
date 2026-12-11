@@ -5,6 +5,7 @@ import {
   SUPPORT_EMAIL,
 } from "@/lib/config/platform";
 import { isYooKassaConfigured } from "@/lib/payment/config";
+import { PAYMENTS_PUBLICLY_PAUSED } from "@/lib/payment/payment-paused";
 
 export type ProCheckoutPublicState = {
   yookassaReady: boolean;
@@ -14,6 +15,16 @@ export type ProCheckoutPublicState = {
 };
 
 export function resolveProCheckoutPublicState(): ProCheckoutPublicState {
+  if (PAYMENTS_PUBLICLY_PAUSED) {
+    return {
+      yookassaReady: false,
+      stripeFallbackReady: false,
+      ctaLabel: "Войти",
+      footnote:
+        "Ранний доступ: бесплатный пилот для врачей. Оплата не подключена, списаний нет. Войдите, чтобы открыть кабинет.",
+    };
+  }
+
   const yookassaReady = isYooKassaConfigured();
   const stripeFallbackReady = Boolean(
     PAY_PROVIDER_FALLBACK_ENABLED && process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_MONTHLY?.trim(),

@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import type { OradsUs2022Result } from "@repo/orads-us/pro";
-import { cdssOradsCategoryBandLabel, CDSS_SHORT_DISCLAIMER } from "@repo/clinical-tools";
+import { cdssOradsCategoryBandLabel, CDSS_SHORT_DISCLAIMER, oradsProtocolSentence } from "@repo/clinical-tools";
 
 import { CalculatorSourcesPanel } from "../../../components/clinical/CalculatorSourcesPanel";
 
@@ -20,6 +22,8 @@ function colorsForCategory(category: number | null): { accent: string; text: str
 
 export default function OradsUnifiedResultPanel({ result, testID }: Props) {
   const c = colorsForCategory(result.category);
+  const [copied, setCopied] = useState(false);
+  const phrase = result.category === null ? "" : oradsProtocolSentence(result.category, result.risk);
   return (
     <View
       style={[styles.wrap, { backgroundColor: c.bg, borderLeftColor: c.accent }]}
@@ -56,6 +60,21 @@ export default function OradsUnifiedResultPanel({ result, testID }: Props) {
         </View>
       ) : null}
       {result.warning ? <Text style={styles.warning}>{result.warning}</Text> : null}
+      {phrase ? (
+        <>
+          <Text style={styles.body}>{phrase}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Скопировать для протокола"
+            onPress={() => {
+              void Clipboard.setStringAsync(phrase).then(() => setCopied(true));
+            }}
+            style={styles.copy}
+          >
+            <Text style={styles.copyText}>{copied ? "Фраза скопирована" : "Скопировать для протокола"}</Text>
+          </Pressable>
+        </>
+      ) : null}
       <CalculatorSourcesPanel calculatorId="o-rads" />
       <Text style={styles.disclaimer} accessibilityRole="text">
         {CDSS_SHORT_DISCLAIMER}
@@ -90,4 +109,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   disclaimer: { marginTop: 10, fontSize: 11, color: "#64748b", lineHeight: 16 },
+  copy: {
+    marginTop: 8,
+    alignSelf: "flex-start",
+    backgroundColor: "#5b21b6",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  copyText: { color: "#ffffff", fontSize: 13, fontWeight: "600" },
 });
