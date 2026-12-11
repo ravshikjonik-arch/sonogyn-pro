@@ -153,14 +153,20 @@ export function OradsAcrWizardExperience({
         <p className="line-clamp-2">{breadcrumb.join(" › ")}</p>
       </nav>
 
-      <main className="flex-1 px-4 py-6">
+      <main className="flex-1 px-4 pb-44 pt-6">
         {assistOpen ? (
           <OradsAssistPanel nav={nav} />
         ) : view.kind === "result" ? (
           <div className="space-y-6">
             <OradsAcrResultBadge result={view.result} romLabel={locale.t("orads.wizard.rom_label")} />
             <CopyProtocolButton
-              text={oradsProtocolSentence(view.result.categoryNumber, view.result.riskPercent)}
+              text={oradsProtocolSentence(
+                view.result.categoryNumber,
+                view.result.riskPercent,
+                nav.pathSummary.some((line) => /экстраовар/i.test(line))
+                  ? "Образование"
+                  : "Образование яичника",
+              )}
             />
             <div className="space-y-3 rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4 text-sm leading-relaxed">
               {view.result.rationaleKey ? (

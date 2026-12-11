@@ -11,13 +11,17 @@ export function cdssOradsCategoryBandLabel(category: number): string {
   return "Наивысшая категория стратификации (O-RADS 5)";
 }
 
-/** Фраза для протокола. Сторону яичника не дописывает: её указывает врач. */
-export function oradsProtocolSentence(category: number, risk: string): string {
+/** Фраза для протокола. Сторону не дописывает: её указывает врач. */
+export function oradsProtocolSentence(
+  category: number,
+  risk: string,
+  subject = "Образование яичника",
+): string {
   const band = cdssOradsCategoryBandLabel(category);
   const riskText = risk.trim();
   const riskSentence =
     riskText && /%|Неоценим/i.test(riskText)
       ? ` Риск злокачественности по O-RADS US: ${riskText}.`
       : "";
-  return `Образование яичника соответствует категории O-RADS ${category} (${band}).${riskSentence} ${CDSS_SHORT_DISCLAIMER}`;
+  return `${subject} соответствует категории O-RADS ${category} (${band}).${riskSentence} ${CDSS_SHORT_DISCLAIMER}`;
 }
