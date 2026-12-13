@@ -8,7 +8,8 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingGuestAccess } from "@/components/landing/LandingGuestAccess";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingHowItWorks } from "@/components/landing/LandingHowItWorks";
-import { LandingMarketingHero } from "@/components/landing/LandingMarketingHero";
+import { RoleDoors } from "@/components/landing/RoleDoors";
+import { SiteHero } from "@/components/landing/SiteHero";
 import { LandingPopularCalculators } from "@/components/landing/LandingPopularCalculators";
 import { LandingPricing } from "@/components/landing/LandingPricing";
 import {
@@ -85,8 +86,8 @@ export default async function RootPage() {
   return (
     <div
       data-marketing-shell="true"
-      className="min-h-screen bg-[#05030a] text-slate-100"
-      aria-label="Маркетинговая страница (фиксированная тёмная тема)"
+      className="min-h-screen bg-[var(--m-bg)] text-[var(--clinical-foreground)]"
+      aria-label="Главная страница SonoGyn Pro"
     >
       <script
         type="application/ld+json"
@@ -95,7 +96,8 @@ export default async function RootPage() {
       <LandingViewTracker />
       <LandingHeader isAuthenticated={isAuthenticated} variant="marketing" />
       <main id="main-content">
-        <LandingMarketingHero isAuthenticated={isAuthenticated} />
+        <SiteHero />
+        <RoleDoors />
         <div className="sonogyn-mesh-bg mx-auto max-w-6xl space-y-28 px-4 py-20 sm:py-24">
           <LandingCareerPath isAuthenticated={isAuthenticated} progress={career?.progress} />
           <LandingPopularCalculators />

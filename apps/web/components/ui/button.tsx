@@ -9,7 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-[var(--clinical-primary)] text-white shadow-sm hover:bg-[var(--clinical-primary-hover)]",
+        default:
+          "bg-[#C5A46D] text-[#101116] shadow-sm hover:bg-[#E5C58A]",
         secondary:
           "border border-[var(--clinical-border)] bg-[var(--clinical-card)] text-[var(--clinical-foreground)] hover:bg-[var(--clinical-muted)]",
         ghost: "text-[var(--clinical-foreground-muted)] hover:bg-[var(--clinical-muted)] hover:text-[var(--clinical-foreground)]",

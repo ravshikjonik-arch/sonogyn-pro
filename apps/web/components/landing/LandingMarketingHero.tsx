@@ -80,7 +80,7 @@ type Props = {
 export function LandingMarketingHero({ isAuthenticated }: Props) {
   return (
     <section
-      className="relative isolate min-h-[100svh] overflow-hidden bg-[#05030a] text-white"
+      className="relative isolate min-h-[100svh] overflow-hidden bg-[var(--m-bg)] text-[var(--clinical-foreground)]"
       aria-labelledby="landing-marketing-heading"
     >
       {/* Full-bleed creative */}
@@ -94,19 +94,19 @@ export function LandingMarketingHero({ isAuthenticated }: Props) {
           sizes="100vw"
         />
         <div
-          className="absolute inset-0 bg-[#05030a]/55 lg:bg-[#05030a]/35"
+          className="absolute inset-0 bg-[var(--m-bg)]/55 lg:bg-[var(--m-bg)]/35"
           aria-hidden
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#05030a] via-[#05030a]/88 to-[#05030a]/25 lg:via-[#05030a]/70 lg:to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[var(--m-bg)] via-[var(--m-bg)]/88 to-[var(--m-bg)]/25 lg:via-[var(--m-bg)]/70 lg:to-transparent"
           aria-hidden
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#05030a] via-transparent to-[#05030a]/50"
+          className="absolute inset-0 bg-gradient-to-t from-[var(--m-bg)] via-transparent to-[var(--m-bg)]/50"
           aria-hidden
         />
         <div
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(124,58,237,0.22),transparent_55%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(201,169,110,0.22),transparent_55%)]"
           aria-hidden
         />
       </div>
@@ -182,7 +182,7 @@ export function LandingMarketingHero({ isAuthenticated }: Props) {
               <div className="rounded-3xl border border-white/15 bg-black/45 p-5 text-white shadow-xl backdrop-blur-md">
                 <p className="text-[10px] font-black uppercase tracking-[0.22em] text-violet-200/80">Сессия активна</p>
                 <h2 className="mt-2 text-xl font-black tracking-tight">С возвращением</h2>
-                <Button asChild size="lg" className="mt-5 w-full bg-white font-semibold text-violet-900 hover:bg-white/95">
+                <Button asChild size="lg" className="mt-5 w-full font-semibold">
                   <TrackCtaLink href="/app" cta="cabinet" placement="landing_hero">
                     В личный кабинет
                   </TrackCtaLink>

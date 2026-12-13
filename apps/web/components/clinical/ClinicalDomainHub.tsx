@@ -24,12 +24,12 @@ export function ClinicalDomainHub({
     : [{ title: "Открыть", cards: cards ?? [] }];
 
   return (
-    <div className="mx-auto min-h-[100dvh] max-w-lg space-y-6 px-4 py-6 pb-28 sm:max-w-xl">
+    <div className="mx-auto min-h-[100dvh] max-w-3xl space-y-8 px-4 py-8 pb-28 sm:px-6">
       <header className="space-y-2">
         <Link href={backHref} className="text-sm font-medium text-[var(--clinical-foreground-muted)]">
           {backLabel}
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--clinical-foreground)]">{title}</h1>
+        <h1 className="font-serif text-4xl tracking-tight text-[var(--clinical-foreground)]">{title}</h1>
         <p className="text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">{description}</p>
       </header>
 
@@ -59,7 +59,7 @@ export function ClinicalDomainHub({
                     <span
                       className={
                         card.primary
-                          ? "shrink-0 rounded-full bg-[var(--clinical-primary)] px-2 py-0.5 text-[10px] font-semibold text-white"
+                          ? "shrink-0 rounded-full bg-[#C5A46D] px-2 py-0.5 text-[10px] font-semibold text-[#101116]"
                           : "shrink-0 rounded-full bg-[var(--clinical-muted)] px-2 py-0.5 text-[10px] font-semibold text-[var(--clinical-foreground)]"
                       }
                     >

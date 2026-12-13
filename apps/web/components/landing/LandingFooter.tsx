@@ -42,9 +42,9 @@ export function LandingFooter({ isAuthenticated }: LandingFooterProps) {
         })}
       </section>
 
-      <section className="rounded-3xl bg-gradient-to-br from-[var(--clinical-primary)] to-violet-700 px-6 py-12 text-center text-white shadow-2xl sm:px-8">
+      <section className="rounded-3xl bg-[#0B0B0C] px-6 py-12 text-center text-[#F2EFE9] shadow-2xl sm:px-8">
         <h2 className="text-2xl font-black sm:text-3xl">Готовы попробовать на реальном кейсе?</h2>
-        <p className="mx-auto mt-3 max-w-lg text-sm text-white/85">
+        <p className="mx-auto mt-3 max-w-lg text-sm text-[#C9C2B6]">
           Инструмент ассистивный. Заключение и решение — за лечащим врачом.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -52,7 +52,7 @@ export function LandingFooter({ isAuthenticated }: LandingFooterProps) {
             href="/app"
             cta="cabinet"
             placement="landing_footer_cta"
-            className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-6 text-sm font-semibold text-[var(--clinical-primary-deep)] shadow transition hover:bg-white/95"
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#E6CD9C_0%,#C9A96E_55%,#8F7448_100%)] px-6 text-sm font-semibold text-[#0B0B0C] shadow transition hover:brightness-105"
           >
             {isAuthenticated ? "В личный кабинет" : "Открыть кабинет"}
           </TrackCtaLink>
@@ -60,7 +60,7 @@ export function LandingFooter({ isAuthenticated }: LandingFooterProps) {
             href={isAuthenticated ? "/profile/pro" : "/login?redirectedFrom=/profile/pro"}
             cta="pro"
             placement="landing_footer_cta"
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-white/40 bg-transparent px-6 text-sm font-semibold text-white transition hover:bg-white/10"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-[#C9A96E]/40 bg-transparent px-6 text-sm font-semibold text-[#F2EFE9] transition hover:border-[#E6CD9C]"
           >
             {isAuthenticated ? "Тариф PRO" : "Войти для PRO"}
           </TrackCtaLink>

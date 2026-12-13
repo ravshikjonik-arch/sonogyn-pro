@@ -39,6 +39,7 @@ export function formatSepta(input: OradsInput): string | null {
   if (input.septaThickness === "thin") return "тонкие";
   if (input.septaThickness === "thick") return "утолщённые";
   if (input.septaCount === "0") return "нет";
+  if (input.septaCount === "1") return "одна перегородка (билокулярное)";
   if (input.septaCount) return `перегородки (${input.septaCount})`;
   return null;
 }

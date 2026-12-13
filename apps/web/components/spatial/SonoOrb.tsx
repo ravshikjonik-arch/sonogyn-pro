@@ -24,7 +24,7 @@ export function SonoOrb({ label = "SonoGyn Pro", size = "md", className, ...prop
       {...props}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/sonogyn-avatar.png" alt={label} className="h-full w-full object-cover" />
+      <img src="/brand/sonogyn-avatar.png?v=gold" alt={label} className="h-full w-full object-cover" />
     </div>
   );
 }

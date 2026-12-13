@@ -97,7 +97,7 @@ export const ORADS_US_FEATURES: MorphologyFeatureDefinition[] = [
     displayName: "Количество перегородок",
     anatomy: "adnexa",
     valueType: "enum",
-    allowedValues: [v("0", "Нет"), v("1-3", "1–3"), v(">3", "Более 3")],
+    allowedValues: [v("0", "Нет"), v("1", "1"), v("1-3", "1–3"), v(">3", "Более 3")],
     applicableClassifications: PRO,
     definitionVersion: V,
     sourceReference: ORADS,

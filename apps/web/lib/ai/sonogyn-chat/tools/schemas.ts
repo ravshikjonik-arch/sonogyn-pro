@@ -106,7 +106,7 @@ export const OradsToolInputSchema = z
       "hydrosalpinx",
       "other",
     ]).optional(),
-    septaCount: naEnum(["0", "1-3", ">3"]).optional(),
+    septaCount: naEnum(["0", "1", "1-3", ">3"]).optional(),
     septaThickness: naEnum(["thin", "thick"]).optional(),
     solidComponent: naBool().describe(`Solid component present. ${NA_HINT}`).optional(),
     solidType: naEnum(["smooth", "irregular", "papillary"])

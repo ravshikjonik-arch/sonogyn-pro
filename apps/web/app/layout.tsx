@@ -100,7 +100,7 @@ export default function RootLayout({
         <style
           dangerouslySetInnerHTML={{
             __html:
-              "html,body{min-height:100%;margin:0}html[data-theme=dark],html.dark{background:#0d0f14;color:#edeff3}html[data-theme=light]{background:#ffffff;color:#1a1d24}",
+              "html,body{min-height:100%;margin:0}html[data-theme=dark],html.dark{background:#101116;color:#f4f1eb}html[data-theme=light]{background:#fafaf8;color:#252832}",
           }}
         />
       </head>

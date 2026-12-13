@@ -38,12 +38,51 @@ html[data-theme-forced="dark"] mark {
  */
 [data-marketing-shell="true"] {
   color-scheme: dark;
-  --clinical-foreground: #f1f5f9;
-  --clinical-foreground-muted: #94a3b8;
-  --clinical-primary-deep: #bfdbfe;
-  --clinical-primary: #2563eb;
-  --clinical-primary-hover: #1d4ed8;
-  --clinical-border: rgba(148, 163, 184, 0.14);
+  --m-bg: #101116;
+  --clinical-canvas: #101116;
+  --clinical-card: #171920;
+  --clinical-foreground: #f4f1eb;
+  --clinical-foreground-muted: #a9abb4;
+  --clinical-primary-deep: #e5c58a;
+  --clinical-primary: #c5a46d;
+  --clinical-primary-hover: #e5c58a;
+  --clinical-border: rgba(197, 164, 109, 0.18);
+  --color-violet-50: #f2efe9;
+  --color-violet-100: #e6cd9c;
+  --color-violet-200: #e6cd9c;
+  --color-violet-300: #c9a96e;
+  --color-violet-400: #c9a96e;
+  --color-violet-500: #8f7448;
+  --color-violet-700: #8f7448;
+  --color-violet-900: #0b0b0c;
+  --color-violet-950: #0b0b0c;
+  background: var(--m-bg);
+  color: var(--clinical-foreground);
+}
+
+html[data-theme="light"] [data-marketing-shell="true"],
+html[data-theme-forced="light"] [data-marketing-shell="true"] {
+  color-scheme: light;
+  --m-bg: #fafaf8;
+  --clinical-canvas: #fafaf8;
+  --clinical-card: #ffffff;
+  --clinical-foreground: #252832;
+  --clinical-foreground-muted: #626875;
+  --clinical-primary-deep: #967747;
+  --clinical-primary: #967747;
+  --clinical-primary-hover: #b99a62;
+  --clinical-border: #e8e4dc;
+  --color-violet-50: #2f3338;
+  --color-violet-100: #5c6168;
+  --color-violet-200: #5c6168;
+  --color-violet-300: #8c6432;
+  --color-violet-400: #8c6432;
+  --color-violet-500: #8c6432;
+  --color-violet-700: #6e4a20;
+  --color-violet-900: #0b0b0c;
+  --color-violet-950: #0b0b0c;
+  background: var(--m-bg);
+  color: var(--clinical-foreground);
 }
 
 .sonogyn-mesh-bg {
@@ -63,12 +102,12 @@ html[data-theme-forced="dark"] mark {
   align-items: center;
   justify-content: center;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, var(--clinical-primary), var(--clinical-accent-teal));
+  background: #c5a46d;
   font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: -0.02em;
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+  color: #101116;
+  box-shadow: 0 8px 24px rgba(201, 169, 110, 0.28);
 }
 
 .sonogyn-brand-pulse {
@@ -248,7 +287,7 @@ html.dark .sonogyn-clinical-app input:-webkit-autofill:focus {
 }
 
 .sonogyn-cta-glow {
-  box-shadow: 0 10px 30px rgba(14, 165, 233, 0.35);
+  box-shadow: 0 10px 30px rgba(143, 116, 72, 0.35);
 }
 
 /* Карточки калькуляторов и протоколов — всегда на клиническом фоне */
