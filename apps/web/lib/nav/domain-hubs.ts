@@ -143,6 +143,12 @@ export const OBSTETRICS_GROUPS: DomainHubGroup[] = [
         primary: true,
       },
       {
+        href: "/tools/calc/ob/ctg",
+        title: "Разбор КТГ",
+        description: "Ручные параметры по NICE, FIGO или ACOG. Снимок не читается",
+        badge: "Справочно",
+      },
+      {
         href: "/tools/calc/ob/fetometry",
         title: "Расчёт плода",
         description: "Биометрия, калиперы, нормы I–III триместра",

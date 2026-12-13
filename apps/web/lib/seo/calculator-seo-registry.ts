@@ -46,6 +46,13 @@ export const CALCULATOR_SEO_REGISTRY: CalculatorSeoEntry[] = [
     keywords: ["LN-RADS", "лимфоузел", "УЗИ", "калькулятор"],
   },
   {
+    path: "/tools/calc/ob/ctg",
+    title: "Разбор КТГ онлайн",
+    description:
+      "Справочный разбор введённых параметров КТГ по одному стандарту: NICE NG229, FIGO 2015 или ACOG № 10. Не диагноз и не решение о родоразрешении.",
+    keywords: ["КТГ", "кардиотокография", "NICE", "FIGO", "ACOG", "акушерство"],
+  },
+  {
     path: "/tools/calc/ob/bishop",
     title: "Шкала Bishop онлайн",
     description: "Расчёт баллов по шкале Bishop для оценки зрелости шейки матки перед родами.",
