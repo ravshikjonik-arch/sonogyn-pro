@@ -55,8 +55,8 @@ const GROUPS: DomainHubGroup[] = [
 export default function ToolsHubPage() {
   return (
     <ClinicalDomainHub
-      title="Клинические инструменты"
-      description="Те же разделы, что на главной: по специальностям и нозологиям."
+      title="Три роли"
+      description="Сначала специальность: УЗИ, акушер или гинеколог. Внутри — шкалы, протоколы и гайды."
       groups={GROUPS}
       backHref="/home"
       backLabel="← Разделы"

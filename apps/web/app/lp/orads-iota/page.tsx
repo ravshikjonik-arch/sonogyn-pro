@@ -58,7 +58,7 @@ export default function OradsIotaLandingPage() {
   return (
     <div
       data-marketing-shell="true"
-      className="min-h-screen bg-[#05030a] text-slate-100 sonogyn-mesh-bg"
+      className="min-h-screen bg-[var(--m-bg)] text-[var(--clinical-foreground)] sonogyn-mesh-bg"
     >
       <header className="border-b border-[var(--clinical-border)]/70 bg-[var(--clinical-header)]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">

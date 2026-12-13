@@ -25,7 +25,7 @@ export function OpenAccessEntryCard({ className }: Props) {
       <h2 className="mt-2 text-xl font-black tracking-tight">Сразу в кабинет</h2>
       <p className="mt-2 text-sm leading-relaxed text-violet-100/80">{OPEN_ACCESS_DEMO_DETAIL_RU}</p>
       <div className="mt-5 flex flex-col gap-2">
-        <Button asChild size="lg" className="w-full bg-white font-semibold text-violet-900 hover:bg-white/95">
+        <Button asChild size="lg" className="w-full font-semibold">
           <TrackCtaLink href="/home" cta="open_cabinet" placement="landing_hero">
             Открыть кабинет
             <ArrowRight className="ml-2 h-4 w-4" />

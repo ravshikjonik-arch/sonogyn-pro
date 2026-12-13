@@ -78,10 +78,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggle = useCallback(() => {
-    const onMarketing = pathname === "/landing" || pathname.startsWith("/lp/");
-    if (onMarketing) return;
     setMode(resolved === "dark" ? "light" : "dark");
-  }, [pathname, resolved, setMode]);
+  }, [resolved, setMode]);
 
   const value = useMemo(
     () => ({ mode, resolved, setMode, toggle }),

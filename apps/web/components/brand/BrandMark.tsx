@@ -9,7 +9,7 @@ export function BrandMark({ className }: Props) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/brand/sonogyn-avatar.png"
+      src="/brand/sonogyn-avatar.png?v=gold"
       alt="SonoGyn Pro"
       className={cn("h-10 w-10 shrink-0 rounded-xl object-cover", className)}
     />

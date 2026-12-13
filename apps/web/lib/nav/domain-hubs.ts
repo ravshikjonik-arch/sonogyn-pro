@@ -26,16 +26,125 @@ export type DomainHubGroup = {
   cards: DomainHubCard[];
 };
 
+export const ULTRASOUND_GROUPS: DomainHubGroup[] = [
+  {
+    title: "Шкалы",
+    cards: [
+      {
+        href: "/tools/o-rads",
+        title: "O-RADS US",
+        description: "Придатки: калькулятор, IOTA, эхограммы, протокол",
+        primary: true,
+        badge: "O-RADS",
+      },
+      {
+        href: "/tools/calc/rads/bi-rads",
+        title: "BI-RADS",
+        description: "Молочная железа, стратификация ACR",
+        primary: true,
+        badge: "BI-RADS",
+      },
+      {
+        href: "/tools/calc/rads/ti-rads",
+        title: "TI-RADS",
+        description: "Щитовидная железа, ACR Score",
+        primary: true,
+        badge: "TI-RADS",
+      },
+      {
+        href: "/tools/calc/rads/iota",
+        title: "IOTA",
+        description: "ADNEX, LR2, Simple Rules",
+        badge: "IOTA",
+      },
+      {
+        href: "/tools/calc/rads/ln-rads",
+        title: "LN-RADS",
+        description: "Лимфоузлы",
+        badge: "LN-RADS",
+      },
+      {
+        href: "/tools/rads",
+        title: "Комната ACR RADS",
+        description: "Все шкалы ACR в одном входе",
+      },
+    ],
+  },
+  {
+    title: "Атласы и срезы",
+    cards: [
+      {
+        href: "/tools/refs/us-scan-planes-atlas",
+        title: "Плоскости сканирования",
+        description: "Атлас срезов УЗИ",
+      },
+      {
+        href: "/tools/refs/orads-guide",
+        title: "Гайд O-RADS",
+        description: "Как читать категорию, справочно",
+      },
+      {
+        href: "/tools/refs/orads-echograms",
+        title: "Эхограммы O-RADS",
+        description: "Учебные примеры без диагноза",
+      },
+      {
+        href: "/tools/mapping",
+        title: "Анатомические макеты",
+        description: "Матка, яичник, молочная железа",
+      },
+    ],
+  },
+  {
+    title: "Протоколы и гайды",
+    cards: [
+      {
+        href: "/reports/adnex",
+        title: "Протокол придатков",
+        description: "Черновик описания. Решение за врачом",
+        primary: true,
+      },
+      {
+        href: "/tools/refs/guidelines",
+        title: "Клинические рекомендации",
+        description: "КР и приказы в кабинете",
+      },
+      {
+        href: "/tools/refs/sources",
+        title: "Официальные гайдлайны",
+        description: "ACR, FIGO, ISUOG, RCOG",
+      },
+      {
+        href: "/tools/consensus",
+        title: "Международные стандарты",
+        description: "Комнаты O-RADS, ACR, IOTA, ISUOG",
+      },
+      {
+        href: "/ai/consultants/us-prep",
+        title: "Помощник на приёме",
+        description: "Жалобы → чеклист УЗИ. Не диагноз",
+        badge: "AI",
+      },
+    ],
+  },
+];
+
 export const TOOLS_HOME_DOMAINS = [
   {
+    href: "/tools/ultrasound",
+    title: "Я врач УЗИ",
+    description: "Шкалы, атласы, протоколы и гайды ультразвука",
+    accent: "from-stone-600 to-stone-500",
+  },
+  {
     href: "/tools/obstetrics",
-    title: "Акушерство",
+    title: "Я акушер",
     description: "Беременность, FMF, фетометрия, допплер, калькуляторы",
     accent: "from-teal-600 to-cyan-500",
   },
   {
     href: "/tools/gynecology",
-    title: "Гинекология",
+    title: "Я гинеколог",
     description: "O-RADS, FIGO, контрацепция MEC, эндометрий, шейка, нозологии",
     accent: "from-rose-500 to-pink-400",
   },
