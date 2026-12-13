@@ -43,6 +43,11 @@ export const PLATFORM_QUICK_LINKS: PlatformQuickLink[] = [
     subtitle: "Комната: калькулятор · IOTA · эхограммы · протокол",
   },
   {
+    href: "/tools/calc/ob/ctg",
+    title: "Разбор КТГ",
+    subtitle: "Параметры кривой по одному стандарту. Снимок не читается",
+  },
+  {
     href: "/tools/calc/ob/bishop",
     title: "Шкала Bishop",
     subtitle: "Зрелость шейки матки перед индукцией родов",
