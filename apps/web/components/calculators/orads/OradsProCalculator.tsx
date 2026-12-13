@@ -425,7 +425,7 @@ export function OradsProCalculator({ onCrumb }: { onCrumb?: (label: string) => v
                       <>
                         <CalcSubLabel>Количество перегородок</CalcSubLabel>
                         <div className="flex flex-wrap gap-2">
-                          {(["0", "1-3", ">3"] as SeptaCount[]).map((v) => (
+                          {(["0", "1", "1-3", ">3"] as SeptaCount[]).map((v) => (
                             <CalcChip key={v} label={v} selected={f.septaCount === v} onClick={() => f.setSeptaCount(v)} />
                           ))}
                         </div>

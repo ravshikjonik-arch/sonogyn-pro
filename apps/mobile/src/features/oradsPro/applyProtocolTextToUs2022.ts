@@ -63,10 +63,12 @@ function extractedToProInput(ex: OradsExtractedInput): OradsInput {
   } else if (ex.structure === "solid") {
     input.lesionKind = "nonphysiological";
     input.structure = "solid";
-  } else if (ex.structure === "multilocular" || ex.locularity === "multilocular") {
+  } else if (ex.structure === "multilocular" || ex.locularity === "multilocular" || ex.locularity === "bilocular") {
     input.lesionKind = "nonphysiological";
     input.structure = "multilocular";
-    input.septaCount = ">3";
+    if (ex.septaCount) input.septaCount = ex.septaCount;
+    else if (ex.locularity === "bilocular") input.septaCount = "1";
+    else input.septaCount = ">3";
   } else if (ex.structure === "cystic" || ex.locularity === "unilocular" || ex.structure === "complex") {
     input.lesionKind = "nonphysiological";
     input.structure = "unilocular";

@@ -24,6 +24,8 @@ export type OradsExtractedInput = {
   solidComponentMm?: number;
   vascularity?: OradsVascularity;
   septations?: OradsSeptations;
+  /** "1" = exactly one complete septation; "1-3" = count not exact. */
+  septaCount?: "0" | "1" | "1-3" | ">3";
   ascites?: OradsAscites;
   contour?: OradsContour;
   echogenicity?: "anechoic" | "hypo" | "hyper" | "heterogeneous";
@@ -36,6 +38,14 @@ export type OradsExtractedInput = {
   noFocalLesion?: boolean;
   sourceText?: string;
 };
+
+/** Exact "одна перегородка" is bilocular. Vague "единичные" / "1–3" stays an inexact count. */
+function septaCountFromText(t: string): "1" | "1-3" | ">3" | undefined {
+  if (/одна\s+перегородк|одной\s+перегородк|ровно\s+одна\s+перегородк|билокуляр/.test(t)) return "1";
+  if (/единичн\S*\s+перегородк|(?<!\d)1\s*[-–]\s*3(?!\d)/.test(t)) return "1-3";
+  if (/более\s+3(?!\d)|множественн\S*\s+перегородк|>\s*3(?!\d)/.test(t)) return ">3";
+  return undefined;
+}
 
 /** Cyrillic word suffix (JS \\w is ASCII-only). */
 const CYR = "[а-яё]*";
@@ -160,8 +170,10 @@ export function parseOradsProtocolText(text: string): OradsExtractedInput {
   }
   if (new RegExp(`неровн${CYR}\\s+контур`).test(t)) out.contour = "irregular";
 
-  if (/без\s+перегород/.test(t)) out.septations = "none";
-  else if (
+  if (/без\s+перегород/.test(t)) {
+    out.septations = "none";
+    out.septaCount = "0";
+  } else if (
     new RegExp(
       `толст${CYR}\\s+перегород|утолщен${CYR}\\s+перегород|перегород${CYR}\\s+утолщен`,
     ).test(t)
@@ -169,10 +181,12 @@ export function parseOradsProtocolText(text: string): OradsExtractedInput {
     out.septations = "thick";
     out.locularity = out.locularity ?? "multilocular";
     if (out.lesionClass !== "solid") out.lesionClass = "nonsimple";
+    out.septaCount = septaCountFromText(t);
   } else if (/перегород/.test(t)) {
     out.septations = "thin";
     out.locularity = out.locularity ?? "multilocular";
     if (out.lesionClass !== "solid") out.lesionClass = "nonsimple";
+    out.septaCount = septaCountFromText(t);
   }
 
   if (/унилокуляр/.test(t)) out.locularity = "unilocular";
