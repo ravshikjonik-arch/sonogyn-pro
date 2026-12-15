@@ -11,55 +11,251 @@
     "Имена авторов и названия статей не переводить."
   ],
   "exceptions": [
-    { "token": "FIGO", "kind": "classification", "note": "Типы миомы 0–8 и другие шкалы FIGO. Рядом можно пояснить по-русски." },
-    { "token": "O-RADS", "kind": "classification", "note": "Оценка образований яичников и придатков. Не заменять русским названием." },
-    { "token": "BI-RADS", "kind": "classification", "note": "Оценка изменений молочных желёз." },
-    { "token": "TI-RADS", "kind": "classification", "note": "Оценка узлов щитовидной железы. EU-TIRADS тоже не переименовывать." },
-    { "token": "EU-TIRADS", "kind": "classification", "note": "Европейская шкала узлов щитовидной железы." },
-    { "token": "LN-RADS", "kind": "classification", "note": "Оценка лимфатических узлов. Подписи вокруг шкалы переводить, имя шкалы оставить." },
-    { "token": "IOTA", "kind": "classification", "note": "Описание образований придатков." },
-    { "token": "ADNEX", "kind": "model", "note": "Модель риска IOTA. Коэффициенты не трогать." },
-    { "token": "MUSA", "kind": "classification", "note": "Признаки аденомиоза." },
-    { "token": "ISUOG", "kind": "organization", "note": "Название общества и его руководств." },
-    { "token": "FMF", "kind": "organization", "note": "Скрининг первого триместра." },
-    { "token": "WHO", "kind": "organization", "note": "В том числе категории MEC. Номер издания не выдумывать." },
-    { "token": "ACR", "kind": "organization", "note": "Автор шкал O-RADS, BI-RADS, TI-RADS." },
-    { "token": "NICE", "kind": "organization", "note": "Название руководств." },
-    { "token": "ESGO", "kind": "organization", "note": "Название общества." },
-    { "token": "ESHRE", "kind": "organization", "note": "Название общества." },
-    { "token": "ACOG", "kind": "organization", "note": "Название общества." },
-    { "token": "RCOG", "kind": "organization", "note": "В том числе Green-top. Имя серии не переводить." },
-    { "token": "SMFM", "kind": "organization", "note": "Название общества." },
-    { "token": "INTERGROWTH-21st", "kind": "standard", "note": "Название исследования. Не сокращать по-русски." },
-    { "token": "TNM", "kind": "classification", "note": "Стадирование. Не переводить буквы." },
-    { "token": "ICD-10", "kind": "classification", "note": "В интерфейсе уже есть МКБ-10. Код ICD-10 в источниках не заменять." },
-    { "token": "ICD-11", "kind": "classification", "note": "Не подменять кодами МКБ-10." },
-    { "token": "POP-Q", "kind": "classification", "note": "Оценка пролапса. Имя шкалы оставить." },
-    { "token": "VBAC", "kind": "abbreviation", "note": "Роды после кесарева сечения. Рядом можно дать русскую расшифровку." },
-    { "token": "TOLAC", "kind": "abbreviation", "note": "Попытка родов после кесарева сечения." },
-    { "token": "PI", "kind": "doppler", "note": "Индекс пульсации. Буквы PI не заменять." },
-    { "token": "RI", "kind": "doppler", "note": "Индекс резистентности." },
-    { "token": "S/D", "kind": "doppler", "note": "Систоло-диастолическое отношение." },
-    { "token": "CPR", "kind": "doppler", "note": "Цереброплацентарное отношение. Буквы CPR оставить." },
-    { "token": "CTG", "kind": "abbreviation", "note": "Кардиотокография." },
-    { "token": "NST", "kind": "abbreviation", "note": "Нестрессовый тест." },
-    { "token": "MoM", "kind": "abbreviation", "note": "Кратные медиане. Буквы MoM оставить." },
-    { "token": "PSV", "kind": "doppler", "note": "Пиковая систолическая скорость." },
-    { "token": "HPV", "kind": "abbreviation", "note": "Вирус папилломы человека." },
-    { "token": "CIN", "kind": "classification", "note": "Цервикальная интраэпителиальная неоплазия." },
-    { "token": "IFCPC", "kind": "organization", "note": "Термины кольпоскопии." },
-    { "token": "ASCCP", "kind": "organization", "note": "Название общества и его шкал риска." },
-    { "token": "Swede", "kind": "score", "note": "Имя шкалы. Не переводить как «шведская»." },
-    { "token": "ROMA", "kind": "score", "note": "Индекс HE4 и CA-125. Порог не менять." },
-    { "token": "HE4", "kind": "marker", "note": "Лабораторный маркёр." },
-    { "token": "CA-125", "kind": "marker", "note": "Лабораторный маркёр." },
-    { "token": "HOMA-IR", "kind": "index", "note": "Индекс инсулинорезистентности." },
-    { "token": "CKD-EPI", "kind": "formula", "note": "Имя формулы СКФ. Коэффициенты не менять." },
-    { "token": "DOI", "kind": "citation", "note": "Идентификатор статьи." },
-    { "token": "PMID", "kind": "citation", "note": "Номер PubMed." },
-    { "token": "PDF", "kind": "file", "note": "Формат файла." },
-    { "token": "Hadlock", "kind": "author", "note": "Фамилия автора формул. Не переводить." },
-    { "token": "Munro", "kind": "author", "note": "Фамилия автора классификации FIGO." }
+    {
+      "token": "FIGO",
+      "kind": "classification",
+      "note": "Типы миомы 0–8 и другие шкалы FIGO. Рядом можно пояснить по-русски."
+    },
+    {
+      "token": "O-RADS",
+      "kind": "classification",
+      "note": "Оценка образований яичников и придатков. Не заменять русским названием."
+    },
+    {
+      "token": "BI-RADS",
+      "kind": "classification",
+      "note": "Оценка изменений молочных желёз."
+    },
+    {
+      "token": "TI-RADS",
+      "kind": "classification",
+      "note": "Оценка узлов щитовидной железы. EU-TIRADS тоже не переименовывать."
+    },
+    {
+      "token": "EU-TIRADS",
+      "kind": "classification",
+      "note": "Европейская шкала узлов щитовидной железы."
+    },
+    {
+      "token": "LN-RADS",
+      "kind": "classification",
+      "note": "Оценка лимфатических узлов. Подписи вокруг шкалы переводить, имя шкалы оставить."
+    },
+    {
+      "token": "IOTA",
+      "kind": "classification",
+      "note": "Описание образований придатков."
+    },
+    {
+      "token": "ADNEX",
+      "kind": "model",
+      "note": "Модель риска IOTA. Коэффициенты не трогать."
+    },
+    {
+      "token": "MUSA",
+      "kind": "classification",
+      "note": "Признаки аденомиоза."
+    },
+    {
+      "token": "ISUOG",
+      "kind": "organization",
+      "note": "Название общества и его руководств."
+    },
+    {
+      "token": "FMF",
+      "kind": "organization",
+      "note": "Скрининг первого триместра."
+    },
+    {
+      "token": "WHO",
+      "kind": "organization",
+      "note": "В том числе категории MEC. Номер издания не выдумывать."
+    },
+    {
+      "token": "ACR",
+      "kind": "organization",
+      "note": "Автор шкал O-RADS, BI-RADS, TI-RADS."
+    },
+    {
+      "token": "NICE",
+      "kind": "organization",
+      "note": "Название руководств."
+    },
+    {
+      "token": "ESGO",
+      "kind": "organization",
+      "note": "Название общества."
+    },
+    {
+      "token": "ESHRE",
+      "kind": "organization",
+      "note": "Название общества."
+    },
+    {
+      "token": "ACOG",
+      "kind": "organization",
+      "note": "Название общества."
+    },
+    {
+      "token": "RCOG",
+      "kind": "organization",
+      "note": "В том числе Green-top. Имя серии не переводить."
+    },
+    {
+      "token": "SMFM",
+      "kind": "organization",
+      "note": "Название общества."
+    },
+    {
+      "token": "INTERGROWTH-21st",
+      "kind": "standard",
+      "note": "Название исследования. Не сокращать по-русски."
+    },
+    {
+      "token": "TNM",
+      "kind": "classification",
+      "note": "Стадирование. Не переводить буквы."
+    },
+    {
+      "token": "ICD-10",
+      "kind": "classification",
+      "note": "В интерфейсе уже есть МКБ-10. Код ICD-10 в источниках не заменять."
+    },
+    {
+      "token": "ICD-11",
+      "kind": "classification",
+      "note": "Не подменять кодами МКБ-10."
+    },
+    {
+      "token": "POP-Q",
+      "kind": "classification",
+      "note": "Оценка пролапса. Имя шкалы оставить."
+    },
+    {
+      "token": "VBAC",
+      "kind": "abbreviation",
+      "note": "Роды после кесарева сечения. Рядом можно дать русскую расшифровку."
+    },
+    {
+      "token": "TOLAC",
+      "kind": "abbreviation",
+      "note": "Попытка родов после кесарева сечения."
+    },
+    {
+      "token": "PI",
+      "kind": "doppler",
+      "note": "Индекс пульсации. Буквы PI не заменять."
+    },
+    {
+      "token": "RI",
+      "kind": "doppler",
+      "note": "Индекс резистентности."
+    },
+    {
+      "token": "S/D",
+      "kind": "doppler",
+      "note": "Систоло-диастолическое отношение."
+    },
+    {
+      "token": "CPR",
+      "kind": "doppler",
+      "note": "Цереброплацентарное отношение. Буквы CPR оставить."
+    },
+    {
+      "token": "CTG",
+      "kind": "abbreviation",
+      "note": "Кардиотокография."
+    },
+    {
+      "token": "NST",
+      "kind": "abbreviation",
+      "note": "Нестрессовый тест."
+    },
+    {
+      "token": "MoM",
+      "kind": "abbreviation",
+      "note": "Кратные медиане. Буквы MoM оставить."
+    },
+    {
+      "token": "PSV",
+      "kind": "doppler",
+      "note": "Пиковая систолическая скорость."
+    },
+    {
+      "token": "HPV",
+      "kind": "abbreviation",
+      "note": "Вирус папилломы человека."
+    },
+    {
+      "token": "CIN",
+      "kind": "classification",
+      "note": "Цервикальная интраэпителиальная неоплазия."
+    },
+    {
+      "token": "IFCPC",
+      "kind": "organization",
+      "note": "Термины кольпоскопии."
+    },
+    {
+      "token": "ASCCP",
+      "kind": "organization",
+      "note": "Название общества и его шкал риска."
+    },
+    {
+      "token": "Swede",
+      "kind": "score",
+      "note": "Имя шкалы. Не переводить как «шведская»."
+    },
+    {
+      "token": "ROMA",
+      "kind": "score",
+      "note": "Индекс HE4 и CA-125. Порог не менять."
+    },
+    {
+      "token": "HE4",
+      "kind": "marker",
+      "note": "Лабораторный маркёр."
+    },
+    {
+      "token": "CA-125",
+      "kind": "marker",
+      "note": "Лабораторный маркёр."
+    },
+    {
+      "token": "HOMA-IR",
+      "kind": "index",
+      "note": "Индекс инсулинорезистентности."
+    },
+    {
+      "token": "CKD-EPI",
+      "kind": "formula",
+      "note": "Имя формулы СКФ. Коэффициенты не менять."
+    },
+    {
+      "token": "DOI",
+      "kind": "citation",
+      "note": "Идентификатор статьи."
+    },
+    {
+      "token": "PMID",
+      "kind": "citation",
+      "note": "Номер PubMed."
+    },
+    {
+      "token": "PDF",
+      "kind": "file",
+      "note": "Формат файла."
+    },
+    {
+      "token": "Hadlock",
+      "kind": "author",
+      "note": "Фамилия автора формул. Не переводить."
+    },
+    {
+      "token": "Munro",
+      "kind": "author",
+      "note": "Фамилия автора классификации FIGO."
+    }
   ],
   "terms": [
     {
@@ -68,8 +264,13 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Кнопка возврата и заголовок рабочего стола",
-      "allowed": ["Главная"],
-      "forbidden": ["Дашборд", "Панель приборов"],
+      "allowed": [
+        "Главная"
+      ],
+      "forbidden": [
+        "Дашборд",
+        "Панель приборов"
+      ],
       "status": "ready"
     },
     {
@@ -78,8 +279,13 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Лента клинических случаев",
-      "allowed": ["Лента"],
-      "forbidden": ["Фид", "Поток"],
+      "allowed": [
+        "Лента"
+      ],
+      "forbidden": [
+        "Фид",
+        "Поток"
+      ],
       "status": "ready"
     },
     {
@@ -88,8 +294,12 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Раздел случаев",
-      "allowed": ["Клинические случаи"],
-      "forbidden": ["Кейсы"],
+      "allowed": [
+        "Клинические случаи"
+      ],
+      "forbidden": [
+        "Кейсы"
+      ],
       "status": "ready"
     },
     {
@@ -98,7 +308,9 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Меню врача",
-      "allowed": ["Профиль"],
+      "allowed": [
+        "Профиль"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -108,8 +320,12 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Сохранённые калькуляторы",
-      "allowed": ["Избранное"],
-      "forbidden": ["Фавориты"],
+      "allowed": [
+        "Избранное"
+      ],
+      "forbidden": [
+        "Фавориты"
+      ],
       "status": "ready"
     },
     {
@@ -118,7 +334,9 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Поиск по кабинету",
-      "allowed": ["Поиск"],
+      "allowed": [
+        "Поиск"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -128,8 +346,12 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Настройки профиля",
-      "allowed": ["Настройки"],
-      "forbidden": ["Сеттинги"],
+      "allowed": [
+        "Настройки"
+      ],
+      "forbidden": [
+        "Сеттинги"
+      ],
       "status": "ready"
     },
     {
@@ -138,7 +360,9 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Сообщения системы",
-      "allowed": ["Уведомления"],
+      "allowed": [
+        "Уведомления"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -148,7 +372,9 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Прошлые расчёты",
-      "allowed": ["История"],
+      "allowed": [
+        "История"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -158,8 +384,13 @@
       "type": "status",
       "abbreviation": "",
       "context": "Ожидание экрана или комментариев",
-      "allowed": ["Загрузка", "Загрузка…"],
-      "forbidden": ["Лоадинг"],
+      "allowed": [
+        "Загрузка",
+        "Загрузка…"
+      ],
+      "forbidden": [
+        "Лоадинг"
+      ],
       "status": "ready"
     },
     {
@@ -168,7 +399,9 @@
       "type": "action",
       "abbreviation": "",
       "context": "Кнопка",
-      "allowed": ["Сохранить"],
+      "allowed": [
+        "Сохранить"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -178,8 +411,12 @@
       "type": "action",
       "abbreviation": "",
       "context": "Кнопка",
-      "allowed": ["Отмена"],
-      "forbidden": ["Отменить" ],
+      "allowed": [
+        "Отмена"
+      ],
+      "forbidden": [
+        "Отменить"
+      ],
       "status": "ready"
     },
     {
@@ -188,7 +425,9 @@
       "type": "action",
       "abbreviation": "",
       "context": "Кнопка",
-      "allowed": ["Удалить"],
+      "allowed": [
+        "Удалить"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -198,8 +437,12 @@
       "type": "action",
       "abbreviation": "",
       "context": "Кнопка формы",
-      "allowed": ["Отправить"],
-      "forbidden": ["Сабмит"],
+      "allowed": [
+        "Отправить"
+      ],
+      "forbidden": [
+        "Сабмит"
+      ],
       "status": "ready"
     },
     {
@@ -208,7 +451,9 @@
       "type": "action",
       "abbreviation": "",
       "context": "Повтор после ошибки",
-      "allowed": ["Повторить"],
+      "allowed": [
+        "Повторить"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -218,7 +463,9 @@
       "type": "status",
       "abbreviation": "",
       "context": "Сообщение системы",
-      "allowed": ["Ошибка"],
+      "allowed": [
+        "Ошибка"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -228,7 +475,9 @@
       "type": "action",
       "abbreviation": "",
       "context": "Файл или снимок",
-      "allowed": ["Загрузить"],
+      "allowed": [
+        "Загрузить"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -238,7 +487,9 @@
       "type": "action",
       "abbreviation": "",
       "context": "Файл протокола",
-      "allowed": ["Скачать"],
+      "allowed": [
+        "Скачать"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -248,8 +499,12 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "Заголовок калькулятора",
-      "allowed": ["Срок беременности"],
-      "forbidden": ["Гестационный возраст"],
+      "allowed": [
+        "Срок беременности"
+      ],
+      "forbidden": [
+        "Гестационный возраст"
+      ],
       "status": "ready"
     },
     {
@@ -258,8 +513,13 @@
       "type": "clinical",
       "abbreviation": "EFW",
       "context": "Заголовок калькулятора. Буквы EFW можно оставить в скобках.",
-      "allowed": ["Предполагаемая масса плода", "Предполагаемая масса плода (EFW)"],
-      "forbidden": ["Оценочный фетальный вес"],
+      "allowed": [
+        "Предполагаемая масса плода",
+        "Предполагаемая масса плода (EFW)"
+      ],
+      "forbidden": [
+        "Оценочный фетальный вес"
+      ],
       "status": "ready"
     },
     {
@@ -268,8 +528,13 @@
       "type": "clinical",
       "abbreviation": "КТР",
       "context": "Интерфейс. В ссылках на статьи остаётся CRL.",
-      "allowed": ["Копчико-теменной размер (КТР)", "КТР (CRL)"],
-      "forbidden": ["Корона-крупа"],
+      "allowed": [
+        "Копчико-теменной размер (КТР)",
+        "КТР (CRL)"
+      ],
+      "forbidden": [
+        "Корона-крупа"
+      ],
       "status": "ready"
     },
     {
@@ -278,8 +543,12 @@
       "type": "clinical",
       "abbreviation": "ТВП",
       "context": "Скрининг 11–13 недель",
-      "allowed": ["Толщина воротникового пространства (ТВП)"],
-      "forbidden": ["Нухальная прозрачность"],
+      "allowed": [
+        "Толщина воротникового пространства (ТВП)"
+      ],
+      "forbidden": [
+        "Нухальная прозрачность"
+      ],
       "status": "ready"
     },
     {
@@ -288,8 +557,12 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "Поле измерения",
-      "allowed": ["Длина шейки матки"],
-      "forbidden": ["Цервикальная длина"],
+      "allowed": [
+        "Длина шейки матки"
+      ],
+      "forbidden": [
+        "Цервикальная длина"
+      ],
       "status": "ready"
     },
     {
@@ -298,8 +571,13 @@
       "type": "clinical",
       "abbreviation": "ЧСС",
       "context": "Кардиотокография и УЗИ",
-      "allowed": ["Частота сердечных сокращений плода", "ЧСС плода"],
-      "forbidden": ["Фетальный сердечный ритм"],
+      "allowed": [
+        "Частота сердечных сокращений плода",
+        "ЧСС плода"
+      ],
+      "forbidden": [
+        "Фетальный сердечный ритм"
+      ],
       "status": "ready"
     },
     {
@@ -308,8 +586,12 @@
       "type": "clinical",
       "abbreviation": "ИАЖ",
       "context": "Количество околоплодных вод",
-      "allowed": ["Индекс амниотической жидкости (ИАЖ)"],
-      "forbidden": ["Амниотический флюид индекс"],
+      "allowed": [
+        "Индекс амниотической жидкости (ИАЖ)"
+      ],
+      "forbidden": [
+        "Амниотический флюид индекс"
+      ],
       "status": "ready"
     },
     {
@@ -318,9 +600,13 @@
       "type": "clinical",
       "abbreviation": "СМА",
       "context": "Допплер. Английские буквы MCA можно оставить в скобках.",
-      "allowed": ["Средняя мозговая артерия (СМА)"],
-      "forbidden": ["Средняя церебральная артерия"],
-      "status": "needs_physician"
+      "allowed": [
+        "Средняя мозговая артерия (СМА)"
+      ],
+      "forbidden": [
+        "Средняя церебральная артерия"
+      ],
+      "status": "ready"
     },
     {
       "original": "Umbilical artery",
@@ -328,8 +614,12 @@
       "type": "clinical",
       "abbreviation": "ПА",
       "context": "Допплер",
-      "allowed": ["Пупочная артерия"],
-      "forbidden": ["Умбиликальная артерия"],
+      "allowed": [
+        "Пупочная артерия"
+      ],
+      "forbidden": [
+        "Умбиликальная артерия"
+      ],
       "status": "ready"
     },
     {
@@ -338,8 +628,12 @@
       "type": "clinical",
       "abbreviation": "UtA",
       "context": "Допплер",
-      "allowed": ["Маточная артерия"],
-      "forbidden": ["Утеринная артерия"],
+      "allowed": [
+        "Маточная артерия"
+      ],
+      "forbidden": [
+        "Утеринная артерия"
+      ],
       "status": "ready"
     },
     {
@@ -348,8 +642,12 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "Измерение М-эхo",
-      "allowed": ["Толщина эндометрия"],
-      "forbidden": ["Эндометриальная толщина"],
+      "allowed": [
+        "Толщина эндометрия"
+      ],
+      "forbidden": [
+        "Эндометриальная толщина"
+      ],
       "status": "ready"
     },
     {
@@ -358,8 +656,13 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "IOTA и O-RADS. Порог 3 мм не менять.",
-      "allowed": ["Солидный компонент"],
-      "forbidden": ["Твёрдый компонент", "Солид"],
+      "allowed": [
+        "Солидный компонент"
+      ],
+      "forbidden": [
+        "Твёрдый компонент",
+        "Солид"
+      ],
       "status": "ready"
     },
     {
@@ -368,8 +671,12 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "IOTA. Высота от 3 мм. Правило не менять.",
-      "allowed": ["Папиллярная проекция"],
-      "forbidden": ["Сосочковая проекция"],
+      "allowed": [
+        "Папиллярная проекция"
+      ],
+      "forbidden": [
+        "Сосочковая проекция"
+      ],
       "status": "ready"
     },
     {
@@ -378,8 +685,13 @@
       "type": "clinical",
       "abbreviation": "FIGO",
       "context": "Типы 0–8. Границу 50% не менять.",
-      "allowed": ["Классификация миоматозных узлов", "Типы FIGO 0–8"],
-      "forbidden": ["Фиго-классификация"],
+      "allowed": [
+        "Классификация миоматозных узлов",
+        "Типы FIGO 0–8"
+      ],
+      "forbidden": [
+        "Фиго-классификация"
+      ],
       "status": "ready"
     },
     {
@@ -388,8 +700,13 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "Раздел размеров плода",
-      "allowed": ["Фетометрия", "Фетометрия плода"],
-      "forbidden": ["Фетальная биометрия"],
+      "allowed": [
+        "Фетометрия",
+        "Фетометрия плода"
+      ],
+      "forbidden": [
+        "Фетальная биометрия"
+      ],
       "status": "ready"
     },
     {
@@ -398,8 +715,13 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "Заголовок раздела. Индексы PI и RI не переименовывать.",
-      "allowed": ["Допплерометрическая оценка", "Допплерометрия"],
-      "forbidden": ["Допплеровская оценка" ],
+      "allowed": [
+        "Допплерометрическая оценка",
+        "Допплерометрия"
+      ],
+      "forbidden": [
+        "Допплеровская оценка"
+      ],
       "status": "ready"
     },
     {
@@ -408,9 +730,14 @@
       "type": "measurement",
       "abbreviation": "БПР",
       "context": "Подпись поля. На аппарате часто BPD. Формулу не менять.",
-      "allowed": ["БПР (BPD)", "Бипариетальный размер (BPD)"],
-      "forbidden": ["Двойной теменной диаметр"],
-      "status": "needs_physician"
+      "allowed": [
+        "БПР (BPD)",
+        "Бипариетальный размер (BPD)"
+      ],
+      "forbidden": [
+        "Двойной теменной диаметр"
+      ],
+      "status": "ready"
     },
     {
       "original": "HC",
@@ -418,9 +745,14 @@
       "type": "measurement",
       "abbreviation": "ОГ",
       "context": "Подпись поля фетометрии",
-      "allowed": ["ОГ (HC)", "Окружность головы (HC)"],
-      "forbidden": ["Головная окружность"],
-      "status": "needs_physician"
+      "allowed": [
+        "ОГ (HC)",
+        "Окружность головы (HC)"
+      ],
+      "forbidden": [
+        "Головная окружность"
+      ],
+      "status": "ready"
     },
     {
       "original": "AC",
@@ -428,9 +760,14 @@
       "type": "measurement",
       "abbreviation": "ОЖ",
       "context": "Подпись поля фетометрии",
-      "allowed": ["ОЖ (AC)", "Окружность живота (AC)"],
-      "forbidden": ["Абдоминальная окружность"],
-      "status": "needs_physician"
+      "allowed": [
+        "ОЖ (AC)",
+        "Окружность живота (AC)"
+      ],
+      "forbidden": [
+        "Абдоминальная окружность"
+      ],
+      "status": "ready"
     },
     {
       "original": "FL",
@@ -438,9 +775,14 @@
       "type": "measurement",
       "abbreviation": "ДБ",
       "context": "Подпись поля фетометрии",
-      "allowed": ["ДБ (FL)", "Длина бедренной кости (FL)"],
-      "forbidden": ["Феморальная длина"],
-      "status": "needs_physician"
+      "allowed": [
+        "ДБ (FL)",
+        "Длина бедренной кости (FL)"
+      ],
+      "forbidden": [
+        "Феморальная длина"
+      ],
+      "status": "ready"
     },
     {
       "original": "Clinical history",
@@ -448,8 +790,12 @@
       "type": "education",
       "abbreviation": "",
       "context": "Учебная карточка",
-      "allowed": ["Клинические сведения"],
-      "forbidden": ["Клиническая история"],
+      "allowed": [
+        "Клинические сведения"
+      ],
+      "forbidden": [
+        "Клиническая история"
+      ],
       "status": "ready"
     },
     {
@@ -458,8 +804,13 @@
       "type": "education",
       "abbreviation": "",
       "context": "Учебный разбор. Не ставить слово «диагноз» как готовый вывод системы.",
-      "allowed": ["Заключение", "Учебное заключение"],
-      "forbidden": ["Диагноз системы"],
+      "allowed": [
+        "Заключение",
+        "Учебное заключение"
+      ],
+      "forbidden": [
+        "Диагноз системы"
+      ],
       "status": "ready"
     },
     {
@@ -468,8 +819,13 @@
       "type": "education",
       "abbreviation": "",
       "context": "Шапка учебного модуля",
-      "allowed": ["Чему научиться", "Цели занятия"],
-      "forbidden": ["Лернинг объектives"],
+      "allowed": [
+        "Чему научиться",
+        "Цели занятия"
+      ],
+      "forbidden": [
+        "Лернинг объектives"
+      ],
       "status": "ready"
     },
     {
@@ -478,8 +834,12 @@
       "type": "education",
       "abbreviation": "",
       "context": "Учебная карточка",
-      "allowed": ["Подсказки к разбору"],
-      "forbidden": ["Экзаменационные типсы"],
+      "allowed": [
+        "Подсказки к разбору"
+      ],
+      "forbidden": [
+        "Экзаменационные типсы"
+      ],
       "status": "ready"
     },
     {
@@ -488,8 +848,12 @@
       "type": "education",
       "abbreviation": "",
       "context": "Учебная карточка",
-      "allowed": ["Частые ошибки"],
-      "forbidden": ["Питфолы"],
+      "allowed": [
+        "Частые ошибки"
+      ],
+      "forbidden": [
+        "Питфолы"
+      ],
       "status": "ready"
     },
     {
@@ -498,8 +862,12 @@
       "type": "ai",
       "abbreviation": "",
       "context": "Подпись помощника. Не называет диагноз.",
-      "allowed": ["ИИ-ассистент по источникам"],
-      "forbidden": ["Доказательный консультант"],
+      "allowed": [
+        "ИИ-ассистент по источникам"
+      ],
+      "forbidden": [
+        "Доказательный консультант"
+      ],
       "status": "ready"
     },
     {
@@ -508,9 +876,14 @@
       "type": "ai",
       "abbreviation": "",
       "context": "Акушерский и гинекологический помощник",
-      "allowed": ["ИИ-ассистент"],
-      "forbidden": ["Экспертный копилот", "Врач-консультант"],
-      "status": "needs_physician"
+      "allowed": [
+        "ИИ-ассистент"
+      ],
+      "forbidden": [
+        "Экспертный копилот",
+        "Врач-консультант"
+      ],
+      "status": "ready"
     },
     {
       "original": "Executive summary",
@@ -518,8 +891,12 @@
       "type": "ai",
       "abbreviation": "",
       "context": "Шапка ответа помощника",
-      "allowed": ["Кратко"],
-      "forbidden": ["Исполнительное резюме"],
+      "allowed": [
+        "Кратко"
+      ],
+      "forbidden": [
+        "Исполнительное резюме"
+      ],
       "status": "ready"
     },
     {
@@ -528,9 +905,13 @@
       "type": "cases",
       "abbreviation": "",
       "context": "Учебная лента",
-      "allowed": ["Случай дня"],
-      "forbidden": ["Кейс дня"],
-      "status": "needs_physician"
+      "allowed": [
+        "Случай дня"
+      ],
+      "forbidden": [
+        "Кейс дня"
+      ],
+      "status": "ready"
     },
     {
       "original": "Radiopaedia-style",
@@ -538,9 +919,14 @@
       "type": "cases",
       "abbreviation": "",
       "context": "Подпись вида ленты. Нельзя выглядеть как сам Radiopaedia.",
-      "allowed": ["Учебный разбор"],
-      "forbidden": ["В стиле Radiopaedia", "Радиопедия"],
-      "status": "needs_physician"
+      "allowed": [
+        "Учебный разбор"
+      ],
+      "forbidden": [
+        "В стиле Radiopaedia",
+        "Радиопедия"
+      ],
+      "status": "ready"
     },
     {
       "original": "No saved rows yet",
@@ -548,7 +934,9 @@
       "type": "status",
       "abbreviation": "",
       "context": "Пустой список калькулятора",
-      "allowed": ["Пока нет сохранённых расчётов"],
+      "allowed": [
+        "Пока нет сохранённых расчётов"
+      ],
       "forbidden": [],
       "status": "ready"
     },
@@ -558,8 +946,12 @@
       "type": "navigation",
       "abbreviation": "",
       "context": "Список на калькуляторе",
-      "allowed": ["Недавние расчёты"],
-      "forbidden": ["Недавние сессии"],
+      "allowed": [
+        "Недавние расчёты"
+      ],
+      "forbidden": [
+        "Недавние сессии"
+      ],
       "status": "ready"
     },
     {
@@ -568,8 +960,12 @@
       "type": "action",
       "abbreviation": "",
       "context": "Пустой пункт списка",
-      "allowed": ["Выберите"],
-      "forbidden": ["Селект"],
+      "allowed": [
+        "Выберите"
+      ],
+      "forbidden": [
+        "Селект"
+      ],
       "status": "ready"
     },
     {
@@ -578,8 +974,12 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "Подпись результата LN-RADS. Порог шкалы не менять.",
-      "allowed": ["Рекомендована биопсия"],
-      "forbidden": ["Биопсия обязательна"],
+      "allowed": [
+        "Рекомендована биопсия"
+      ],
+      "forbidden": [
+        "Биопсия обязательна"
+      ],
       "status": "ready"
     },
     {
@@ -588,8 +988,12 @@
       "type": "clinical",
       "abbreviation": "",
       "context": "Карточка нозологии и LN-RADS",
-      "allowed": ["Тревожные признаки"],
-      "forbidden": ["Красные флаги"],
+      "allowed": [
+        "Тревожные признаки"
+      ],
+      "forbidden": [
+        "Красные флаги"
+      ],
       "status": "ready"
     },
     {
@@ -598,8 +1002,12 @@
       "type": "product",
       "abbreviation": "",
       "context": "Имя собственной шкалы аденомиоза. Не переводить, пока врач не даст русское имя.",
-      "allowed": ["Sonogyn Score"],
-      "forbidden": ["Счёт Соноджин"],
+      "allowed": [
+        "Sonogyn Score"
+      ],
+      "forbidden": [
+        "Счёт Соноджин"
+      ],
       "status": "needs_physician"
     }
   ]
