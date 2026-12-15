@@ -7,7 +7,8 @@ import {
   estimateFetalWeight,
   estimateFetalWeightAll,
   formatGestationalAge,
-  gaDaysFromCrlMm,
+  assessCrlDating,
+  describeCrlDating,
   gaDaysFromLmp,
   interpretAfiRu,
   screeningHintsRu,
@@ -156,7 +157,10 @@ export function UltrasoundProtocolForm({
       return gaDaysFromLmp(new Date(protocol.lmp), new Date(protocol.study_date));
     }
     const b = protocol.biometry;
-    if (b.crl_mm) return gaDaysFromCrlMm(b.crl_mm);
+    if (b.crl_mm) {
+      const byCrl = assessCrlDating(b.crl_mm)?.intergrowth?.roundedDays ?? null;
+      if (byCrl != null) return byCrl;
+    }
     return combinedGaDaysFromBiometry({
       BPD: b.bpd_mm,
       HC: b.hc_mm,
@@ -164,6 +168,13 @@ export function UltrasoundProtocolForm({
       AC: b.ac_mm,
     });
   }, [protocol]);
+
+  const crlDatingLines = useMemo(() => {
+    const mm = protocol.biometry.crl_mm;
+    if (mm == null) return [];
+    const assessed = assessCrlDating(mm);
+    return assessed ? describeCrlDating(assessed) : [];
+  }, [protocol.biometry.crl_mm]);
 
   const computedEfw = useMemo(
     () =>
@@ -394,6 +405,9 @@ export function UltrasoundProtocolForm({
           <p>
             <strong>Срок:</strong> {formatGestationalAge(computedGaDays)}
           </p>
+          {crlDatingLines.length > 0 ? (
+            <p className="md:col-span-2 text-[var(--clinical-foreground-muted)]">{crlDatingLines.join(" ")}</p>
+          ) : null}
           {computedEfw ? (
             <p>
               <strong>EFW:</strong> {computedEfw.grams} г — {computedEfw.label}

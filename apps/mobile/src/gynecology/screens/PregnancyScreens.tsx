@@ -14,7 +14,9 @@ import {
 } from "../pregnancyCalc";
 import {
   datingFromBiometryAndUsDate,
+  assessCrlDating,
   datingFromCrlAndUsDate,
+  describeCrlDating,
   datingFromMsdAndUsDate,
   datingFromGaAtStudy,
   formatGaTodayLabel,
@@ -204,20 +206,28 @@ export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
       setOut("Дата УЗИ и КТР в мм");
       return;
     }
-    const dating = datingFromCrlAndUsDate(us, mm);
-    if (!dating) {
-      setOut("КТР обычно 2–84 мм для I триместра.");
+    const assessed = assessCrlDating(mm);
+    if (!assessed) {
+      setOut("Введите КТР в миллиметрах.");
       return;
     }
-    const atStudy = splitGaDays(dating.gaAtStudyDays);
+    const detail = describeCrlDating(assessed);
+    const dating = datingFromCrlAndUsDate(us, mm);
+    if (!dating) {
+      setOut(detail.join("\n"));
+      return;
+    }
     const gaToday = formatGaTodayLabel(dating);
     const hints = screeningHintsRu(gaToday.hintsGaDays);
     setOut(
-      `КТР ${mm} мм → срок на дату УЗИ: ${atStudy.weeks} нед. ${atStudy.days} дн.\n` +
-        `ПДР: ${formatRuDate(dating.edd)}\n` +
-        `Оценка ПМП: ${formatRuDate(dating.lmpEstimate)}\n` +
-        `${gaToday.line}\n\n` +
-        hints.join("\n")
+      [
+        ...detail,
+        `ПДР по INTERGROWTH-21st: ${formatRuDate(dating.edd)}`,
+        `Оценка ПМП: ${formatRuDate(dating.lmpEstimate)}`,
+        gaToday.line,
+        "",
+        ...hints,
+      ].join("\n"),
     );
   };
   return (

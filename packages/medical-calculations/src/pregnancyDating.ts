@@ -1,8 +1,8 @@
+import { assessCrlDating, type CrlDatingAssessment } from "./crlDating";
 import {
   approximateGaDaysFromBiometry,
   eddFromGaAtStudy,
   eddFromLmp,
-  gaDaysFromCrlTable,
   gaDaysFromMsdTable,
   gaDaysFromLmp,
   splitGaDays,
@@ -79,10 +79,11 @@ export function datingFromCrlAndUsDate(
   usDate: Date,
   crlMm: number,
   referenceDate?: Date,
-): (DatingFromStudyResult & { crlMm: number }) | null {
-  const gaDays = gaDaysFromCrlTable(crlMm);
-  if (gaDays == null) return null;
-  return { ...datingFromGaAtStudy(usDate, gaDays, referenceDate ?? new Date()), crlMm };
+): (DatingFromStudyResult & { crlMm: number; crlDating: CrlDatingAssessment }) | null {
+  const crlDating = assessCrlDating(crlMm);
+  const gaDays = crlDating?.intergrowth?.roundedDays ?? null;
+  if (crlDating == null || gaDays == null) return null;
+  return { ...datingFromGaAtStudy(usDate, gaDays, referenceDate ?? new Date()), crlMm, crlDating };
 }
 
 /** Датировка по СВД (MSD) — табл. 1.1 Medvedev / Grisolia 1993, gaP50. */

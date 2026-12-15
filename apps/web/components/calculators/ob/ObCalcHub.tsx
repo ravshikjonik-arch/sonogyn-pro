@@ -14,7 +14,9 @@ import { formatRuDate, parseIsoDate } from "@/lib/utils/ru-date";
 import {
   datingFromAntenatalVisit,
   datingFromBiometryAndUsDate,
+  assessCrlDating,
   datingFromCrlAndUsDate,
+  describeCrlDating,
   datingFromMsdAndUsDate,
   datingFromEdd,
   datingFromFetalMovement,
@@ -127,13 +129,15 @@ export function ObCalcHub({ initialTab = "lmp" }: { initialTab?: TabId }) {
     const us = parseIsoDate(crlDateIso);
     const mm = Number.parseFloat(crlMm.replace(",", "."));
     if (!us) return ["Проверьте дату УЗИ"];
+    const assessed = assessCrlDating(mm);
+    if (!assessed) return ["Введите КТР в миллиметрах."];
+    const detail = describeCrlDating(assessed);
     const dating = datingFromCrlAndUsDate(us, mm);
-    if (!dating) return ["КТР вне диапазона 2–84 мм"];
-    const atStudy = splitGaDays(dating.gaAtStudyDays);
+    if (!dating) return detail;
     const gaToday = formatGaTodayLabel(dating);
     return [
-      `КТР ${mm} мм → срок на дату УЗИ: ${atStudy.weeks} нед. ${atStudy.days} дн.`,
-      `ПДР: ${formatRuDate(dating.edd)}`,
+      ...detail,
+      `ПДР по INTERGROWTH-21st: ${formatRuDate(dating.edd)}`,
       `Оценка ПМП: ${formatRuDate(dating.lmpEstimate)}`,
       gaToday.line,
       "",
@@ -355,7 +359,7 @@ export function ObCalcHub({ initialTab = "lmp" }: { initialTab?: TabId }) {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Срок по КТР</CardTitle>
-              <CardDescription>I триместр · табличная интерполяция 2–84 мм</CardDescription>
+              <CardDescription>INTERGROWTH-21st, КТР 15–95 мм. Robinson/BMUS и Медведев — только сверка.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <label className="block text-sm font-semibold">
