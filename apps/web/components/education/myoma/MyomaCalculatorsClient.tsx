@@ -289,7 +289,9 @@ function FigoCard({ note }: { note: string }) {
     <section className="space-y-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4">
       <h2 className="text-lg font-semibold">Топография FIGO</h2>
       <p className="max-w-[72ch] text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
-        Помощник по данным, которые ввёл врач. Изображение не анализируется.
+        Помощник по данным, которые ввёл врач. Изображение не анализируется. Граница 50% — Munro et al., 2011.
+        Уточнения 2018 (ножка не шире 10% среднего диаметра, различие типов 2 и 3 гистероскопией, типов 4 и 5 по
+        деформации серозы) здесь не считаются.
       </p>
       <label className="block space-y-1 text-sm">
         <span>Основная топография</span>

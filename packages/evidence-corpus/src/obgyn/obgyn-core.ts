@@ -30,16 +30,18 @@ export const OBGYN_CORE_EVIDENCE: EvidenceEntry[] = [
     shelf: "obgyn",
     title: "Миома матки · классификация FIGO",
     summary:
-      "FIGO 2018 (0–8): тип определяет симптоматику, фертильность и тактику; submucous (0–2) — приоритет гистероскопии, intramural (3–4) и transmural (5–7) — по размеру и жалобам.",
+      "Munro et al., 2011, типы 0–8: тип определяет симптоматику, фертильность и тактику; submucous (0–2) — приоритет гистероскопии, intramural (3–4) и transmural (5–7) — по размеру и жалобам. Уточнения 2018 в калькулятор не входят.",
     clinicalPearl:
       "3D TVUS или sonohysterography для submucous; в протоколе — число узлов, тип FIGO, максимальный диаметр, contact with endometrium.",
     excerpt:
-      "The FIGO leiomyoma classification (types 0–8) standardizes reporting of fibroid location for surgical planning and fertility counseling.",
+      "Пересказ, не цитата: система FIGO 2011 задаёт типы миомы 0–8, чтобы одинаково описывать расположение узла.",
     tier: 1,
     source: {
-      label: "FIGO leiomyoma classification 2018",
+      label: "Munro et al., Int J Gynaecol Obstet. 2011;113(1):3–13",
       organization: "FIGO",
-      year: 2018,
+      year: 2011,
+      pmid: "21345435",
+      url: "https://pubmed.ncbi.nlm.nih.gov/21345435/",
     },
     tags: ["миома", "FIGO", "leiomyoma", "узлы", "матка"],
     relatedLinks: [
