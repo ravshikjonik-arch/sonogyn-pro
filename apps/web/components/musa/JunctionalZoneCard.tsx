@@ -23,7 +23,7 @@ export function JunctionalZoneCard({
   const band = MUSA_ADENOMYOSIS_KNOWLEDGE.junctionalZone.classification.find((c) => c.class === jzClass);
 
   return (
-    <MusaCard title="Junctional Zone (JZ)" description={MUSA_ADENOMYOSIS_KNOWLEDGE.junctionalZone.sonogynTip}>
+    <MusaCard title="Переходная зона (JZ)" description={MUSA_ADENOMYOSIS_KNOWLEDGE.junctionalZone.sonogynTip}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="jz-mm" className="mb-1 block text-sm font-medium">

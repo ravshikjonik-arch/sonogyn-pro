@@ -235,11 +235,11 @@ export function FetalDopplerFirstTrimesterClient() {
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
-              <SectionList title="Learning objectives" items={c.learningObjectives} />
-              <SectionList title="Key points" items={c.keyPoints} />
-              <SectionList title="Clinical pearls" items={c.clinicalPearls} />
-              <SectionList title="Resident tips" items={c.residentTips} />
-              <SectionList title="Exam pearls" items={c.examPearls} />
+              <SectionList title="Чему научиться" items={c.learningObjectives} />
+              <SectionList title="Главное" items={c.keyPoints} />
+              <SectionList title="Практические замечания" items={c.clinicalPearls} />
+              <SectionList title="Подсказки ординатору" items={c.residentTips} />
+              <SectionList title="Подсказки к разбору" items={c.examPearls} />
               {c.faq.length ? (
                 <div className="md:col-span-2">
                   <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--clinical-foreground-muted)]">
@@ -273,15 +273,15 @@ export function FetalDopplerFirstTrimesterClient() {
                   <CardDescription>{c.clinicalScenario}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
-                  <SectionList title="Ultrasound" items={c.ultrasoundFindings} />
-                  <SectionList title="Doppler" items={c.dopplerFindings} />
+                  <SectionList title="Ультразвук" items={c.ultrasoundFindings} />
+                  <SectionList title="Допплер" items={c.dopplerFindings} />
                   <p>
                     <span className="font-semibold">Как читать:</span> {c.interpretation}
                   </p>
                   <p>
                     <span className="font-semibold">Учебное заключение:</span> {c.finalDiagnosis}
                   </p>
-                  <SectionList title="Teaching points" items={c.teachingPoints} />
+                  <SectionList title="Учебные замечания" items={c.teachingPoints} />
                 </CardContent>
               </Card>
             ))}

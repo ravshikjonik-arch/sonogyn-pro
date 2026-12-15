@@ -188,7 +188,7 @@ export function VascularUltrasoundEducationClient() {
               <Block title="УЗ" items={c.ultrasoundFindings} />
               <Block title="Допплер" items={c.dopplerFindings} />
               <p className="font-medium">{c.interpretation}</p>
-              <Block title="Teaching points" items={c.teachingPoints} />
+              <Block title="Учебные замечания" items={c.teachingPoints} />
             </CardContent>
           </Card>
         ))}

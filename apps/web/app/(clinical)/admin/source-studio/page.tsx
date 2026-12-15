@@ -60,7 +60,7 @@ export default async function SourceStudioPage() {
           href="/tools/refs/evidence-assistant"
           className="rounded-xl border border-[var(--clinical-border)] px-4 py-2 text-sm hover:bg-[var(--clinical-muted)]"
         >
-          Evidence Assistant
+          Ассистент по источникам
         </Link>
       </div>
     </div>

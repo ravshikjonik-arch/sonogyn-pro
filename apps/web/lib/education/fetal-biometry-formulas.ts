@@ -18,7 +18,7 @@ export const FETAL_BIOMETRY_FORMULAS: BiometryFormula[] = [
     rangeWeeks: "9–13 нед (postmenstrual)",
   },
   {
-    parameter: "BPD, HC, AC, FL",
+    parameter: "БПР (BPD), ОГ (HC), ОЖ (AC), ДБ (FL)",
     purpose: "Biometry II–III trimester",
     formula: "Papageorghiou et al., Lancet 2014 (INTERGROWTH-21st related)",
     reference: "Papageorghiou AT et al. Lancet 2014",

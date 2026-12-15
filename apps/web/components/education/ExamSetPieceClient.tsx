@@ -167,7 +167,7 @@ export function ExamSetPieceClient() {
         <SelfAssessmentWidget
           bank={EXAM_SET_PIECE_QUIZ_BANK}
           storageKey="sonogyn:exam-set-pieces:quiz-progress"
-          title="OBGYN Exam Practice · 25 вопросов"
+          title="Учебный разбор · 25 вопросов"
           disclaimer={EXAM_SET_PIECE_DISCLAIMER}
           relatedLinks={[
             { href: "/tools/refs/exam-checklists", label: "Чек-листы AIUM/ISUOG" },

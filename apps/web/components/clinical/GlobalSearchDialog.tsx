@@ -236,7 +236,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: Props) {
                 <HitLink
                   href="/tools/refs/quiz-hub"
                   title="Клинические задачи"
-                  subtitle="Quiz hub · O-RADS · IOTA · exam practice"
+                  subtitle="Учебные тесты · O-RADS · IOTA"
                   onPick={onPick}
                 />
               </ResultSection>

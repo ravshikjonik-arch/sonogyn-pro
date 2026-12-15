@@ -645,7 +645,7 @@ function LegacyLoginForm() {
           <AuthSetupBanner />
         <form className="space-y-4" onSubmit={(e) => void onEmailLogin(e)}>
           <label className="block">
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Email</span>
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Эл. почта</span>
             <input
               className={authInputClass}
               type="email"
@@ -653,7 +653,7 @@ function LegacyLoginForm() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="doctor@mail.ru"
               required
-              aria-label="Email"
+              aria-label="Эл. почта"
               data-testid="email-input"
             />
           </label>
