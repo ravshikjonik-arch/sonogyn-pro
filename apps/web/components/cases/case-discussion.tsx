@@ -93,7 +93,7 @@ export function CaseDiscussion({ caseId, userId }: { caseId: string; userId: str
       </CardHeader>
       <CardContent className="space-y-6">
         {loading ? (
-          <p className="text-sm text-slate-500">Loading comments…</p>
+          <p className="text-sm text-slate-500">Загрузка комментариев…</p>
         ) : comments.length === 0 ? (
           <p className="text-sm text-slate-500">Start the thread — comments sync instantly via Supabase Realtime.</p>
         ) : (

@@ -19,7 +19,7 @@ export function CasePlaylistsBar({ activeId, onSelect }: Props) {
         <ListVideo className="h-4 w-4 text-[var(--clinical-primary)]" />
         Плейлисты кейсов
         <Badge variant="outline" className="text-[10px]">
-          Radiopaedia-style
+          Учебный разбор
         </Badge>
       </div>
       <div className="flex flex-wrap gap-2">

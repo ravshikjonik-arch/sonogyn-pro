@@ -198,7 +198,7 @@ export function LandingAuthCard({ className }: Props) {
       <form className="mt-4 space-y-3" onSubmit={(e) => void onSubmit(e)}>
 
         <label className="block">
-          <span className="text-xs font-semibold text-violet-100/80">Email</span>
+          <span className="text-xs font-semibold text-violet-100/80">Эл. почта</span>
           <input
             className={inputClass}
             type="email"

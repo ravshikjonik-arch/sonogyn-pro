@@ -19,7 +19,7 @@ const TOP_PILLS = [
   { icon: Sparkles, label: "AI 24/7" },
   { icon: MessageSquare, label: "Чат врачей" },
   { icon: Calculator, label: "Калькуляторы" },
-  { icon: ShieldCheck, label: "Evidence" },
+  { icon: ShieldCheck, label: "Источники" },
   { icon: BookOpen, label: "Обучение" },
 ] as const;
 

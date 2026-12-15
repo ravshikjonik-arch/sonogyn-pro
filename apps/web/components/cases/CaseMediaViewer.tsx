@@ -87,7 +87,7 @@ export function CaseMediaViewer({ mediaId, url, alt = "Снимок кейса",
         <DialogContent className="max-h-[90vh] max-w-4xl overflow-hidden">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between gap-2 pr-8">
-              <span>Radiopaedia-style viewer</span>
+              <span>Учебный просмотр</span>
               <div className="flex items-center gap-1">
                 <Button
                   type="button"

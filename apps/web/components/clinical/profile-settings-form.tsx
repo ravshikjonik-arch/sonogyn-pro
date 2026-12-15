@@ -125,7 +125,7 @@ export function ProfileSettingsForm({ initial }: Props) {
       } else if (payload?.career?.currentStage === "doctor" && payload.career.progressPercent === 75) {
         toast.message("Профиль обновлён", {
           description: "Следующий шаг — PRO.",
-          action: { label: "Paywall", onClick: () => { window.location.href = "/paywall"; } },
+          action: { label: "Тариф", onClick: () => { window.location.href = "/paywall"; } },
         });
       }
       router.refresh();
