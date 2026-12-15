@@ -245,6 +245,14 @@ const EDUCATION_LIBRARY_ITEMS_RAW: EducationLibraryItem[] = [
     tags: ["КР", "ДЗМ", "гайдлайны"],
   },
   {
+    id: "zakony-rf",
+    shelf: "reference",
+    title: "Законы РФ",
+    description: "Федеральные законы по здравоохранению. Текст открывается на pravo.gov.ru.",
+    href: "/tools/refs/zakony-rf",
+    tags: ["законы", "323-ФЗ", "pravo.gov.ru"],
+  },
+  {
     id: "musa-adenomyosis",
     shelf: "courses",
     title: "MUSA · Аденомиоз",

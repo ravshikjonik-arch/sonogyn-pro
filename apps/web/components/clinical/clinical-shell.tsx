@@ -87,6 +87,7 @@ const navGroups: { title: string; items: { href: string; label: string; icon: ty
     items: [
       { href: "/tools/refs", label: "Справочник", icon: BookMarked },
       { href: "/tools/refs/guidelines", label: "КР и приказы", icon: FileText },
+      { href: "/tools/refs/zakony-rf", label: "Законы РФ", icon: FileText },
     ],
   },
   {
