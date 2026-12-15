@@ -7,8 +7,8 @@ import type { NosologyLiteratureItem } from "./types";
 export const NOSOLOGY_LITERATURE: Record<string, NosologyLiteratureItem[]> = {
   "uterine-myoma": [
     {
-      pmid: "29490905",
-      clinicalPearl: "FIGO 2018 — базовая классификация узлов при УЗИ и маршрутизации лечения.",
+      pmid: "21345435",
+      clinicalPearl: "Munro et al., 2011: типы 0–8 и граница 50%. Уточнения 2018 (PMID 30198563) — ножка не шире 10% среднего диаметра, типы 2 и 3 по гистероскопии, типы 4 и 5 по деформации серозы. Калькулятор их не применяет.",
       tier: 2,
     },
     {
