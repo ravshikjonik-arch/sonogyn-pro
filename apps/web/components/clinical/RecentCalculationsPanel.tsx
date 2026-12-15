@@ -44,10 +44,8 @@ export function RecentCalculationsPanel() {
     };
   }, []);
 
-  if (recent.length === 0 && favorites.length === 0) return null;
-
   return (
-    <Card className="border-[var(--clinical-border)] shadow-none">
+    <Card id="favorites" className="border-[var(--clinical-border)] shadow-none">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <History className="h-4 w-4 text-[var(--clinical-primary)]" />
@@ -56,6 +54,11 @@ export function RecentCalculationsPanel() {
         <CardDescription>Локально на устройстве (до 50 на калькулятор). Без персональных данных пациента.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {favorites.length === 0 && recent.length === 0 ? (
+          <p className="text-sm text-[var(--clinical-foreground-muted)]">
+            Избранное пока пустое. Отметка хранится только на этом устройстве.
+          </p>
+        ) : null}
         {favorites.length > 0 ? (
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--clinical-foreground-muted)]">

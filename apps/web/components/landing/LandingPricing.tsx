@@ -109,7 +109,7 @@ export function LandingPricing({ isAuthenticated }: LandingPricingProps) {
         <Link href="/pricing" className="font-medium text-[var(--clinical-primary-deep)] hover:underline">
           странице тарифов
         </Link>
-        . Образовательный контент без PHI.
+        . Учебные материалы, без данных пациента.
       </p>
     </section>
   );

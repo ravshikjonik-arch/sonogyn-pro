@@ -31,7 +31,7 @@ export const ULTRASOUND_GROUPS: DomainHubGroup[] = [
     title: "Шкалы",
     cards: [
       {
-        href: "/tools/o-rads",
+        href: "/tools/calc/rads/o-rads",
         title: "O-RADS US",
         description: "Придатки: калькулятор, IOTA, эхограммы, протокол",
         primary: true,
@@ -149,7 +149,7 @@ export const TOOLS_HOME_DOMAINS = [
     accent: "from-rose-500 to-pink-400",
   },
   {
-    href: "/tools/o-rads",
+    href: "/tools/calc/rads/o-rads",
     title: "O-RADS US",
     description: "Комната: калькулятор · IOTA · эхограммы · реферат · протокол",
     accent: "from-violet-600 to-indigo-500",
@@ -375,7 +375,7 @@ export const GYNECOLOGY_GROUPS: DomainHubGroup[] = [
         badge: "IOTA",
       },
       {
-        href: "/tools/o-rads",
+        href: "/tools/calc/rads/o-rads",
         title: "O-RADS US",
         description: "Комната придатков: calc · IOTA · учёба · протокол",
         primary: true,

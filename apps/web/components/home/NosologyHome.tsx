@@ -50,7 +50,7 @@ const groups: Group[] = [
     title: "Гинекология",
     icon: Flower2,
     rows: [
-      { title: "O-RADS US", detail: "Комната придатков", href: "/tools/o-rads" },
+      { title: "O-RADS US", detail: "Калькулятор придатков", href: "/tools/calc/rads/o-rads" },
       { title: "IOTA", detail: "Простые правила и ADNEX", href: "/tools/calc/rads/iota" },
       { title: "Контрацепция MEC", detail: "Подбор метода на приёме", href: "/tools/contraception" },
       { title: "Калькуляторы", detail: "Эндометрий, POP-Q, шейка", href: "/tools/calc/gyn" },

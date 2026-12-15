@@ -27,18 +27,12 @@ export function SiteHero() {
             SonoGyn ведёт от задачи врача к нужному модулю: помощнику, клиническим рекомендациям,
             калькулятору, кейсам или шаблону заключения. Сначала клиническая задача, потом инструмент.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8">
             <Link
-              href="#roles"
-              className="rounded-full bg-[#C5A46D] px-6 py-3 text-sm font-medium text-[#101116]"
+              href="/tools/calc"
+              className="inline-flex rounded-full bg-[#C5A46D] px-6 py-3 text-sm font-medium text-[#101116] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#101116]"
             >
-              Выбрать маршрут
-            </Link>
-            <Link
-              href="/tools"
-              className="rounded-full border border-[color-mix(in_srgb,var(--clinical-primary)_40%,transparent)] px-6 py-3 text-sm text-[var(--clinical-foreground)]"
-            >
-              Рабочий стол
+              Открыть калькуляторы
             </Link>
           </div>
         </div>
