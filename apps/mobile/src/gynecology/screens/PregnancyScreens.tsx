@@ -14,7 +14,12 @@ import {
 } from "../pregnancyCalc";
 import {
   datingFromBiometryAndUsDate,
+  CRL_DATING_MODELS,
+  assessCrlDating,
+  crlDatingModelLabel,
   datingFromCrlAndUsDate,
+  describeCrlDating,
+  type CrlDatingModel,
   datingFromMsdAndUsDate,
   datingFromGaAtStudy,
   formatGaTodayLabel,
@@ -196,6 +201,7 @@ export function ScreenDekret({ setPage }: { setPage: (p: PageType) => void }) {
 export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
   const [usStr, setUsStr] = useState("");
   const [crl, setCrl] = useState("");
+  const [model, setModel] = useState<CrlDatingModel>("hadlock1992");
   const [out, setOut] = useState("");
   const run = () => {
     const us = parseRuDate(usStr);
@@ -204,20 +210,28 @@ export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
       setOut("Дата УЗИ и КТР в мм");
       return;
     }
-    const dating = datingFromCrlAndUsDate(us, mm);
-    if (!dating) {
-      setOut("КТР обычно 2–84 мм для I триместра.");
+    const assessed = assessCrlDating(mm);
+    if (!assessed) {
+      setOut("Введите КТР в миллиметрах.");
       return;
     }
-    const atStudy = splitGaDays(dating.gaAtStudyDays);
+    const detail = describeCrlDating(assessed, model);
+    const dating = datingFromCrlAndUsDate(us, mm, undefined, model);
+    if (!dating) {
+      setOut(detail.join("\n"));
+      return;
+    }
     const gaToday = formatGaTodayLabel(dating);
     const hints = screeningHintsRu(gaToday.hintsGaDays);
     setOut(
-      `КТР ${mm} мм → срок на дату УЗИ: ${atStudy.weeks} нед. ${atStudy.days} дн.\n` +
-        `ПДР: ${formatRuDate(dating.edd)}\n` +
-        `Оценка ПМП: ${formatRuDate(dating.lmpEstimate)}\n` +
-        `${gaToday.line}\n\n` +
-        hints.join("\n")
+      [
+        ...detail,
+        `ПДР по модели «${crlDatingModelLabel(model)}»: ${formatRuDate(dating.edd)}`,
+        `Оценка ПМП: ${formatRuDate(dating.lmpEstimate)}`,
+        gaToday.line,
+        "",
+        ...hints,
+      ].join("\n"),
     );
   };
   return (
@@ -228,6 +242,15 @@ export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
       <TextInput value={usStr} onChangeText={setUsStr} placeholder="20.03.2025" style={s.input} />
       <Text style={s.label}>КТР, мм</Text>
       <TextInput value={crl} onChangeText={setCrl} keyboardType="decimal-pad" placeholder="45" style={s.input} />
+      <Text style={s.label}>Модель для ПДР</Text>
+      {CRL_DATING_MODELS.map((item) => (
+        <Pressable key={item.id} style={s.btn} onPress={() => setModel(item.id)}>
+          <Text style={s.btnText}>
+            {model === item.id ? "● " : "○ "}
+            {item.label}. {item.detail}
+          </Text>
+        </Pressable>
+      ))}
       <Pressable style={s.btn} onPress={run}>
         <Text style={s.btnText}>Рассчитать</Text>
       </Pressable>

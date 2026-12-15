@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { hadlockGaFromCrlMm } from "./crlDating";
 import {
   datingFromCrlAndUsDate,
   datingFromGaAtStudy,
@@ -10,16 +11,21 @@ import {
 } from "./pregnancyDating";
 
 describe("pregnancyDating from study", () => {
-  it("CRL 45.5 mm on 2020-06-26 → Medvedev 1.2 p50, ПМП 2020-04-07, ПДР 2021-01-12", () => {
+  it("CRL 45.5 mm uses the selected Hadlock days, and ПДР is 280 days after that LMP", () => {
     const us = new Date(2020, 5, 26);
     const d = datingFromCrlAndUsDate(us, 45.5, us)!;
-    assert.equal(d.lmpEstimate.getFullYear(), 2020);
-    assert.equal(d.lmpEstimate.getMonth(), 3);
-    assert.equal(d.lmpEstimate.getDate(), 7);
-    assert.equal(d.edd.getFullYear(), 2021);
-    assert.equal(d.edd.getMonth(), 0);
-    assert.equal(d.edd.getDate(), 12);
-    assert.equal(d.gaAtStudyDays, 80);
+    assert.equal(d.gaAtStudyDays, hadlockGaFromCrlMm(45.5)?.roundedDays);
+    assert.equal(d.crlModel, "hadlock1992");
+    const lmp = new Date(us);
+    lmp.setDate(lmp.getDate() - d.gaAtStudyDays);
+    assert.equal(d.lmpEstimate.getFullYear(), lmp.getFullYear());
+    assert.equal(d.lmpEstimate.getMonth(), lmp.getMonth());
+    assert.equal(d.lmpEstimate.getDate(), lmp.getDate());
+    const edd = new Date(d.lmpEstimate);
+    edd.setDate(edd.getDate() + 280);
+    assert.equal(d.edd.getFullYear(), edd.getFullYear());
+    assert.equal(d.edd.getMonth(), edd.getMonth());
+    assert.equal(d.edd.getDate(), edd.getDate());
   });
 
   it("MSD 10 mm on 2020-06-26 → gaP50 5+6 (41 d)", () => {

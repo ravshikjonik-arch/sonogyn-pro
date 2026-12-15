@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { CrlDatingModelPicker } from "@/components/calculators/ob/CrlDatingModelPicker";
 import { LmpDateField } from "@/components/clinical/LmpDateField";
+import { useCrlDatingModel } from "@/lib/clinical/useCrlDatingModel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +16,10 @@ import { formatRuDate, parseIsoDate } from "@/lib/utils/ru-date";
 import {
   datingFromAntenatalVisit,
   datingFromBiometryAndUsDate,
+  assessCrlDating,
+  crlDatingModelLabel,
   datingFromCrlAndUsDate,
+  describeCrlDating,
   datingFromMsdAndUsDate,
   datingFromEdd,
   datingFromFetalMovement,
@@ -70,6 +75,7 @@ export function ObCalcHub({ initialTab = "lmp" }: { initialTab?: TabId }) {
   const [usDays, setUsDays] = useState("0");
   const [crlDateIso, setCrlDateIso] = useState<string | undefined>();
   const [crlMm, setCrlMm] = useState("");
+  const [crlModel, setCrlModel] = useCrlDatingModel();
   const [msdDateIso, setMsdDateIso] = useState<string | undefined>();
   const [msdMm, setMsdMm] = useState("");
   const [ivfMode, setIvfMode] = useState<"ov" | "ivf">("ov");
@@ -127,19 +133,21 @@ export function ObCalcHub({ initialTab = "lmp" }: { initialTab?: TabId }) {
     const us = parseIsoDate(crlDateIso);
     const mm = Number.parseFloat(crlMm.replace(",", "."));
     if (!us) return ["Проверьте дату УЗИ"];
-    const dating = datingFromCrlAndUsDate(us, mm);
-    if (!dating) return ["КТР вне диапазона 2–84 мм"];
-    const atStudy = splitGaDays(dating.gaAtStudyDays);
+    const assessed = assessCrlDating(mm);
+    if (!assessed) return ["Введите КТР в миллиметрах."];
+    const detail = describeCrlDating(assessed, crlModel);
+    const dating = datingFromCrlAndUsDate(us, mm, undefined, crlModel);
+    if (!dating) return detail;
     const gaToday = formatGaTodayLabel(dating);
     return [
-      `КТР ${mm} мм → срок на дату УЗИ: ${atStudy.weeks} нед. ${atStudy.days} дн.`,
-      `ПДР: ${formatRuDate(dating.edd)}`,
+      ...detail,
+      `ПДР по модели «${crlDatingModelLabel(crlModel)}»: ${formatRuDate(dating.edd)}`,
       `Оценка ПМП: ${formatRuDate(dating.lmpEstimate)}`,
       gaToday.line,
       "",
       ...screeningHintsRu(gaToday.hintsGaDays),
     ];
-  }, [crlDateIso, crlMm]);
+  }, [crlDateIso, crlMm, crlModel]);
 
   const msdResult = useMemo(() => {
     if (!msdDateIso || !msdMm.trim()) return [];
@@ -355,7 +363,7 @@ export function ObCalcHub({ initialTab = "lmp" }: { initialTab?: TabId }) {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Срок по КТР</CardTitle>
-              <CardDescription>I триместр · табличная интерполяция 2–84 мм</CardDescription>
+              <CardDescription>Врач выбирает модель для ПДР. Остальные строки — сверка, не дата родов.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <label className="block text-sm font-semibold">
@@ -366,6 +374,7 @@ export function ObCalcHub({ initialTab = "lmp" }: { initialTab?: TabId }) {
                 КТР, мм
                 <Input className="mt-1" inputMode="decimal" value={crlMm} onChange={(e) => setCrlMm(e.target.value)} placeholder="62" />
               </label>
+              <CrlDatingModelPicker model={crlModel} onChange={setCrlModel} />
               <ResultBox lines={crlResult} />
             </CardContent>
           </Card>

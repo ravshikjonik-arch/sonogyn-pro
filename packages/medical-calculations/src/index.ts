@@ -17,6 +17,7 @@ export {
   type LengthUnit,
 } from "./units";
 export * from "./gestationalAge";
+export * from "./crlDating";
 export * from "./pregnancyDating";
 export * from "./estimatedFetalWeight";
 export * from "./amnioticFluid";

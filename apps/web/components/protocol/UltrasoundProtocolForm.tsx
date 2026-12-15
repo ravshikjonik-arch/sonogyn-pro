@@ -7,7 +7,9 @@ import {
   estimateFetalWeight,
   estimateFetalWeightAll,
   formatGestationalAge,
-  gaDaysFromCrlMm,
+  assessCrlDating,
+  crlPointForModel,
+  describeCrlDating,
   gaDaysFromLmp,
   interpretAfiRu,
   screeningHintsRu,
@@ -22,6 +24,8 @@ import {
   type LengthUnit,
 } from "@repo/medical-calculations";
 import { calcPercentile } from "@repo/medvedev-reference";
+import { useCrlDatingModel } from "@/lib/clinical/useCrlDatingModel";
+import { CrlDatingModelPicker } from "@/components/calculators/ob/CrlDatingModelPicker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -95,6 +99,7 @@ export function UltrasoundProtocolForm({
   const [uterus3dOpen, setUterus3dOpen] = useState(false);
   const [nosologyOpen, setNosologyOpen] = useState(false);
   const [diagnosisSuggest, setDiagnosisSuggest] = useState<string[]>([]);
+  const [crlModel, setCrlModel] = useCrlDatingModel();
   const loadProtocol = useCallback(async () => {
     setLoading(true);
     try {
@@ -156,14 +161,25 @@ export function UltrasoundProtocolForm({
       return gaDaysFromLmp(new Date(protocol.lmp), new Date(protocol.study_date));
     }
     const b = protocol.biometry;
-    if (b.crl_mm) return gaDaysFromCrlMm(b.crl_mm);
+    if (b.crl_mm) {
+      const assessed = assessCrlDating(b.crl_mm);
+      const byCrl = assessed ? crlPointForModel(assessed, crlModel)?.roundedDays ?? null : null;
+      if (byCrl != null) return byCrl;
+    }
     return combinedGaDaysFromBiometry({
       BPD: b.bpd_mm,
       HC: b.hc_mm,
       FL: b.fl_mm,
       AC: b.ac_mm,
     });
-  }, [protocol]);
+  }, [protocol, crlModel]);
+
+  const crlDatingLines = useMemo(() => {
+    const mm = protocol.biometry.crl_mm;
+    if (mm == null) return [];
+    const assessed = assessCrlDating(mm);
+    return assessed ? describeCrlDating(assessed, crlModel) : [];
+  }, [protocol.biometry.crl_mm, crlModel]);
 
   const computedEfw = useMemo(
     () =>
@@ -391,9 +407,21 @@ export function UltrasoundProtocolForm({
           ))}
         </div>
         <div className="mt-4 grid gap-2 rounded-xl bg-[var(--clinical-muted)] p-4 text-sm md:grid-cols-2">
+          <div className="md:col-span-2">
+            <p className="mb-2 font-semibold">Модель срока по КТР</p>
+            <CrlDatingModelPicker model={crlModel} onChange={setCrlModel} />
+          </div>
           <p>
             <strong>Срок:</strong> {formatGestationalAge(computedGaDays)}
           </p>
+          {protocol.lmp && protocol.biometry.crl_mm ? (
+            <p className="md:col-span-2 text-[var(--clinical-foreground-muted)]">
+              Если указана дата менструации, срок в протоколе берётся от неё. Ниже — срок по КТР выбранной моделью.
+            </p>
+          ) : null}
+          {crlDatingLines.length > 0 ? (
+            <p className="md:col-span-2 text-[var(--clinical-foreground-muted)]">{crlDatingLines.join(" ")}</p>
+          ) : null}
           {computedEfw ? (
             <p>
               <strong>EFW:</strong> {computedEfw.grams} г — {computedEfw.label}
