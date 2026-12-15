@@ -22,14 +22,19 @@ export function CalculatorSourcesPanel({ calculatorId, className }: Props) {
       </h2>
       <ul className="mt-3 space-y-2 text-sm">
         {sources.map((item) => (
-          <li key={item.href + item.label}>
-            <Link
-              href={item.href}
-              className="text-[var(--clinical-primary-deep)] underline-offset-2 hover:underline"
-              {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            >
-              {item.label}
-            </Link>
+          <li key={(item.href ?? "gap") + item.label}>
+            {item.href ? (
+              <Link
+                href={item.href}
+                className="text-[var(--clinical-primary-deep)] underline-offset-2 hover:underline"
+                {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <p className="text-[var(--clinical-foreground)]">{item.label}</p>
+            )}
+            {item.note ? <p className="mt-1 text-[var(--clinical-foreground-muted)]">{item.note}</p> : null}
           </li>
         ))}
       </ul>

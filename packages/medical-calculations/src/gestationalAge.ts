@@ -4,8 +4,8 @@
  * References:
  * - Robinson HP, Fleming JEH. A critical evaluation of sonar "crown-rump length" measurements.
  *   Br J Obstet Gynaecol. 1975;82(9):702-710. (CRL formula, widely cited)
- * - Hadlock FP et al. Estimation of fetal weight with the use of head, body, and femur measurements.
- *   Radiology. 1985;151(2):333-337. (2nd/3rd trimester biometry tables — approximated here)
+ * - Hadlock: формула массы — estimatedFetalWeight.ts (AJOG 1985, PMID 3881966; Radiology 1984, PMID 6691115).
+ *   Таблицы фетометрии II–III триместра здесь названы приближением и с этими статьями не сверялись. ТРЕБУЕТ ПРОВЕРКИ.
  */
 
 /** CRL (mm) → gestational age in days (Robinson-Fleming approximation). */

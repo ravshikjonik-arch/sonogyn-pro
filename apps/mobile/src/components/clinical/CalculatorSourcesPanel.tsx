@@ -24,17 +24,25 @@ export function CalculatorSourcesPanel({ calculatorId }: Props) {
     >
       <Text style={styles.kicker}>Источники</Text>
       <Text style={styles.hint}>Ссылки на гайдлайны и первоисточники (Guideline 1.4.1).</Text>
-      {sources.map((item) => (
-        <Pressable
-          key={`${item.href}-${item.label}`}
-          onPress={() => open(item.href)}
-          accessibilityRole="link"
-          accessibilityHint="Открыть источник в браузере"
-          style={styles.row}
-        >
-          <Text style={styles.link}>{item.label}</Text>
-        </Pressable>
-      ))}
+      {sources.map((item) =>
+        item.href ? (
+          <Pressable
+            key={`${item.href}-${item.label}`}
+            onPress={() => open(item.href as string)}
+            accessibilityRole="link"
+            accessibilityHint="Открыть источник в браузере"
+            style={styles.row}
+          >
+            <Text style={styles.link}>{item.label}</Text>
+            {item.note ? <Text style={styles.hint}>{item.note}</Text> : null}
+          </Pressable>
+        ) : (
+          <View key={`gap-${item.label}`} style={styles.row}>
+            <Text style={styles.link}>{item.label}</Text>
+            {item.note ? <Text style={styles.hint}>{item.note}</Text> : null}
+          </View>
+        ),
+      )}
     </View>
   );
 }
