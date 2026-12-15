@@ -1,3 +1,5 @@
+import { clinicalSourceLinks } from "@repo/clinical-tools";
+
 import {
   CLINICAL_CONTENT_REVIEWER,
   type ClinicalContentReviewStatus,
@@ -115,12 +117,7 @@ export const CALCULATOR_LANDING_CONTENT: CalculatorLandingContent[] = [
       "Калькулятор собирает lexicon и предлагает ориентир категории BI-RADS US.",
       "Сверьте с клиникой, маммографией/МРТ и локальным алгоритмом маршрутизации.",
     ],
-    sources: [
-      {
-        label: "ACR BI-RADS Atlas — Ultrasound",
-        href: "https://www.acr.org/Clinical-Resources/Reporting-and-Data-Systems/BI-RADS",
-      },
-    ],
+    sources: clinicalSourceLinks("bi-rads"),
     limitations: [
       "Не заменяет полный маммологический маршрут и гистологическую верификацию.",
       "Категория на УЗИ может отличаться от маммографии / МРТ — фиксируйте модальность.",

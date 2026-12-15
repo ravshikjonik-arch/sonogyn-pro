@@ -4,6 +4,7 @@ export * from "./rooms";
 export * from "./consensus-rooms";
 export * from "./consensus-planned-routes";
 export * from "./calculator-guideline-sources";
+export * from "./clinical-registry";
 export * from "./registry-platform-links";
 export * from "./roles";
 export * from "./specializations";

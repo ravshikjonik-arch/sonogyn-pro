@@ -1,11 +1,14 @@
 /**
  * Estimated fetal weight (EFW) — all linear inputs in millimetres (mm).
  *
- * References:
- * - Hadlock FP, Harrist RB, Sharman RS, Deter RL, Park SK. Estimation of fetal weight with
- *   the use of head, body, and femur measurements. Radiology. 1985;151(2):333-337.
- * - Hadlock FP, Harrist RB, Carpenter RJ, Deter RL, Park SK. Sonographic estimation of fetal weight.
- *   Radiology. 1984;150(2):535-540. (HC-AC-FL)
+ * References (коэффициенты ниже не пересчитывались):
+ * - Hadlock FP et al. Am J Obstet Gynecol. 1985;151(3):333-337. PMID 3881966.
+ *   DOI 10.1016/0002-9378(85)90298-4. LOINC 11732-5 записывает уравнение на 4 параметра
+ *   со ссылкой на эту статью.
+ * - Hadlock FP et al. Radiology. 1984;150(2):535-540. PMID 6691115.
+ *   DOI 10.1148/radiology.150.2.6691115. Предыдущая регрессия, где добавлена длина бедра.
+ *   Старая подпись «Radiology 1985;151(2):333-337» смешивала журнал и страницы AJOG.
+ *   Построчная сверка коэффициентов с таблицей статьи не делалась: ТРЕБУЕТ ПРОВЕРКИ.
  * - Shepard MJ, Richards VA, Berkowitz RL, Warsof SL, Hobbins JC. An accurate formula for sonographic
  *   estimation of fetal weight. Obstet Gynecol. 1982;60(6):653-657.
  * - Warsof SL et al. The estimation of fetal weight by computer-assisted ultrasound. Am J Obstet Gynecol. 1984.
@@ -31,7 +34,8 @@ export type EfwResult = {
 };
 
 /**
- * Hadlock 4-parameter (BPD, HC, AC, FL) — Radiology 1985.
+ * Hadlock 4-parameter (BPD, HC, AC, FL). Коэффициенты не менялись.
+ * Уравнение в том виде, как его приводит LOINC 11732-5 к статье AJOG 1985.
  * log10(EFW) = 1.3596 − 0.00386(AC×FL) + 0.0064(HC) + 0.00061(BPD×AC) + 0.0424(AC) + 0.174(FL)
  * All measurements in cm internally.
  */

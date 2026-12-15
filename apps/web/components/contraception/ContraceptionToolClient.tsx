@@ -499,8 +499,9 @@ export function ContraceptionToolClient() {
 
       <footer className="space-y-3">
         <p className="text-center text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
-          Формулировки собственные по мотивам ВОЗ MEC 5-е изд., отечественных критериев 2023 и КР МЗ РФ
-          2026; сверяйте с действующим полным реестром.
+          Формулировки собственные по мотивам ВОЗ MEC 5-е изд. На 15.12.2026 у ВОЗ уже 6-е изд.
+          (ноябрь 2025, ISBN 978-92-4-011558-3); категории 6-го издания сюда не переносились.
+          Плюс отечественные критерии 2023 и КР МЗ РФ 2026; сверяйте с действующим полным реестром.
         </p>
         <ClinicalCdssDisclaimer />
       </footer>
