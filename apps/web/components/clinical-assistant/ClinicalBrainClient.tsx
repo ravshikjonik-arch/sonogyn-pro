@@ -384,7 +384,7 @@ export function ClinicalBrainClient() {
         <p style={{ margin: 0, fontSize: 11, color: "var(--clinical-foreground-muted, #8a94a6)" }}>
           Evidence: расчёты остаются локальными в движке; PubMed/КР подмешиваются для справочных вопросов.{" "}
           <Link href="/tools/refs/evidence-assistant" style={{ color: "#9fe3d4" }}>
-            Открыть Evidence Assistant
+            Открыть ассистента по источникам
           </Link>
         </p>
       ) : null}

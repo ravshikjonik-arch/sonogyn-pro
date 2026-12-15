@@ -24,7 +24,7 @@ export const CASE_LIBRARY_BUNDLES: CaseLibraryBundle[] = [
   {
     id: "exam-set-pieces",
     titleRu: "Exam Set-pieces · OBGYN",
-    description: "4 Radiopaedia-style сценария: история → report → differential + 25 exam Q.",
+    description: "4 учебных сценария: история, заключение, дифференциальный ряд и 25 вопросов.",
     badge: "4 scenarios",
     caseCount: 4,
     href: "/tools/refs/exam-set-pieces",

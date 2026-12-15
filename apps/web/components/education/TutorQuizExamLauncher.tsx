@@ -36,7 +36,7 @@ function toBlueprint(session: TutorQuizExamResponse, sourceBank: QuizBank): Exam
 
   return {
     id: `tutor-${session.mode}-${sourceBank.topic}`,
-    title: `AI Tutor · ${session.mode === "exam" ? "Exam" : "Quiz"} · ${session.topic ?? sourceBank.topic}`,
+    title: `Учебный ИИ · ${session.mode === "exam" ? "экзамен" : "тест"} · ${session.topic ?? sourceBank.topic}`,
     bank: {
       ...sourceBank,
       questions,
@@ -122,19 +122,19 @@ export function TutorQuizExamLauncher({ bank, className }: Props) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Sparkles className="h-4 w-4 text-[var(--clinical-primary)]" />
-          AI Tutor · Quiz / Exam
+          Учебный ИИ · тест или экзамен
         </CardTitle>
         <CardDescription>
-          Собирает учебную сессию из банка модуля (rule-first). Для exam включается таймер ExamEngine.
+          Собирает учебную сессию из банка модуля. В режиме экзамена включается таймер.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant={mode === "quiz" ? "default" : "outline"} onClick={() => setMode("quiz")}>
-            Quiz
+            Тест
           </Button>
           <Button type="button" size="sm" variant={mode === "exam" ? "default" : "outline"} onClick={() => setMode("exam")}>
-            Exam
+            Экзамен
           </Button>
         </div>
         <div className="flex flex-wrap gap-2">

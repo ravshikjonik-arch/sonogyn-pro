@@ -143,9 +143,9 @@ export function ExamEngineWidget({ blueprint, className }: Props) {
           <div className="flex flex-wrap gap-2">
             {(
               [
-                { id: "quick" as const, label: "Quick test" },
-                { id: "certification" as const, label: "Certification" },
-                { id: "mock" as const, label: "Mock exam" },
+                { id: "quick" as const, label: "Короткий тест" },
+                { id: "certification" as const, label: "Аттестация" },
+                { id: "mock" as const, label: "Пробный экзамен" },
               ] as const
             ).map((item) => (
               <Button

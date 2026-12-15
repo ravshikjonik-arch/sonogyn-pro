@@ -298,7 +298,7 @@ export function EvidenceWorkspace({ initialShelf }: { initialShelf?: EvidenceShe
           className="inline-flex items-center gap-1 text-xs font-medium text-[var(--clinical-primary)] underline"
         >
           <Sparkles className="h-3 w-3" />
-          Evidence Assistant — live PubMed / Cochrane / AI
+          ИИ-ассистент по источникам — PubMed, Cochrane и клинические рекомендации
         </Link>
       </header>
 
@@ -386,7 +386,7 @@ export function EvidenceWorkspace({ initialShelf }: { initialShelf?: EvidenceShe
             >
               Недостаточно данных в полке SonoEvidence
               {result.gradeLabel ? ` (${result.gradeLabel})` : ""}. Это не клинический вывод. Для live
-              PubMed / КР откройте Evidence Assistant.
+              PubMed и клинические рекомендации откройте в ассистенте по источникам.
             </p>
           ) : result.gradeLabel ? (
             <Badge variant="outline" className="text-xs">

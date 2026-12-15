@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export const metadata = buildPublicMetadata({
-  title: "Teaching Case Library · Radiopaedia-style",
+  title: "Учебные клинические случаи",
   description: "Curated bundles учебных кейсов: fetal anatomy, O-RADS, set-pieces, vascular, cervix, community cases.",
   path: "/tools/refs/case-library",
 });
@@ -28,7 +28,7 @@ export default function CaseLibraryPage() {
           </Button>
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">Radiopaedia-style</Badge>
+              <Badge variant="outline">Учебный разбор</Badge>
               <Badge variant="outline">{CASE_LIBRARY_BUNDLES.length} подборок</Badge>
               <Badge variant="outline">~{CASE_LIBRARY_TOTAL}+ cases</Badge>
             </div>

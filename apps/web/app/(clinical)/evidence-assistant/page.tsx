@@ -2,8 +2,8 @@ import { EvidenceAssistantWorkspace } from "@/components/evidence/EvidenceAssist
 import { buildPublicMetadata } from "@/lib/seo/build-public-metadata";
 
 export const metadata = buildPublicMetadata({
-  title: "Evidence Assistant",
-  description: "Доказательная медицина: unified search и AI-ассистент.",
+  title: "ИИ-ассистент по источникам",
+  description: "Поиск по клиническим рекомендациям, PubMed и Cochrane. Справочно, не диагноз.",
   path: "/evidence-assistant",
 });
 

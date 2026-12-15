@@ -610,7 +610,7 @@ export function EvidenceAssistantWorkspace() {
       <header className="space-y-2">
         <div className="flex items-center gap-2">
           <Sparkles className="h-6 w-6 text-[var(--clinical-primary)]" />
-          <h1 className="text-2xl font-semibold tracking-tight">Evidence Assistant</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">ИИ-ассистент по источникам</h1>
         </div>
         <p className="text-sm text-[var(--clinical-foreground-muted)]">
           Навигатор по КР/НПА и литературе: ответ со ссылкой на раздел источника. Режим «КР МЗ РФ» — как IQDOC, но
@@ -901,7 +901,7 @@ export function EvidenceAssistantWorkspace() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">История запросов</CardTitle>
-            <CardDescription>Последние вопросы к Evidence Assistant (только ваши)</CardDescription>
+            <CardDescription>Последние вопросы к ассистенту по источникам (только ваши)</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">

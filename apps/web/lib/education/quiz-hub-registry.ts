@@ -19,7 +19,7 @@ export const QUIZ_HUB_ENTRIES: QuizHubEntry[] = [
   {
     id: "exam-set-pieces",
     title: "OBGYN exam practice · set-pieces",
-    subtitle: "История → отчёт → differential · Radiopaedia-style",
+    subtitle: "История → заключение → дифференциальный ряд · учебный разбор",
     href: "/tools/refs/exam-set-pieces",
     personas: ["doctor", "intern", "student"],
     difficulty: "doctor",
