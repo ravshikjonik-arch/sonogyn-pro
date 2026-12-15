@@ -212,10 +212,10 @@ export function FetalWeightCalculator({ initialTab }: { initialTab?: string }) {
             </p>
             <CalcStepCard title="Фетометрия, мм">
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="BPD" value={bpd} onChange={setBpd} />
-                <Field label="HC" value={hc} onChange={setHc} />
-                <Field label="AC" value={ac} onChange={setAc} />
-                <Field label="FL" value={fl} onChange={setFl} />
+                <Field label="БПР (BPD)" value={bpd} onChange={setBpd} />
+                <Field label="ОГ (HC)" value={hc} onChange={setHc} />
+                <Field label="ОЖ (AC)" value={ac} onChange={setAc} />
+                <Field label="ДБ (FL)" value={fl} onChange={setFl} />
               </div>
             </CalcStepCard>
             {hadlockResults.length > 0 ? (

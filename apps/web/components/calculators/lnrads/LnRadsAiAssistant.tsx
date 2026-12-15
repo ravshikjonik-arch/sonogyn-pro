@@ -17,7 +17,7 @@ const PATTERNS: { id: LnPatternId; label: string }[] = [
   { id: "oval", label: "Овальный" },
   { id: "round", label: "Округлый" },
   { id: "lobulated", label: "Дольчатый" },
-  { id: "spiculated", label: "Spiculated" },
+  { id: "spiculated", label: "Спикулообразный" },
   { id: "necrotic", label: "Некроз" },
   { id: "cystic", label: "Кистозный" },
   { id: "calcified", label: "Кальцинаты" },
@@ -42,7 +42,7 @@ export function LnRadsAiAssistant() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 p-4 lg:p-8">
       <p className="text-sm text-[var(--clinical-foreground-muted)]">
-        AI Pattern Recognition: выберите морфологический паттерн — система предскажет диагноз, LN-RADS и рекомендации.
+        Подсказка по форме узла: выберите признак — система покажет учебный вариант LN-RADS и что проверить. Это не диагноз.
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -51,19 +51,19 @@ export function LnRadsAiAssistant() {
         ))}
       </div>
 
-      <CalcStepCard title="Результат pattern recognition">
+      <CalcStepCard title="Учебный вариант">
         <div className="flex flex-wrap gap-2">
           <Badge>LN-RADS {result.lnRadsCategory}</Badge>
-          <Badge variant="outline">Risk: {result.estimatedMalignancyRisk}</Badge>
+          <Badge variant="outline">Риск: {result.estimatedMalignancyRisk}</Badge>
         </div>
         <p className="mt-2 text-sm">{result.teachingNote}</p>
-        <p className="mt-2 text-sm font-bold">Predicted diagnoses:</p>
+        <p className="mt-2 text-sm font-bold">Вероятные варианты:</p>
         <ul className="list-inside list-disc text-sm">
           {result.predictedDiagnoses.map((d) => (
             <li key={d.id}>{d.nameRu}</li>
           ))}
         </ul>
-        <p className="mt-2 text-sm font-bold">Recommendations:</p>
+        <p className="mt-2 text-sm font-bold">Что проверить:</p>
         <ul className="list-inside list-disc text-sm">
           {result.recommendations.map((r) => (
             <li key={r}>{r}</li>
@@ -84,7 +84,7 @@ export function LnRadsCaseLibrary() {
         {(["beginner", "intermediate", "advanced", "expert"] as const).map((d) => (
           <CalcChip
             key={d}
-            label={d === "beginner" ? "Beginner" : d === "intermediate" ? "Intermediate" : d === "advanced" ? "Advanced" : "Expert"}
+            label={d === "beginner" ? "Начальный" : d === "intermediate" ? "Средний" : d === "advanced" ? "Продвинутый" : "Эксперт"}
             selected={difficulty === d}
             onClick={() => setDifficulty(d)}
           />
@@ -113,10 +113,10 @@ export function LnRadsCaseLibrary() {
           <p className="text-sm"><span className="font-bold">Сценарий:</span> {c.clinicalScenario}</p>
           <p className="mt-2 text-sm font-bold">УЗ-признаки</p>
           <ul className="list-inside list-disc text-sm">{c.ultrasoundFindings.map((f) => <li key={f}>{f}</li>)}</ul>
-          <p className="mt-2 text-sm font-bold">Doppler</p>
+          <p className="mt-2 text-sm font-bold">Допплер</p>
           <ul className="list-inside list-disc text-sm">{c.dopplerFindings.map((f) => <li key={f}>{f}</li>)}</ul>
-          <p className="mt-2 text-sm"><span className="font-bold">Диагноз:</span> {c.diagnosis}</p>
-          <p className="text-sm"><span className="font-bold">DDx:</span> {c.differentialDiagnosis.join(", ")}</p>
+          <p className="mt-2 text-sm"><span className="font-bold">Учебное заключение:</span> {c.diagnosis}</p>
+          <p className="text-sm"><span className="font-bold">Дифференциальный ряд:</span> {c.differentialDiagnosis.join(", ")}</p>
           <p className="mt-2 text-xs text-[var(--clinical-foreground-muted)]">{c.teachingPoints.join(" ")}</p>
           </div>
         </article>

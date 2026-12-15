@@ -105,28 +105,28 @@ export function CpiDecisionEngineFlow() {
   );
 
   const ifcpcSections = [
-    { id: "abnormal_grade1", title: "Grade 1" },
-    { id: "abnormal_grade2", title: "Grade 2" },
+    { id: "abnormal_grade1", title: "Слабые изменения (grade 1)" },
+    { id: "abnormal_grade2", title: "Выраженные изменения (grade 2)" },
     { id: "suspicious_invasion", title: "Инвазия" },
   ] as const;
 
   return (
     <div className="space-y-6 px-4 py-10 lg:px-10">
       <Button variant="ghost" size="sm" asChild>
-        <Link href="/tools/calc/gyn/cin-risk">← CIN Risk Calculator</Link>
+        <Link href="/tools/calc/gyn/cin-risk">← Риск CIN</Link>
       </Button>
 
       <header className="mx-auto max-w-5xl space-y-2">
         <Badge variant="outline">IFCPC · ASCCP · WHO · ESGO</Badge>
-        <h1 className="text-3xl font-black tracking-tight">Cervical Pathology Intelligence</h1>
+        <h1 className="text-3xl font-black tracking-tight">Оценка патологии шейки матки</h1>
         <p className="text-sm text-[var(--clinical-foreground-muted)]">
-          Clinical Decision Engine — 8 блоков, JSON Rules, дерево решений с источниками.
+          Справочный разбор по блокам. Источники указаны. Не диагноз.
         </p>
       </header>
 
       <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-2">
         <div className="space-y-4">
-          <CalcStepCard title="Block 1 · IFCPC" required>
+          <CalcStepCard title="Блок 1 · IFCPC" required>
             <CalcSubLabel>TZ / SCJ / адекватность</CalcSubLabel>
             <div className="flex flex-wrap gap-2">
               {(["tz1", "tz2", "tz3"] as const).map((tz) => (
@@ -176,7 +176,7 @@ export function CpiDecisionEngineFlow() {
             ))}
           </CalcStepCard>
 
-          <CalcStepCard title="Block 2–3 · HPV + Bethesda">
+          <CalcStepCard title="Блоки 2–3 · HPV и Bethesda">
             <label className="block text-sm font-semibold">
               Возраст
               <Input
@@ -190,7 +190,7 @@ export function CpiDecisionEngineFlow() {
               <BoolChip label="HPV 16" value={input.hpv16Positive} onChange={(v) => setInput((p: CpiPatientInput) => ({ ...p, hpv16Positive: v }))} />
               <BoolChip label="HPV 18" value={input.hpv18Positive} onChange={(v) => setInput((p: CpiPatientInput) => ({ ...p, hpv18Positive: v }))} />
               <BoolChip label="31/33/45/52/58" value={input.hpv3133455258Positive} onChange={(v) => setInput((p: CpiPatientInput) => ({ ...p, hpv3133455258Positive: v }))} />
-              <BoolChip label="Иммунodef." value={input.immunodeficiency} onChange={(v) => setInput((p: CpiPatientInput) => ({ ...p, immunodeficiency: v }))} />
+              <BoolChip label="Иммунодефицит" value={input.immunodeficiency} onChange={(v) => setInput((p: CpiPatientInput) => ({ ...p, immunodeficiency: v }))} />
               <BoolChip label="Беременность" value={input.pregnancy} onChange={(v) => setInput((p: CpiPatientInput) => ({ ...p, pregnancy: v }))} />
             </div>
             <CalcSubLabel>Цитология</CalcSubLabel>
@@ -206,15 +206,15 @@ export function CpiDecisionEngineFlow() {
             </div>
           </CalcStepCard>
 
-          <CalcStepCard title="Block 4 · AIS / железистый">
+          <CalcStepCard title="Блок 4 · AIS и железистый эпителий">
             <div className="flex flex-wrap gap-2">
               {(
                 [
                   ["none", "Нет"],
                   ["agc_nos", "AGC-NOS"],
-                  ["agc_favor_neoplasia", "AGC favor neo"],
-                  ["ais_suspected", "AIS suspected"],
-                  ["confirmed_ais", "AIS confirmed"],
+                  ["agc_favor_neoplasia", "AGC, подозрение на неоплазию"],
+                  ["ais_suspected", "Подозрение на AIS"],
+                  ["confirmed_ais", "AIS подтверждён"],
                 ] as const
               ).map(([v, l]) => (
                 <CalcChip
@@ -232,7 +232,7 @@ export function CpiDecisionEngineFlow() {
             />
           </CalcStepCard>
 
-          <CalcStepCard title="Block 7 · Quality">
+          <CalcStepCard title="Блок 7 · качество осмотра">
             {(
               [
                 ["photoPreAcetic", "Фото до уксуса"],
@@ -258,7 +258,7 @@ export function CpiDecisionEngineFlow() {
           </CalcStepCard>
 
           <Button className="w-full" size="lg" onClick={() => setCalculated(true)}>
-            Запустить Clinical Decision Engine
+            Рассчитать
           </Button>
         </div>
 
@@ -266,7 +266,7 @@ export function CpiDecisionEngineFlow() {
           {result ? (
             <>
               <section className="rounded-2xl border border-[var(--clinical-border)] p-5">
-                <p className="text-xs font-bold uppercase tracking-wide opacity-70">Кольpоскопическое заключение</p>
+                <p className="text-xs font-bold uppercase tracking-wide opacity-70">Кольпоскопическое заключение</p>
                 <p className="mt-2 font-semibold">{result.colposcopyConclusion}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Badge style={{ backgroundColor: RISK_COLORS[result.combinedRiskBand], color: "#fff" }}>
@@ -277,17 +277,17 @@ export function CpiDecisionEngineFlow() {
                 </div>
                 {result.tz3Alert ? (
                   <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-                    Block 5 TZ3: {result.tz3Alert}
+                    Блок 5, TZ3: {result.tz3Alert}
                   </p>
                 ) : null}
                 {result.glandularAlert ? (
                   <p className="mt-2 rounded-lg bg-violet-50 p-3 text-sm font-semibold text-violet-900 dark:bg-violet-950/40 dark:text-violet-100">
-                    Block 4: {result.glandularAlert}
+                    Блок 4: {result.glandularAlert}
                   </p>
                 ) : null}
                 {result.qualityScore !== null ? (
                   <p className="mt-2 text-sm">
-                    Block 7 Quality: <strong>{result.qualityScore}/100</strong> — {result.qualityLabel}
+                    Качество осмотра: <strong>{result.qualityScore}/100</strong> — {result.qualityLabel}
                   </p>
                 ) : null}
               </section>
@@ -323,7 +323,7 @@ export function CpiDecisionEngineFlow() {
             </>
           ) : (
             <section className="flex min-h-[320px] items-center justify-center rounded-2xl border border-dashed p-8 text-center text-sm text-[var(--clinical-foreground-muted)]">
-              Заполните блоки 1–7 и запустите Decision Engine
+              Заполните блоки и нажмите «Рассчитать»
             </section>
           )}
           <p className="text-center text-xs text-[var(--clinical-foreground-muted)]">{CPI_DISCLAIMER}</p>

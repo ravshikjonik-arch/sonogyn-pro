@@ -48,10 +48,10 @@ export function BiradsAiAssistant() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 lg:px-10">
       <div>
-        <p className="text-xs font-bold text-[var(--clinical-foreground-muted)]">BI-RADS US · AI Assistant</p>
-        <h2 className="text-xl font-black">Breast Assistant</h2>
+        <p className="text-xs font-bold text-[var(--clinical-foreground-muted)]">BI-RADS · ИИ-подсказка</p>
+        <h2 className="text-xl font-black">Молочная железа</h2>
         <p className="mt-1 text-sm text-[var(--clinical-foreground-muted)]">
-          Текст или снимок УЗИ → US AI Worker (breast) + rule engine BI-RADS.
+          Текст или снимок УЗИ сопоставляется с правилами BI-RADS. Справочно, не диагноз.
         </p>
       </div>
 

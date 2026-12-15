@@ -116,12 +116,12 @@ export function CalculatorEntryForm({
 
       <Card className="border-slate-200 lg:max-h-[720px] lg:overflow-y-auto">
         <CardHeader>
-          <CardTitle className="text-base">Recent sessions</CardTitle>
+          <CardTitle className="text-base">Недавние расчёты</CardTitle>
           <CardDescription>Last {history.length} saves</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {history.length === 0 ? (
-            <p className="text-sm text-slate-500">No saved rows yet.</p>
+            <p className="text-sm text-slate-500">Пока нет сохранённых расчётов.</p>
           ) : (
             history.map((row) => (
               <div key={row.id} className="rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-sm dark:bg-slate-900/40">

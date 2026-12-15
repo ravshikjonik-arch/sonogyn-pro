@@ -308,7 +308,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
       );
       if (!savedCaseId) setSavedCaseId(caseId);
     } catch (e) {
-      setAiStatus(e instanceof Error ? e.message : "AI error");
+      setAiStatus(e instanceof Error ? e.message : "Ошибка ИИ");
     } finally {
       setBusy(false);
     }
@@ -318,13 +318,13 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
     <div className="mx-auto max-w-5xl space-y-6 p-4 pb-16">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">Cervical Pathology Intelligence</h1>
+          <h1 className="text-2xl font-bold">Оценка патологии шейки матки</h1>
           <Badge variant="secondary">IFCPC · HPV · Bethesda · Swede · CDS</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
           Экспертная система для кольпоскопии и патологии шейки матки.{" "}
           <Link href="/tools/calc/gyn/cin-risk" className="underline">
-            CIN Risk
+            Риск CIN
           </Link>
           {" · "}
           <Link href="/tools/calc/gyn/colposcopy" className="underline">
@@ -663,7 +663,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
 
       {reportHtml && (
         <CalcStepCard title="Report viewer">
-          <iframe title="CPI Report" className="h-[480px] w-full rounded border bg-white" srcDoc={reportHtml} />
+          <iframe title="Заключение по шейке матки" className="h-[480px] w-full rounded border bg-white" srcDoc={reportHtml} />
         </CalcStepCard>
       )}
     </div>
