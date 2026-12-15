@@ -414,6 +414,11 @@ export function UltrasoundProtocolForm({
           <p>
             <strong>Срок:</strong> {formatGestationalAge(computedGaDays)}
           </p>
+          {protocol.lmp && protocol.biometry.crl_mm ? (
+            <p className="md:col-span-2 text-[var(--clinical-foreground-muted)]">
+              Если указана дата менструации, срок в протоколе берётся от неё. Ниже — срок по КТР выбранной моделью.
+            </p>
+          ) : null}
           {crlDatingLines.length > 0 ? (
             <p className="md:col-span-2 text-[var(--clinical-foreground-muted)]">{crlDatingLines.join(" ")}</p>
           ) : null}
