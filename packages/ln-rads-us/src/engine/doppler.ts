@@ -62,11 +62,11 @@ export function dopplerScoreContribution(vascularity: LnVascularity): number {
 }
 
 export const DOPPLER_OPTIONS: { value: LnVascularity; label: string }[] = [
-  { value: "hilar", label: "Hilar flow" },
-  { value: "central", label: "Central flow" },
-  { value: "mixed", label: "Mixed flow" },
-  { value: "peripheral", label: "Peripheral flow" },
-  { value: "penetrating", label: "Penetrating vessels" },
-  { value: "chaotic", label: "Chaotic flow" },
-  { value: "absent", label: "Absent / avascular" },
+  { value: "hilar", label: "Кровоток в воротах" },
+  { value: "central", label: "Центральный кровоток" },
+  { value: "mixed", label: "Смешанный кровоток" },
+  { value: "peripheral", label: "Периферический кровоток" },
+  { value: "penetrating", label: "Проникающие сосуды" },
+  { value: "chaotic", label: "Хаотичный кровоток" },
+  { value: "absent", label: "Кровоток не определяется" },
 ];

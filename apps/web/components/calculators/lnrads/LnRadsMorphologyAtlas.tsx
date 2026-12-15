@@ -16,7 +16,7 @@ const SHAPES: { id: LnPatternId; label: string }[] = [
   { id: "oval", label: "Овальный" },
   { id: "round", label: "Округлый" },
   { id: "lobulated", label: "Дольчатый" },
-  { id: "spiculated", label: "Spiculated" },
+  { id: "spiculated", label: "Спикулообразный" },
 ];
 
 export function LnRadsMorphologyAtlas() {

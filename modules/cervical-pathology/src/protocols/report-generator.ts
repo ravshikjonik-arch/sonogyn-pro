@@ -32,11 +32,11 @@ export function generateCpiReport(
 
 function buildPlainTextReport(input: CpiCaseInput, evaluation: CpiEvaluationResult): string {
   const lines = [
-    "Cervical Pathology Intelligence — Report",
+    "Оценка патологии шейки матки — заключение",
     evaluation.computedAt,
     "",
     `HPV: ${input.hpv.status} · ${input.hpv.genotypes.join(", ")}`,
-    `Cytology: ${input.cytology.result.toUpperCase()}`,
+    `Цитология: ${input.cytology.result.toUpperCase()}`,
     `Histology: ${input.histology.result}`,
     evaluation.swedeTotal !== null ? `Swede Score: ${evaluation.swedeTotal}/10` : "",
     "",
@@ -223,7 +223,7 @@ export function generateCpiHtmlReport(input: CpiCaseInput, evaluation: CpiEvalua
 <html lang="ru">
 <head>
   <meta charset="utf-8"/>
-  <title>CPI Report — Sonogyn Pro</title>
+  <title>Заключение по шейке матки — SonoGyn Pro</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; line-height: 1.5; }
     h1 { color: #5b21b6; }
@@ -232,18 +232,18 @@ export function generateCpiHtmlReport(input: CpiCaseInput, evaluation: CpiEvalua
   </style>
 </head>
 <body>
-  <h1>Cervical Pathology Intelligence — Report</h1>
+  <h1>Оценка патологии шейки матки — заключение</h1>
   <p><small>${esc(evaluation.computedAt)}</small></p>
 
   <section><h2>HPV</h2>
-    <p>Status: ${esc(input.hpv.status)} · Genotypes: ${esc(input.hpv.genotypes.join(", "))}</p>
+    <p>Статус: ${esc(input.hpv.status)} · Генотипы: ${esc(input.hpv.genotypes.join(", "))}</p>
   </section>
 
-  <section><h2>Cytology (Bethesda)</h2>
+  <section><h2>Цитология (Bethesda)</h2>
     <p>${esc(input.cytology.result.toUpperCase())}</p>
   </section>
 
-  <section><h2>Colposcopy / IFCPC</h2>
+  <section><h2>Кольпоскопия / IFCPC</h2>
     <pre>${esc(evaluation.ifcpcProtocolText)}</pre>
     <p><strong>Заключение:</strong> ${esc(evaluation.ifcpcConclusion)}</p>
   </section>

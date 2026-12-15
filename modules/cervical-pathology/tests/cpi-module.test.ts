@@ -136,7 +136,7 @@ describe("CPI module — reports", () => {
     const input = sampleCase();
     const evaluation = evaluateCpiCase(input);
     const html = generateCpiHtmlReport(input, evaluation);
-    assert.match(html, /Cervical Pathology Intelligence/);
+    assert.match(html, /Оценка патологии шейки матки/);
 
     const pdf = generateCpiPdfReport(input, evaluation);
     assert.match(pdf.toString("utf8", 0, 8), /^%PDF-1.4/);

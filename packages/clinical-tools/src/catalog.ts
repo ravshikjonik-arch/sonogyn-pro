@@ -214,7 +214,7 @@ export const CLINICAL_TOOLS: ClinicalTool[] = [
   },
   {
     id: "cin-risk",
-    title: "CIN Risk Calculator",
+    title: "Риск CIN",
     subtitle: "CIN1 / CIN2+ / CIN3+ / AIS / инвазия — HPV, Bethesda, IFCPC",
     category: "uterus",
     roles: ["gynecologist", "ultrasound"],
@@ -225,8 +225,8 @@ export const CLINICAL_TOOLS: ClinicalTool[] = [
   },
   {
     id: "cervical-intelligence",
-    title: "Cervical Pathology Intelligence",
-    subtitle: "CDS: IFCPC + HPV + Bethesda + Swede + Quality + рекомендации",
+    title: "Оценка патологии шейки матки",
+    subtitle: "IFCPC, HPV, Bethesda, Swede, качество осмотра",
     category: "uterus",
     roles: ["gynecologist", "ultrasound"],
     synonyms: ["cpi", "cervical intelligence", "патология шейки", "cds шейка"],

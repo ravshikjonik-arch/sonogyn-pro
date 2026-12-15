@@ -173,8 +173,8 @@ export const CPI_ACTION_LABELS_RU: Record<CpiClinicalAction, string> = {
   conization: "Конизация (диагностическая/лечебная)",
   repeat_colposcopy: "Повторная кольпоскопия",
   hpv_test_12mo: "HPV-тест через 12 месяцев",
-  oncology_referral: "Направление к онкогинecologу",
+  oncology_referral: "Направление к онкогинекологу",
 };
 
 export const CPI_DISCLAIMER =
-  "Cervical Pathology Intelligence — система поддержки решений (CDS). Не заменяет очный осмотр, гистологию и клиническое суждение врача. Интерпретация — специалист.";
+  "Оценка патологии шейки матки — справочно. Не заменяет осмотр, гистологию и решение врача.";

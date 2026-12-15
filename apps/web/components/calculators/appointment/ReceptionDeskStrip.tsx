@@ -62,7 +62,7 @@ export function ReceptionDeskStrip() {
         <DeskLink
           href="/tools/refs/evidence-assistant"
           icon={<BookOpenCheck className="h-4 w-4" aria-hidden />}
-          title="Evidence Assistant"
+          title="ИИ-ассистент по источникам"
           subtitle="КР / PubMed / vault"
         />
         <DeskLink

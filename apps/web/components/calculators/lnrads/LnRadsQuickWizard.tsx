@@ -24,10 +24,10 @@ import {
 import { plainTextToDocumentSpec } from "@/lib/reporting/document-spec-builders";
 
 const STEPS = [
-  { id: 1, title: "Region & Size" },
-  { id: 2, title: "Morphology" },
-  { id: 3, title: "Doppler & Advanced" },
-  { id: 4, title: "Result & Report" },
+  { id: 1, title: "Область и размер" },
+  { id: 2, title: "Морфология" },
+  { id: 3, title: "Допплер и дополнительные признаки" },
+  { id: 4, title: "Результат и протокол" },
 ] as const;
 
 function ChipField({
@@ -69,9 +69,9 @@ export function LnRadsQuickWizard() {
         filenameBase: `ln-rads-${engine.category}`,
         title: report.title,
         meta: [
-          { label: "Ruleset", value: LN_RADS_VERSION },
-          { label: "Category", value: `LN-RADS ${engine.category}` },
-          { label: "Risk", value: engine.malignancyRisk },
+          { label: "Версия правил", value: LN_RADS_VERSION },
+          { label: "Категория", value: `LN-RADS ${engine.category}` },
+          { label: "Риск", value: engine.malignancyRisk },
         ],
         text: report.plainText,
       }),
@@ -110,14 +110,14 @@ export function LnRadsQuickWizard() {
       </div>
 
       {step === 1 ? (
-        <CalcStepCard title="Anatomical region & size" required>
-          <CalcSubLabel>Region</CalcSubLabel>
+        <CalcStepCard title="Область и размеры" required>
+          <CalcSubLabel>Область</CalcSubLabel>
           <ChipField
             options={lnRadsOptions.region}
             value={input.region}
             onChange={(v) => setField("region", v as LnRadsInput["region"])}
           />
-          <CalcSubLabel>Long axis / Short axis (mm)</CalcSubLabel>
+          <CalcSubLabel>Длинная ось / короткая ось (мм)</CalcSubLabel>
           <div className="flex flex-wrap gap-2">
             <DecimalMmInput
               value={input.longAxisMm}
@@ -140,7 +140,7 @@ export function LnRadsQuickWizard() {
               L/S = <strong>{formatLnRatio(engine.sizeAnalysis.lsRatio)}</strong> — {engine.sizeAnalysis.interpretation}
             </p>
           ) : null}
-          <CalcSubLabel>Cortex thickness (mm, optional)</CalcSubLabel>
+          <CalcSubLabel>Толщина коры (мм, необязательно)</CalcSubLabel>
           <DecimalMmInput
             value={input.cortexThicknessMm}
             onChange={(v) => setField("cortexThicknessMm", v)}
@@ -152,24 +152,24 @@ export function LnRadsQuickWizard() {
 
       {step === 2 ? (
         <>
-          <CalcStepCard title="Shape & capsule">
-            <CalcSubLabel>Shape</CalcSubLabel>
+          <CalcStepCard title="Форма и капсула">
+            <CalcSubLabel>Форма</CalcSubLabel>
             <ChipField options={lnRadsOptions.shape} value={input.shape} onChange={(v) => setField("shape", v as LnRadsInput["shape"])} />
-            <CalcSubLabel>Capsule</CalcSubLabel>
+            <CalcSubLabel>Капсула</CalcSubLabel>
             <ChipField options={lnRadsOptions.capsule} value={input.capsule} onChange={(v) => setField("capsule", v as LnRadsInput["capsule"])} />
           </CalcStepCard>
-          <CalcStepCard title="Hilum, cortex, echogenicity, architecture">
-            <CalcSubLabel>Hilum</CalcSubLabel>
+          <CalcStepCard title="Ворота, кора, эхогенность, архитектоника">
+            <CalcSubLabel>Ворота</CalcSubLabel>
             <ChipField options={lnRadsOptions.hilum} value={input.hilum} onChange={(v) => setField("hilum", v as LnRadsInput["hilum"])} />
-            <CalcSubLabel>Cortex</CalcSubLabel>
+            <CalcSubLabel>Кора</CalcSubLabel>
             <ChipField options={lnRadsOptions.cortex} value={input.cortex} onChange={(v) => setField("cortex", v as LnRadsInput["cortex"])} />
-            <CalcSubLabel>Echogenicity</CalcSubLabel>
+            <CalcSubLabel>Эхогенность</CalcSubLabel>
             <ChipField
               options={lnRadsOptions.echogenicity}
               value={input.echogenicity}
               onChange={(v) => setField("echogenicity", v as LnRadsInput["echogenicity"])}
             />
-            <CalcSubLabel>Architecture</CalcSubLabel>
+            <CalcSubLabel>Архитектоника</CalcSubLabel>
             <ChipField
               options={lnRadsOptions.architecture}
               value={input.architecture}
@@ -180,63 +180,49 @@ export function LnRadsQuickWizard() {
       ) : null}
 
       {step === 3 ? (
-        <CalcStepCard title="Doppler & advanced features">
-          <CalcSubLabel>Vascularity (CDS)</CalcSubLabel>
+        <CalcStepCard title="Допплер и дополнительные признаки">
+          <CalcSubLabel>Васкуляризация (цветовой допплер)</CalcSubLabel>
           <ChipField
             options={DOPPLER_OPTIONS}
             value={input.vascularity}
             onChange={(v) => setField("vascularity", v as LnRadsInput["vascularity"])}
           />
           <p className="text-xs text-[var(--clinical-foreground-muted)]">{engine.dopplerAnalysis.teachingExplanation}</p>
-          <CalcSubLabel>Calcifications</CalcSubLabel>
+          <CalcSubLabel>Кальцинаты</CalcSubLabel>
           <ChipField
-            options={[
-              { value: "none", label: "None" },
-              { value: "microcalcifications", label: "Microcalcifications" },
-              { value: "coarse", label: "Coarse" },
-            ]}
+            options={lnRadsOptions.calcifications}
             value={input.calcifications}
             onChange={(v) => setField("calcifications", v as LnRadsInput["calcifications"])}
           />
-          <CalcSubLabel>Necrosis / Cystic / ECE / Matting</CalcSubLabel>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ["necrosis", ["absent", "partial", "extensive"]],
-                ["cysticDegeneration", ["absent", "present"]],
-                ["extracapsularExtension", ["no", "suspected", "definite"]],
-                ["matting", ["absent", "present"]],
-              ] as const
-            ).map(([field, opts]) =>
-              opts.map((o) => (
-                <CalcChip
-                  key={`${field}-${o}`}
-                  label={`${field}: ${o}`}
-                  selected={(input[field] as string) === o}
-                  onClick={() => setField(field, o as never)}
-                />
-              )),
-            )}
-          </div>
-          <CalcSubLabel>Elastography / CEUS</CalcSubLabel>
+          <CalcSubLabel>Некроз, кистозный компонент, экстракапсулярное распространение, слияние</CalcSubLabel>
           <ChipField
-            options={[
-              { value: "not_assessed", label: "N/A" },
-              { value: "soft", label: "Soft" },
-              { value: "intermediate", label: "Intermediate" },
-              { value: "stiff", label: "Stiff" },
-            ]}
+            options={lnRadsOptions.necrosis}
+            value={input.necrosis}
+            onChange={(v) => setField("necrosis", v as LnRadsInput["necrosis"])}
+          />
+          <ChipField
+            options={lnRadsOptions.cysticDegeneration}
+            value={input.cysticDegeneration}
+            onChange={(v) => setField("cysticDegeneration", v as LnRadsInput["cysticDegeneration"])}
+          />
+          <ChipField
+            options={lnRadsOptions.extracapsularExtension}
+            value={input.extracapsularExtension}
+            onChange={(v) => setField("extracapsularExtension", v as LnRadsInput["extracapsularExtension"])}
+          />
+          <ChipField
+            options={lnRadsOptions.matting}
+            value={input.matting}
+            onChange={(v) => setField("matting", v as LnRadsInput["matting"])}
+          />
+          <CalcSubLabel>Эластография / CEUS</CalcSubLabel>
+          <ChipField
+            options={lnRadsOptions.elastography}
             value={input.elastography ?? "not_assessed"}
             onChange={(v) => setField("elastography", v as LnRadsInput["elastography"])}
           />
           <ChipField
-            options={[
-              { value: "not_assessed", label: "CEUS N/A" },
-              { value: "homogeneous", label: "Homogeneous" },
-              { value: "heterogeneous", label: "Heterogeneous" },
-              { value: "peripheral", label: "Peripheral" },
-              { value: "non_enhancing_necrosis", label: "Non-enhancing necrosis" },
-            ]}
+            options={lnRadsOptions.ceus}
             value={input.ceus ?? "not_assessed"}
             onChange={(v) => setField("ceus", v as LnRadsInput["ceus"])}
           />
@@ -245,34 +231,38 @@ export function LnRadsQuickWizard() {
 
       {step === 4 ? (
         <div className="space-y-4">
-          <CalcStepCard title="LN-RADS Result">
+          <CalcStepCard title="Результат LN-RADS">
             <div className="flex flex-wrap gap-2">
               <Badge className="text-base">LN-RADS {engine.category}</Badge>
-              <Badge variant="outline">Score: {engine.score}</Badge>
-              <Badge variant="outline">Risk: {engine.malignancyRisk}</Badge>
-              {engine.biopsyRecommended ? <Badge variant="destructive">Biopsy recommended</Badge> : null}
+              <Badge variant="outline">Балл: {engine.score}</Badge>
+              <Badge variant="outline">Риск: {engine.malignancyRisk}</Badge>
+              {engine.biopsyRecommended ? <Badge variant="destructive">Рекомендована биопсия</Badge> : null}
             </div>
             <p className="mt-2 text-sm font-bold">{engine.title}</p>
             <p className="text-sm">{engine.management}</p>
             {engine.redFlags.length ? (
               <div className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-900">
-                <p className="font-bold">Red flags:</p>
+                <p className="font-bold">Тревожные признаки:</p>
                 <ul className="list-inside list-disc">{engine.redFlags.map((f) => <li key={f}>{f}</li>)}</ul>
               </div>
             ) : null}
             {engine.differential.mostLikely.length ? (
               <div className="mt-2">
-                <p className="text-sm font-bold">Differential:</p>
+                <p className="text-sm font-bold">Дифференциальный ряд:</p>
                 <p className="text-sm">{engine.differential.mostLikely.map((p) => p.nameRu).join(", ")}</p>
               </div>
             ) : null}
             <p className="mt-2 text-xs text-[var(--clinical-foreground-muted)]">{engine.decisionPath.join(" · ")}</p>
           </CalcStepCard>
 
-          <CalcStepCard title="Structured report">
+          <CalcStepCard title="Структурированное заключение">
             <div className="mb-2 flex flex-wrap gap-2">
-              {(["short", "standard", "expert"] as const).map((lvl) => (
-                <CalcChip key={lvl} label={lvl} selected={reportLevel === lvl} onClick={() => setReportLevel(lvl)} />
+              {([
+                ["short", "Кратко"],
+                ["standard", "Стандарт"],
+                ["expert", "Подробно"],
+              ] as const).map(([lvl, label]) => (
+                <CalcChip key={lvl} label={label} selected={reportLevel === lvl} onClick={() => setReportLevel(lvl)} />
               ))}
             </div>
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs">{report.plainText}</pre>

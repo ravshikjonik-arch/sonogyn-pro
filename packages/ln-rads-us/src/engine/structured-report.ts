@@ -20,27 +20,89 @@ const DISCLAIMER =
 
 function regionLabel(region: LnRadsInput["region"]): string {
   const map: Record<string, string> = {
-    head_neck: "Head & Neck",
-    level_i: "Level I",
-    level_ii: "Level II",
-    level_iii: "Level III",
-    level_iv: "Level IV",
-    level_v: "Level V",
-    level_vi: "Level VI",
-    level_vii: "Level VII",
-    axillary: "Axillary",
-    internal_mammary: "Internal mammary",
-    supraclavicular: "Supraclavicular",
-    pelvic: "Pelvic",
-    external_iliac: "External iliac",
-    internal_iliac: "Internal iliac",
-    obturator: "Obturator",
-    common_iliac: "Common iliac",
-    paraaortic: "Paraaortic",
-    inguinal: "Inguinal",
-    other: "Other",
+    head_neck: "Голова и шея",
+    level_i: "Уровень I",
+    level_ii: "Уровень II",
+    level_iii: "Уровень III",
+    level_iv: "Уровень IV",
+    level_v: "Уровень V",
+    level_vi: "Уровень VI",
+    level_vii: "Уровень VII",
+    axillary: "Подмышечные",
+    internal_mammary: "Внутренние грудные",
+    supraclavicular: "Надключичные",
+    pelvic: "Тазовые",
+    external_iliac: "Наружные подвздошные",
+    internal_iliac: "Внутренние подвздошные",
+    obturator: "Запирательные",
+    common_iliac: "Общие подвздошные",
+    paraaortic: "Парааортальные",
+    inguinal: "Паховые",
+    other: "Другая область",
   };
   return map[region] ?? region;
+}
+
+const BY_FIELD: Record<string, Record<string, string>> = {
+  shape: {
+    oval: "овальная",
+    round: "округлая",
+    lobulated: "дольчатая",
+    spiculated: "спикулообразная",
+    irregular: "неровная",
+  },
+  capsule: {
+    intact: "сохранена",
+    thickened: "утолщена",
+    interrupted: "прервана",
+    infiltrated: "инфильтрирована",
+  },
+  hilum: {
+    preserved: "сохранены",
+    compressed: "сдавлены",
+    displaced: "смещены",
+    absent: "не определяются",
+  },
+  cortex: {
+    thin: "тонкая",
+    uniform_thickening: "равномерное утолщение",
+    focal_thickening: "очаговое утолщение",
+    eccentric_thickening: "эксцентрическое утолщение",
+    bulging: "выбухание коры",
+  },
+  echogenicity: {
+    normal: "обычная",
+    hypoechoic: "гипоэхогенная",
+    markedly_hypoechoic: "выраженно гипоэхогенная",
+    heterogeneous: "неоднородная",
+  },
+  architecture: {
+    preserved: "сохранена",
+    distorted: "нарушена",
+    replaced: "полностью замещена",
+  },
+  calcifications: { none: "нет", microcalcifications: "микрокальцинаты", coarse: "крупные" },
+  necrosis: { absent: "нет", partial: "частичный", extensive: "выраженный" },
+  cystic: { absent: "нет", present: "есть" },
+  ece: { no: "нет", suspected: "подозрение", definite: "есть" },
+  matting: { absent: "нет", present: "есть" },
+  elastography: {
+    not_assessed: "не оценивалось",
+    soft: "мягкий",
+    intermediate: "промежуточный",
+    stiff: "жёсткий",
+  },
+  ceus: {
+    not_assessed: "не выполнялось",
+    homogeneous: "однородное накопление",
+    heterogeneous: "неоднородное накопление",
+    peripheral: "периферическое накопление",
+    non_enhancing_necrosis: "ненакапливающий некроз",
+  },
+};
+
+function ruValue(field: keyof typeof BY_FIELD, value: string): string {
+  return BY_FIELD[field][value] ?? value;
 }
 
 function inferTemplate(category: number): LnReportTemplate {
@@ -58,9 +120,9 @@ function buildSections(input: LnRadsInput, engine: ReturnType<typeof enrichEngin
   const morphology = [
     `Локализация: ${regionLabel(input.region)}`,
     `Размеры: ${formatLnAxesRu(input.longAxisMm, input.shortAxisMm)} (L/S = ${ls})`,
-    `Форма: ${input.shape}; кapsula: ${input.capsule}`,
-    `Hilum: ${input.hilum}; кора: ${input.cortex}`,
-    `Эхогенность: ${input.echogenicity}; архитектура: ${input.architecture}`,
+    `Форма: ${ruValue("shape", input.shape)}; капсула: ${ruValue("capsule", input.capsule)}`,
+    `Ворота: ${ruValue("hilum", input.hilum)}; кора: ${ruValue("cortex", input.cortex)}`,
+    `Эхогенность: ${ruValue("echogenicity", input.echogenicity)}; архитектоника: ${ruValue("architecture", input.architecture)}`,
   ].join("\n");
 
   const doppler = [
@@ -75,13 +137,13 @@ function buildSections(input: LnRadsInput, engine: ReturnType<typeof enrichEngin
     level === "short"
       ? ""
       : [
-          `Кальцинаты: ${input.calcifications}`,
-          `Некроз: ${input.necrosis}`,
-          `Кистозная дегенерация: ${input.cysticDegeneration}`,
-          `ECE: ${input.extracapsularExtension}`,
-          `Matting: ${input.matting}`,
-          input.elastography ? `Elastography: ${input.elastography}` : "",
-          input.ceus && input.ceus !== "not_assessed" ? `CEUS: ${input.ceus}` : "",
+          `Кальцинаты: ${ruValue("calcifications", input.calcifications)}`,
+          `Некроз: ${ruValue("necrosis", input.necrosis)}`,
+          `Кистозная дегенерация: ${ruValue("cystic", input.cysticDegeneration)}`,
+          `Экстракапсулярное распространение: ${ruValue("ece", input.extracapsularExtension)}`,
+          `Слияние: ${ruValue("matting", input.matting)}`,
+          input.elastography ? `Эластография: ${ruValue("elastography", input.elastography)}` : "",
+          input.ceus && input.ceus !== "not_assessed" ? `CEUS: ${ruValue("ceus", input.ceus)}` : "",
         ]
           .filter(Boolean)
           .join("\n");
@@ -116,7 +178,7 @@ function buildSections(input: LnRadsInput, engine: ReturnType<typeof enrichEngin
 
   if (level === "expert") {
     sections.push({
-      heading: "Decision path",
+      heading: "Ход оценки",
       body: engine.decisionPath.join("\n"),
     });
   }
@@ -159,11 +221,11 @@ export function generateStructuredReport(
 
 export function reportTemplates(): { id: LnReportTemplate; labelRu: string }[] {
   return [
-    { id: "normal", labelRu: "Normal node" },
-    { id: "reactive", labelRu: "Reactive node" },
-    { id: "inflammatory", labelRu: "Inflammatory node" },
-    { id: "suspicious", labelRu: "Suspicious node" },
-    { id: "metastatic", labelRu: "Metastatic node" },
-    { id: "lymphoma", labelRu: "Lymphoma" },
+    { id: "normal", labelRu: "Неизменённый узел" },
+    { id: "reactive", labelRu: "Реактивный узел" },
+    { id: "inflammatory", labelRu: "Воспалительный узел" },
+    { id: "suspicious", labelRu: "Подозрительный узел" },
+    { id: "metastatic", labelRu: "Метастатический узел" },
+    { id: "lymphoma", labelRu: "Лимфома" },
   ];
 }

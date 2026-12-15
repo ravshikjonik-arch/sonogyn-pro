@@ -171,20 +171,20 @@ function mapCategory(score: number, input: LnRadsInput): LnRadsCategory {
 function collectRedFlags(input: LnRadsInput, lsRatio: number | null): string[] {
   const flags: string[] = [];
   if (input.hilum === "absent") flags.push("Потеря эхогенного hilum");
-  if (input.shape === "spiculated" || input.capsule === "infiltrated") flags.push("Spiculated/infiltrated margins");
+  if (input.shape === "spiculated" || input.capsule === "infiltrated") flags.push("Спикулообразные или инфильтрированные края");
   if (lsRatio !== null && lsRatio < 1.5) flags.push("Округлая форма (L/S < 1.5)");
-  if (input.vascularity === "peripheral" || input.vascularity === "chaotic") flags.push("Abnormal Doppler pattern");
+  if (input.vascularity === "peripheral" || input.vascularity === "chaotic") flags.push("Изменённый допплеровский рисунок");
   if (input.calcifications === "microcalcifications") flags.push("Микрокальцинаты (корреляция с PTC)");
   if (input.necrosis !== "absent") flags.push("Некроз");
-  if (input.extracapsularExtension !== "no") flags.push("Extracapsular extension");
-  if (input.matting === "present") flags.push("Matting / conglomerate nodes");
+  if (input.extracapsularExtension !== "no") flags.push("Экстракапсулярное распространение");
+  if (input.matting === "present") flags.push("Слияние узлов");
   return flags;
 }
 
 function additionalImaging(input: LnRadsInput, category: LnRadsCategory): string[] {
   const rec: string[] = [];
   if (category >= 3) rec.push("CEUS при доступности");
-  if (category >= 3 && input.elastography === "not_assessed") rec.push("Elastography (SWE/strain)");
+  if (category >= 3 && input.elastography === "not_assessed") rec.push("Эластография (SWE/strain)");
   if (category >= 4) rec.push("PET-CT по онкопоказаниям");
   if (input.region.startsWith("level_") || input.region === "head_neck") {
     rec.push("Корреляция с ATA neck guidelines / primary thyroid nodule TI-RADS");
@@ -287,94 +287,94 @@ export const lnRadsOptions = {
   shape: [
     { value: "oval", label: "Овальная" },
     { value: "round", label: "Округлая" },
-    { value: "lobulated", label: "Lobulated" },
-    { value: "spiculated", label: "Spiculated" },
-    { value: "irregular", label: "Irregular" },
+    { value: "lobulated", label: "Дольчатая" },
+    { value: "spiculated", label: "Спикулообразная" },
+    { value: "irregular", label: "Неровная" },
   ],
   capsule: [
-    { value: "intact", label: "Intact" },
-    { value: "thickened", label: "Thickened" },
-    { value: "interrupted", label: "Interrupted" },
-    { value: "infiltrated", label: "Infiltrated" },
+    { value: "intact", label: "Сохранена" },
+    { value: "thickened", label: "Утолщена" },
+    { value: "interrupted", label: "Прервана" },
+    { value: "infiltrated", label: "Инфильтрирована" },
   ],
   hilum: [
-    { value: "preserved", label: "Preserved" },
-    { value: "compressed", label: "Compressed" },
-    { value: "displaced", label: "Displaced" },
-    { value: "absent", label: "Absent" },
+    { value: "preserved", label: "Сохранены" },
+    { value: "compressed", label: "Сдавлены" },
+    { value: "displaced", label: "Смещены" },
+    { value: "absent", label: "Не определяются" },
   ],
   cortex: [
-    { value: "thin", label: "Thin" },
-    { value: "uniform_thickening", label: "Uniform thickening" },
-    { value: "focal_thickening", label: "Focal thickening" },
-    { value: "eccentric_thickening", label: "Eccentric thickening" },
-    { value: "bulging", label: "Bulging cortex" },
+    { value: "thin", label: "Тонкая" },
+    { value: "uniform_thickening", label: "Равномерное утолщение" },
+    { value: "focal_thickening", label: "Очаговое утолщение" },
+    { value: "eccentric_thickening", label: "Эксцентрическое утолщение" },
+    { value: "bulging", label: "Выбухание коры" },
   ],
   echogenicity: [
-    { value: "normal", label: "Normal" },
-    { value: "hypoechoic", label: "Hypoechoic" },
-    { value: "markedly_hypoechoic", label: "Markedly hypoechoic" },
-    { value: "heterogeneous", label: "Heterogeneous" },
+    { value: "normal", label: "Обычная" },
+    { value: "hypoechoic", label: "Гипоэхогенная" },
+    { value: "markedly_hypoechoic", label: "Выраженно гипоэхогенная" },
+    { value: "heterogeneous", label: "Неоднородная" },
   ],
   architecture: [
-    { value: "preserved", label: "Preserved" },
-    { value: "distorted", label: "Distorted" },
-    { value: "replaced", label: "Completely replaced" },
+    { value: "preserved", label: "Сохранена" },
+    { value: "distorted", label: "Нарушена" },
+    { value: "replaced", label: "Полностью замещена" },
   ],
   region: [
-    { value: "head_neck", label: "Head & Neck" },
-    { value: "level_i", label: "Level I" },
-    { value: "level_ii", label: "Level II" },
-    { value: "level_iii", label: "Level III" },
-    { value: "level_iv", label: "Level IV" },
-    { value: "level_v", label: "Level V" },
-    { value: "level_vi", label: "Level VI" },
-    { value: "level_vii", label: "Level VII" },
-    { value: "axillary", label: "Axillary" },
-    { value: "internal_mammary", label: "Internal mammary" },
-    { value: "supraclavicular", label: "Supraclavicular" },
-    { value: "pelvic", label: "Pelvic" },
-    { value: "external_iliac", label: "External iliac" },
-    { value: "internal_iliac", label: "Internal iliac" },
-    { value: "obturator", label: "Obturator" },
-    { value: "common_iliac", label: "Common iliac" },
-    { value: "paraaortic", label: "Paraaortic" },
-    { value: "inguinal", label: "Inguinal" },
+    { value: "head_neck", label: "Голова и шея" },
+    { value: "level_i", label: "Уровень I" },
+    { value: "level_ii", label: "Уровень II" },
+    { value: "level_iii", label: "Уровень III" },
+    { value: "level_iv", label: "Уровень IV" },
+    { value: "level_v", label: "Уровень V" },
+    { value: "level_vi", label: "Уровень VI" },
+    { value: "level_vii", label: "Уровень VII" },
+    { value: "axillary", label: "Подмышечные" },
+    { value: "internal_mammary", label: "Внутренние грудные" },
+    { value: "supraclavicular", label: "Надключичные" },
+    { value: "pelvic", label: "Тазовые" },
+    { value: "external_iliac", label: "Наружные подвздошные" },
+    { value: "internal_iliac", label: "Внутренние подвздошные" },
+    { value: "obturator", label: "Запирательные" },
+    { value: "common_iliac", label: "Общие подвздошные" },
+    { value: "paraaortic", label: "Парааортальные" },
+    { value: "inguinal", label: "Паховые" },
   ],
   calcifications: [
-    { value: "none", label: "None" },
-    { value: "microcalcifications", label: "Microcalcifications" },
-    { value: "coarse", label: "Coarse" },
+    { value: "none", label: "Нет" },
+    { value: "microcalcifications", label: "Микрокальцинаты" },
+    { value: "coarse", label: "Крупные" },
   ],
   necrosis: [
-    { value: "absent", label: "Necrosis: absent" },
-    { value: "partial", label: "Necrosis: partial" },
-    { value: "extensive", label: "Necrosis: extensive" },
+    { value: "absent", label: "Некроз: нет" },
+    { value: "partial", label: "Некроз: частичный" },
+    { value: "extensive", label: "Некроз: выраженный" },
   ],
   cysticDegeneration: [
-    { value: "absent", label: "Cystic: absent" },
-    { value: "present", label: "Cystic: present" },
+    { value: "absent", label: "Кистозный компонент: нет" },
+    { value: "present", label: "Кистозный компонент: есть" },
   ],
   extracapsularExtension: [
-    { value: "no", label: "ECE: no" },
-    { value: "suspected", label: "ECE: suspected" },
-    { value: "definite", label: "ECE: definite" },
+    { value: "no", label: "Экстракапсулярное распространение: нет" },
+    { value: "suspected", label: "Экстракапсулярное распространение: подозрение" },
+    { value: "definite", label: "Экстракапсулярное распространение: есть" },
   ],
   matting: [
-    { value: "absent", label: "Matting: absent" },
-    { value: "present", label: "Matting: present" },
+    { value: "absent", label: "Слияние: нет" },
+    { value: "present", label: "Слияние: есть" },
   ],
   elastography: [
-    { value: "not_assessed", label: "N/A" },
-    { value: "soft", label: "Soft" },
-    { value: "intermediate", label: "Intermediate" },
-    { value: "stiff", label: "Stiff" },
+    { value: "not_assessed", label: "Не оценивалось" },
+    { value: "soft", label: "Мягкий" },
+    { value: "intermediate", label: "Промежуточный" },
+    { value: "stiff", label: "Жёсткий" },
   ],
   ceus: [
-    { value: "not_assessed", label: "CEUS N/A" },
-    { value: "homogeneous", label: "Homogeneous" },
-    { value: "heterogeneous", label: "Heterogeneous" },
-    { value: "peripheral", label: "Peripheral" },
-    { value: "non_enhancing_necrosis", label: "Non-enhancing necrosis" },
+    { value: "not_assessed", label: "CEUS не выполнялось" },
+    { value: "homogeneous", label: "Однородное накопление" },
+    { value: "heterogeneous", label: "Неоднородное накопление" },
+    { value: "peripheral", label: "Периферическое накопление" },
+    { value: "non_enhancing_necrosis", label: "Ненакапливающий некроз" },
   ],
 } as const;

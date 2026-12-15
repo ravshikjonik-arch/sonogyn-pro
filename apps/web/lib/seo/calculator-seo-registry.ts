@@ -198,8 +198,8 @@ export const CALCULATOR_SEO_REGISTRY: CalculatorSeoEntry[] = [
   },
   {
     path: "/tools/calc/gyn/cervical-intelligence",
-    title: "Cervical Pathology Intelligence",
-    description: "CDS-модуль: IFCPC, HPV, Bethesda, Swede Score и рекомендации по патологии шейки.",
+    title: "Оценка патологии шейки матки",
+    description: "IFCPC, HPV, Bethesda, Swede Score и справочные рекомендации по патологии шейки.",
     keywords: ["шейка матки", "CPI", "кольпоскопия", "CDS"],
   },
   {

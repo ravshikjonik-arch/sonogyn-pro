@@ -73,7 +73,7 @@ function mergeActions(matched: ReturnType<typeof evaluateClinicalRules>): CpiAct
 }
 
 function buildDecisionTreePath(ctx: ReturnType<typeof enrichCpiContext>, matched: ReturnType<typeof evaluateClinicalRules>): string[] {
-  const path: string[] = ["START: Cervical Pathology Intelligence"];
+  const path: string[] = ["Старт: оценка патологии шейки матки"];
   path.push(`Block1 IFCPC → TZ=${ctx.input.transformationZoneTypeId}, major=${ctx.flags.ifcpcGrade2Count}, invasion=${ctx.flags.invasionSignsPresent}`);
   path.push(`Block2 HPV → ${ctx.hpv.label}`);
   path.push(`Block3 Cytology → ${ctx.input.cytology.toUpperCase()}`);

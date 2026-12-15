@@ -29,13 +29,13 @@ export function LnRadsAcademyPanel() {
 
           {(
             [
-              ["Learning objectives", section.learningObjectives],
-              ["Key concepts", section.keyConcepts],
-              ["Clinical pearls", section.clinicalPearls],
-              ["Common mistakes", section.commonMistakes],
-              ["Resident tips", section.residentTips],
-              ["Exam tips", section.examTips],
-              ["Board review", section.boardReviewFacts],
+              ["Чему научиться", section.learningObjectives],
+              ["Главные понятия", section.keyConcepts],
+              ["Практические замечания", section.clinicalPearls],
+              ["Частые ошибки", section.commonMistakes],
+              ["Подсказки ординатору", section.residentTips],
+              ["Подсказки к разбору", section.examTips],
+              ["Вопросы для разбора", section.boardReviewFacts],
             ] as const
           ).map(([title, items]) => (
             <CalcStepCard key={title} title={title}>

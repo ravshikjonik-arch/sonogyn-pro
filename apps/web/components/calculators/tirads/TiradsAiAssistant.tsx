@@ -47,10 +47,10 @@ export function TiradsAiAssistant() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 lg:px-10">
       <div>
-        <p className="text-xs font-bold text-[var(--clinical-foreground-muted)]">ACR TI-RADS · AI Assistant</p>
-        <h2 className="text-xl font-black">Thyroid Assistant</h2>
+        <p className="text-xs font-bold text-[var(--clinical-foreground-muted)]">ACR TI-RADS · ИИ-подсказка</p>
+        <h2 className="text-xl font-black">Щитовидная железа</h2>
         <p className="mt-1 text-sm text-[var(--clinical-foreground-muted)]">
-          Текст или снимок УЗИ → US AI Worker + rule engine ACR TI-RADS.
+          Текст или снимок УЗИ сопоставляется с правилами ACR TI-RADS. Справочно, не диагноз.
         </p>
       </div>
 

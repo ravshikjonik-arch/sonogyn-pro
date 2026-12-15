@@ -19,12 +19,12 @@ type SidePanel = "categories" | "glossary" | "literature" | null;
 
 const MODES: { id: LnRadsMode; label: string }[] = [
   { id: "calculator", label: "LN-RADS" },
-  { id: "atlas", label: "Atlas" },
-  { id: "academy", label: "Academy" },
-  { id: "assistant", label: "AI Pattern" },
-  { id: "anatomy", label: "Mapping" },
-  { id: "cases", label: "Cases" },
-  { id: "board", label: "Board" },
+  { id: "atlas", label: "Атлас" },
+  { id: "academy", label: "Учёба" },
+  { id: "assistant", label: "ИИ-подсказка" },
+  { id: "anatomy", label: "Карта" },
+  { id: "cases", label: "Случаи" },
+  { id: "board", label: "Разбор" },
 ];
 
 export function LnRadsProFlow() {
@@ -41,7 +41,7 @@ export function LnRadsProFlow() {
             <Button variant="secondary" size="sm" asChild className="h-8 rounded-full text-xs">
               <Link href="/tools/calc">← Калькуляторы</Link>
             </Button>
-            <span className="text-sm font-bold">LN-RADS US Intelligence Suite</span>
+            <span className="text-sm font-bold">LN-RADS: оценка лимфоузлов</span>
             <div className="ml-auto flex flex-wrap gap-1">
               {MODES.map(({ id, label }) => (
                 <Button
@@ -59,7 +59,7 @@ export function LnRadsProFlow() {
                 LN 1–5
               </Button>
               <Button type="button" variant="ghost" size="sm" className="h-8 rounded-full text-xs text-white hover:bg-white/20" onClick={() => setPanel("glossary")}>
-                Glossary
+                Словарь
               </Button>
               <Button type="button" variant="ghost" size="sm" className="h-8 rounded-full text-xs text-white hover:bg-white/20" onClick={() => setPanel("literature")}>
                 Справка
@@ -81,7 +81,7 @@ export function LnRadsProFlow() {
             <div className="clinical-surface max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-2xl shadow-2xl">
               <div className="flex items-center justify-between border-b border-[var(--clinical-border)] px-4 py-3">
                 <h2 className="font-black text-[var(--clinical-primary-deep)]">
-                  {panel === "categories" ? "LN-RADS 1–5" : panel === "glossary" ? "Glossary" : "Справка"}
+                  {panel === "categories" ? "LN-RADS 1–5" : panel === "glossary" ? "Словарь" : "Справка"}
                 </h2>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setPanel(null)}>
                   Закрыть
@@ -104,7 +104,7 @@ export function LnRadsProFlow() {
                   </div>
                 ) : panel === "glossary" ? (
                   <div className="space-y-3">
-                    <Input value={glossaryQuery} onChange={(e) => setGlossaryQuery(e.target.value)} placeholder="Hilum, L/S, ECE…" />
+                    <Input value={glossaryQuery} onChange={(e) => setGlossaryQuery(e.target.value)} placeholder="Ворота, L/S, ECE…" />
                     {glossaryHits.map((g) => (
                       <div key={g.term} className="rounded-lg border p-2 text-sm">
                         <p className="font-bold">{g.term}{g.termEn ? ` (${g.termEn})` : ""}</p>

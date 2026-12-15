@@ -64,6 +64,6 @@ test.describe("CPI Dashboard deep link", () => {
     );
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toMatch(/Cervical Pathology Intelligence/i);
+    expect(html).toMatch(/Оценка патологии шейки матки/i);
   });
 });
