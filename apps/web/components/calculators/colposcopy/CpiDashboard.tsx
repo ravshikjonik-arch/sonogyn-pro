@@ -101,10 +101,10 @@ function RiskCard({ evaluation }: { evaluation: CpiEvaluationResult }) {
     { key: "cin2", label: "CIN2+", pct: r.cin2PlusRisk * 100, color: RISK_COLORS.cin2, highlight: true },
     { key: "cin3", label: "CIN3+", pct: r.cin3PlusRisk * 100, color: RISK_COLORS.cin3 },
     { key: "ais", label: "AIS", pct: r.aisRisk * 100, color: RISK_COLORS.ais },
-    { key: "inv", label: "Invasion", pct: r.invasionRisk * 100, color: RISK_COLORS.invasion },
+    { key: "inv", label: "Инвазия", pct: r.invasionRisk * 100, color: RISK_COLORS.invasion },
   ];
   return (
-    <CalcStepCard title="Risk Assessment">
+    <CalcStepCard title="Оценка риска">
       <div className="space-y-3">
         {rows.map((row) => (
           <div key={row.key} className={cn(row.highlight && "rounded-xl border p-2")}>
@@ -118,7 +118,7 @@ function RiskCard({ evaluation }: { evaluation: CpiEvaluationResult }) {
           </div>
         ))}
         <p className="text-xs text-muted-foreground">
-          Confidence: {(r.confidenceScore * 100).toFixed(0)}%
+          Полнота данных: {(r.confidenceScore * 100).toFixed(0)}%
           {evaluation.swedeTotal !== null && ` · Swede ${evaluation.swedeTotal}/10`}
         </p>
       </div>
@@ -328,12 +328,12 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
           </Link>
           {" · "}
           <Link href="/tools/calc/gyn/colposcopy" className="underline">
-            Colposcopy Flow
+            Протокол кольпоскопии
           </Link>
         </p>
       </header>
 
-      <CalcStepCard title="Patient / Study">
+      <CalcStepCard title="Пациентка и исследование">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <CalcSubLabel>Поиск пациентки</CalcSubLabel>
@@ -385,7 +385,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-4">
-          <CalcStepCard title="Clinical context">
+          <CalcStepCard title="Клинические сведения">
             <div className="flex flex-wrap gap-2">
               <div className="w-24">
                 <CalcSubLabel>Возраст</CalcSubLabel>
@@ -448,7 +448,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
             )}
           </CalcStepCard>
 
-          <CalcStepCard title="Bethesda (cytology)">
+          <CalcStepCard title="Цитология (Bethesda)">
             <div className="flex flex-wrap gap-2">
               {CYTOLOGY.map((c) => (
                 <CalcChip
@@ -479,7 +479,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
             )}
           </CalcStepCard>
 
-          <CalcStepCard title="Colposcopy / IFCPC">
+          <CalcStepCard title="Кольпоскопия / IFCPC">
             <div className="mb-3 flex flex-wrap gap-2">
               {(["tz1", "tz2", "tz3"] as const).map((tz) => (
                 <CalcChip
@@ -535,7 +535,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
             </div>
           </CalcStepCard>
 
-          <CalcStepCard title="Swede Score (0–2 per domain)">
+          <CalcStepCard title="Шкала Swede (0–2 по каждому признаку)">
             {(["acetowhite", "margins", "vessels", "lesionSize", "iodine"] as const).map((field) => (
               <div key={field} className="mb-2">
                 <CalcSubLabel>{field}</CalcSubLabel>
@@ -558,7 +558,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
             ))}
           </CalcStepCard>
 
-          <CalcStepCard title="Histology">
+          <CalcStepCard title="Гистология">
             <div className="flex flex-wrap gap-2">
               {HISTOLOGY.map((h) => (
                 <CalcChip
@@ -571,7 +571,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
             </div>
           </CalcStepCard>
 
-          <CalcStepCard title="Quality checklist">
+          <CalcStepCard title="Качество осмотра">
             {input.quality && (
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(input.quality) as (keyof NonNullable<CpiCaseInput["quality"]>)[]).map((k) => (
@@ -591,7 +591,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
             )}
           </CalcStepCard>
 
-          <CalcStepCard title="AI Colposcopy (optional)">
+          <CalcStepCard title="ИИ-подсказка по кольпоскопии (необязательно)">
             <CalcSubLabel>URL изображения post-acetic</CalcSubLabel>
             <Input
               className="mt-1"
@@ -610,7 +610,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
           <RiskCard evaluation={evaluation} />
           <QualityWidget evaluation={evaluation} />
 
-          <CalcStepCard title="Clinical Decision">
+          <CalcStepCard title="Справочное заключение">
             <div className="space-y-3">
               {evaluation.actions.map((a) => (
                 <div key={a.action} className="rounded-lg border p-3 text-sm">
@@ -627,7 +627,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
             </div>
           </CalcStepCard>
 
-          <CalcStepCard title="Protocol preview">
+          <CalcStepCard title="Черновик протокола">
             <pre className="max-h-40 overflow-auto whitespace-pre-wrap text-[11px]">{evaluation.ifcpcProtocolText}</pre>
             <p className="mt-2 text-xs font-medium">{evaluation.ifcpcConclusion}</p>
           </CalcStepCard>
@@ -662,7 +662,7 @@ export function CpiDashboard({ initialPatientId, initialStudyId }: CpiDashboardP
       </div>
 
       {reportHtml && (
-        <CalcStepCard title="Report viewer">
+        <CalcStepCard title="Просмотр заключения">
           <iframe title="Заключение по шейке матки" className="h-[480px] w-full rounded border bg-white" srcDoc={reportHtml} />
         </CalcStepCard>
       )}

@@ -57,21 +57,21 @@ export function FetalAnatomyAnomalyCard({
         {!compact ? (
           <>
             {anomaly.embryology ? (
-              <Section title="Embryology" items={[anomaly.embryology]} />
+              <Section title="Эмбриология" items={[anomaly.embryology]} />
             ) : null}
-            <Section title="US findings" items={anomaly.ultrasoundFindings} />
-            <Section title="Differential" items={anomaly.differentialDiagnosis} />
+            <Section title="Ультразвуковые находки" items={anomaly.ultrasoundFindings} />
+            <Section title="Дифференциальный ряд" items={anomaly.differentialDiagnosis} />
             <p className="text-xs">
               <strong>Prognosis:</strong> {anomaly.prognosis}
             </p>
             {anomaly.associatedSyndromes?.length ? (
-              <Section title="Syndromes" items={anomaly.associatedSyndromes} />
+              <Section title="Синдромы" items={anomaly.associatedSyndromes} />
             ) : null}
-            <Section title="Follow-up" items={anomaly.recommendedFollowUp} />
+            <Section title="Дальнейшее наблюдение" items={anomaly.recommendedFollowUp} />
           </>
         ) : (
           <>
-            <Section title="US findings" items={anomaly.ultrasoundFindings.slice(0, 3)} />
+            <Section title="Ультразвуковые находки" items={anomaly.ultrasoundFindings.slice(0, 3)} />
             <p className="text-xs text-[var(--clinical-foreground-muted)]">{anomaly.prognosis}</p>
           </>
         )}

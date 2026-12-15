@@ -20,7 +20,7 @@ export function PatientAiSummary({ meta, studiesCount = 0 }: Props) {
 
   return (
     <AIPanel
-      title="AI Summary пациента"
+      title="Кратко по карте"
       subtitle="Автоматическая интерпретация по данным карты"
       badge={
         <Link

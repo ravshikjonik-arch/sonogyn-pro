@@ -22,7 +22,7 @@ export function AutoReportPreview({ report }: AutoReportPreviewProps) {
   }
 
   return (
-    <MusaCard title="Auto Report · MUSA Adenomyosis">
+    <MusaCard title="Черновик заключения · аденомиоз MUSA">
       <div className="mb-3 flex flex-wrap gap-2">
         <Badge className={`border ${scoreBadgeClassName(report.badgeColor)}`}>
           {report.probabilityLabelRu}

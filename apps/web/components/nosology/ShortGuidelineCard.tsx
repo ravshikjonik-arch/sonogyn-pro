@@ -54,7 +54,7 @@ export function ShortGuidelineCard({ nosology }: { nosology: Nosology }) {
           />
           <GuidelinePanel
             icon={AlertTriangle}
-            title="Red flags"
+            title="Тревожные признаки"
             items={redFlags}
             empty="Красные флаги не выделены отдельно; проверьте полный текст нозологии."
             tone="warning"

@@ -65,7 +65,7 @@ export function StudentsPageClient({ courseId }: StudentsPageClientProps) {
                 <thead>
                   <tr className="border-b border-[var(--clinical-border)] text-xs uppercase text-[var(--clinical-foreground-muted)]">
                     <th className="py-2 pr-4">Студент</th>
-                    <th className="py-2 pr-4">Email</th>
+                    <th className="py-2 pr-4">Эл. почта</th>
                     <th className="py-2 pr-4">Телефон</th>
                     <th className="py-2 pr-4">Прогресс</th>
                     <th className="py-2">Запись</th>

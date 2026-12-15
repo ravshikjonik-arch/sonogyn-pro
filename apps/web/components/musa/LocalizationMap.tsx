@@ -25,7 +25,7 @@ export function LocalizationMap({ selected, onChange }: LocalizationMapProps) {
   };
 
   return (
-    <MusaCard title="Sonogyn Localization Map" description="MUSA — локализация поражения">
+    <MusaCard title="Карта локализации" description="MUSA — где расположено поражение">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {MUSA_ADENOMYOSIS_KNOWLEDGE.localization.regions.map((region) => {
           const active = selected.includes(region.code as MusaLocalizationCode);

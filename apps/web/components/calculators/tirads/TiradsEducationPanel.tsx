@@ -31,7 +31,7 @@ export function TiradsEducationPanel() {
         </div>
       </CalcStepCard>
 
-      <CalcStepCard title="Flashcard">
+      <CalcStepCard title="Карточка">
         <p className="text-sm font-bold">{card.questionRu}</p>
         {showAnswer ? <p className="mt-2 text-sm text-sky-800">{card.answerRu}</p> : null}
         {card.pitfallRu && showAnswer ? <p className="mt-1 text-xs text-amber-800">Pitfall: {card.pitfallRu}</p> : null}
@@ -51,7 +51,7 @@ export function TiradsEducationPanel() {
         </div>
       </CalcStepCard>
 
-      <CalcStepCard title="Quiz">
+      <CalcStepCard title="Тест">
         <p className="text-sm font-bold">{quiz.stem}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {quiz.options.map((opt, i) => (

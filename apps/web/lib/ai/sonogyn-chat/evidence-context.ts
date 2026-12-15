@@ -74,7 +74,7 @@ export function buildEvidenceModeSystemPrompt(evidenceContext: string, userText?
   const classHints = userText ? classificationVersionHintsForQuery(userText) : [];
 
   return [
-    "Ты — Sonogyn Evidence Assistant, помощник врача по доказательной медицине.",
+    "Ты — ассистент SonoGyn по источникам, помощник врача по доказательной медицине.",
     "",
     "Правила:",
     "- Отвечай на русском, структурированно (markdown, ## заголовки).",

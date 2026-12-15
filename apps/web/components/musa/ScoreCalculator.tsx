@@ -17,7 +17,7 @@ export function ScoreCalculator({ input }: ScoreCalculatorProps) {
   const score = calculateAdenomyosisScore(input);
 
   return (
-    <MusaCard title="Sonogyn Adenomyosis Score" description="MUSA composite (макс. 13)">
+    <MusaCard title="Шкала аденомиоза Sonogyn" description="Сумма признаков MUSA, максимум 13">
       <div className="flex flex-wrap items-center gap-3">
         <div className="text-3xl font-bold tabular-nums">
           {score.total}

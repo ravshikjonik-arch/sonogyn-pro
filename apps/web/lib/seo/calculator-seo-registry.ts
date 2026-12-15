@@ -68,7 +68,7 @@ export const CALCULATOR_SEO_REGISTRY: CalculatorSeoEntry[] = [
     path: "/tools/calc/ob/fetal-weight",
     title: "Калькулятор массы плода (EFW) онлайн",
     description:
-      "Оценка массы плода по формулам Hadlock и др. по биометрии BPD, HC, AC, FL (мм). Акушерская фетометрия.",
+      "Оценка массы плода по формулам Hadlock по БПР (BPD), ОГ (HC), ОЖ (AC) и ДБ (FL), в миллиметрах. Акушерская фетометрия.",
     keywords: ["EFW", "масса плода", "Hadlock", "фетометрия", "калькулятор"],
   },
   {

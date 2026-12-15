@@ -71,7 +71,7 @@ export default async function AdminRegulationsPage() {
           <code className="text-xs">@repo/clinical-guidelines</code>.
         </p>
         <Button asChild variant="outline" size="sm">
-          <Link href="/admin">← Dashboard</Link>
+          <Link href="/admin">← Служебная панель</Link>
         </Button>
       </header>
 

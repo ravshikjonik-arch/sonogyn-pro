@@ -159,9 +159,9 @@ export function FmfCalculatorsHubClient() {
           <NtTool />
           <CprTool />
           <div className="grid gap-4">
-            <PlannedTool title="Fetal growth · EFW + центили" stage="ЭТАП 2" />
-            <PlannedTool title="Birth weight · FMF charts 2018" stage="ЭТАП 2" />
-            <PlannedTool title="Uterine artery PI · центиль" stage="ЭТАП 2" />
+            <PlannedTool title="Рост плода · масса и центили" stage="ЭТАП 2" />
+            <PlannedTool title="Масса при рождении · графики FMF 2018" stage="ЭТАП 2" />
+            <PlannedTool title="PI маточной артерии · центиль" stage="ЭТАП 2" />
           </div>
         </div>
       </section>
@@ -171,10 +171,10 @@ export function FmfCalculatorsHubClient() {
           Предикция риска
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
-          <PlannedTool title="Trisomies · полные LR-модели" stage="ЭТАП 2" />
-          <PlannedTool title="Preterm birth · history / cervix" stage="ЭТАП 2" />
-          <PlannedTool title="Preeclampsia · SGA · GDM" stage="ЭТАП 3" />
-          <PlannedTool title="Fetal anemia · MCA PSV MoM" stage="ЭТАП 3" />
+          <PlannedTool title="Трисомии · полные модели отношения правдоподобия" stage="ЭТАП 2" />
+          <PlannedTool title="Преждевременные роды · анамнез и шейка" stage="ЭТАП 2" />
+          <PlannedTool title="Преэклампсия · задержка роста · гестационный диабет" stage="ЭТАП 3" />
+          <PlannedTool title="Анемия плода · ПСС СМА, MoM" stage="ЭТАП 3" />
         </div>
         <p className="mt-3 text-xs text-[var(--clinical-foreground-muted)]">
           Учебный расчёт риска трисомий уже доступен в разделе <b>«FMF · скрининг 11–13 нед»</b>; полные модели Wright/Nicolaides — этап 2.

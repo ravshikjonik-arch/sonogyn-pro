@@ -182,10 +182,10 @@ export function FetalAnatomy22ViewsClient() {
             <CardDescription>{FETAL_ANATOMY_SOURCE.trimester}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-[var(--clinical-foreground-muted)]">
-            <SectionBullets title="Why systematic scan" items={FETAL_ANATOMY_INTRODUCTION.whySystematicScan} />
-            <SectionBullets title="Screening vs diagnostic" items={FETAL_ANATOMY_INTRODUCTION.screeningVsDiagnostic} />
-            <SectionBullets title="II trimester role" items={FETAL_ANATOMY_INTRODUCTION.secondTrimesterRole} />
-            <SectionBullets title="Common pitfalls" items={FETAL_ANATOMY_INTRODUCTION.commonPitfalls} />
+            <SectionBullets title="Зачем систематический осмотр" items={FETAL_ANATOMY_INTRODUCTION.whySystematicScan} />
+            <SectionBullets title="Скрининг и уточняющее исследование" items={FETAL_ANATOMY_INTRODUCTION.screeningVsDiagnostic} />
+            <SectionBullets title="Роль II триместра" items={FETAL_ANATOMY_INTRODUCTION.secondTrimesterRole} />
+            <SectionBullets title="Частые ошибки" items={FETAL_ANATOMY_INTRODUCTION.commonPitfalls} />
           </CardContent>
         </Card>
 
@@ -252,10 +252,10 @@ export function FetalAnatomy22ViewsClient() {
               </Button>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2 text-sm">
-              <SectionBullets title="How to obtain" items={activeView.howToObtain} />
-              <SectionBullets title="Normal anatomy" items={activeView.normalAnatomy} />
-              <SectionBullets title="Key landmarks" items={activeView.keyLandmarks} />
-              <SectionBullets title="Common mistakes" items={activeView.commonMistakes} />
+              <SectionBullets title="Как получить срез" items={activeView.howToObtain} />
+              <SectionBullets title="Норма" items={activeView.normalAnatomy} />
+              <SectionBullets title="Ориентиры" items={activeView.keyLandmarks} />
+              <SectionBullets title="Частые ошибки" items={activeView.commonMistakes} />
               <div className="md:col-span-2">
                 <p className="text-xs font-bold uppercase text-[var(--clinical-foreground-muted)]">Клиническое значение</p>
                 <p className="mt-1">{activeView.clinicalSignificance}</p>
@@ -287,9 +287,9 @@ export function FetalAnatomy22ViewsClient() {
               {eduCard && eduCard.viewId === activeView.id ? (
                 <div className="md:col-span-2 space-y-2 rounded-xl border border-violet-200/60 bg-violet-50/30 p-3 dark:border-violet-900/40 dark:bg-violet-950/20">
                   <p className="text-xs font-bold uppercase text-violet-800 dark:text-violet-200">Учебный режим</p>
-                  <SectionBullets title="Key points" items={eduCard.keyPoints.slice(0, 4)} />
-                  <SectionBullets title="Clinical pearls" items={eduCard.clinicalPearls} />
-                  <SectionBullets title="Resident tips" items={eduCard.residentTips.slice(0, 2)} />
+                  <SectionBullets title="Главное" items={eduCard.keyPoints.slice(0, 4)} />
+                  <SectionBullets title="Практические замечания" items={eduCard.clinicalPearls} />
+                  <SectionBullets title="Подсказки ординатору" items={eduCard.residentTips.slice(0, 2)} />
                 </div>
               ) : null}
               {viewExcludedAnomalies.length ? (
@@ -353,15 +353,15 @@ export function FetalAnatomy22ViewsClient() {
               <CardTitle className="text-base">
                 {eduCard.viewId === "introduction" ? "Introduction" : `View · ${activeView?.titleRu ?? eduCard.viewId}`}
               </CardTitle>
-              <CardDescription>Learning objectives · pearls · exam tips</CardDescription>
+              <CardDescription>Чему научиться, замечания и подсказки к разбору</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2 text-sm">
-              <SectionBullets title="Learning objectives" items={eduCard.learningObjectives} />
-              <SectionBullets title="Key points" items={eduCard.keyPoints} />
-              <SectionBullets title="Clinical pearls" items={eduCard.clinicalPearls} />
-              <SectionBullets title="Resident tips" items={eduCard.residentTips} />
-              <SectionBullets title="Examination tips" items={eduCard.examinationTips} />
-              <SectionBullets title="Common mistakes" items={eduCard.commonMistakes} />
+              <SectionBullets title="Чему научиться" items={eduCard.learningObjectives} />
+              <SectionBullets title="Главное" items={eduCard.keyPoints} />
+              <SectionBullets title="Практические замечания" items={eduCard.clinicalPearls} />
+              <SectionBullets title="Подсказки ординатору" items={eduCard.residentTips} />
+              <SectionBullets title="Как смотреть" items={eduCard.examinationTips} />
+              <SectionBullets title="Частые ошибки" items={eduCard.commonMistakes} />
             </CardContent>
           </Card>
         ) : null}
@@ -440,9 +440,9 @@ export function FetalAnatomy22ViewsClient() {
                   <CardDescription>{c.history}</CardDescription>
                 </CardHeader>
                 <CardContent className="text-sm space-y-2">
-                  <SectionBullets title="Findings" items={c.ultrasoundFindings} />
+                  <SectionBullets title="Находки" items={c.ultrasoundFindings} />
                   <p><strong>Diagnosis:</strong> {c.diagnosis}</p>
-                  <SectionBullets title="Teaching" items={c.teachingPoints} />
+                  <SectionBullets title="Учебные замечания" items={c.teachingPoints} />
                 </CardContent>
               </Card>
             ))}
