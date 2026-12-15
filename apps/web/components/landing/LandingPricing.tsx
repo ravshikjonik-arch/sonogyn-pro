@@ -29,7 +29,7 @@ export function LandingPricing({ isAuthenticated }: LandingPricingProps) {
         <p className="mt-3 text-sm leading-relaxed text-[var(--clinical-foreground-muted)] sm:text-base">
           {paymentsLive
             ? `Сначала — бесплатное знакомство и демо-кабинет. PRO оформляется после входа через ${PAYMENT_PROVIDER_PUBLIC_NAME_RU}.`
-            : "Оплата не подключена, списаний нет. Войдите или зарегистрируйтесь и работайте в кабинете."}
+            : "Оплата не подключена, списаний нет. Новая регистрация приостановлена. Кабинет и калькуляторы открыты без нового аккаунта."}
         </p>
       </div>
       <div className="grid gap-8 md:grid-cols-2">

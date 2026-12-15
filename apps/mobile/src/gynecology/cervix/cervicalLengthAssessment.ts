@@ -28,16 +28,22 @@ export const defaultCervicalInput: CervicalAssessmentInput = {
   membraneBulging: false,
 };
 
-export type CervicalRisk = "normal" | "short" | "high";
+export type CervicalRisk = "normal" | "short" | "high" | "insufficient";
 
 export function assessCervicalLength(input: CervicalAssessmentInput): {
   risk: CervicalRisk;
   messages: string[];
 } {
+  const cl = input.cervicalLengthMm;
+  if (cl == null || !(cl > 0)) {
+    return {
+      risk: "insufficient",
+      messages: ["Длина шейки не указана. Заключение не сформировано."],
+    };
+  }
+
   const messages: string[] = [];
   let risk: CervicalRisk = "normal";
-
-  const cl = input.cervicalLengthMm;
   const gw = input.gestationalWeeks;
 
   if (cl != null && cl > 0 && cl < 25) {
@@ -75,7 +81,9 @@ export function buildCervicalProtocol(input: CervicalAssessmentInput): string {
   const a = assessCervicalLength(input);
   const rec: string[] = [];
 
-  if (a.risk === "high") {
+  if (a.risk === "insufficient") {
+    rec.push("Заключение не сформировано: нет длины шейки.");
+  } else if (a.risk === "high") {
     rec.push("Обсудить срочный акушерский маршрут, стационарный мониторинг.");
   } else if (a.risk === "short") {
     rec.push(

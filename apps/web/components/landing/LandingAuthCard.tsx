@@ -265,7 +265,7 @@ export function LandingAuthCard({ className }: Props) {
         </Link>
         {" · "}
         <Link href="/register" className="font-semibold text-violet-200 underline-offset-2 hover:underline">
-          регистрация
+          регистрация закрыта
         </Link>
       </p>
     </div>

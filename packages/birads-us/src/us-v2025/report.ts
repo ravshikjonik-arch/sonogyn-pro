@@ -125,8 +125,7 @@ export function generateBreastReport(study: BreastStudyInput, evaluation: Breast
       conclusion.push(`${SIDE_RU[side]}: ${sa.info.labelRu}${from}. Вероятность злокачественности: ${sa.info.likelihoodRu}.`);
       recommendations.push(`${SIDE_RU[side]}: ${sa.info.managementRu}`);
     } else if (sa?.status === "pending") {
-      const list = sa.lesionIds.map((id) => numberOf.get(id)).join(", ");
-      conclusion.push(`${SIDE_RU[side]}: категория не определена — выберите категорию для образования ${list}.`);
+      // Категория не пишется, пока у образования нет итоговой оценки.
     }
   }
 

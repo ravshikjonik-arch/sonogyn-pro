@@ -46,7 +46,7 @@ export const CALCULATORS: CalculatorDefinition[] = [
     slug: "ti-rads",
     code: "TI_RADS",
     title: "TI-RADS ЩЖ",
-    subtitle: "ACR TI-RADS Pro · Pattern Recognition · FNA · РФ 2023",
+    subtitle: "Переключатель ACR TI-RADS или EU-TIRADS. Признаки и пороги не смешиваются.",
     externalHref: "/tools/calc/rads/ti-rads",
     fields: [],
   },

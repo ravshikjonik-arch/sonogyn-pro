@@ -98,7 +98,7 @@ test("report is built from entered findings; missing ones are marked, nothing in
   assert.match(rep.descriptionRu, /Образование 1: на 10 ч, 30,0 мм от соска, размеры не указаны полностью \(нет: ширина, переднезадний, длина\)/);
   assert.match(rep.descriptionRu, /Форма: овальная/);
   assert.match(rep.descriptionRu, /Контур: не описано/);
-  assert.match(rep.conclusionRu, /категория не определена/);
+  assert.equal(rep.conclusionRu, "");
   assert.equal(rep.recommendationsRu, "");
 });
 

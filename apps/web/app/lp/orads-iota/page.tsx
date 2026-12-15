@@ -71,7 +71,7 @@ export default function OradsIotaLandingPage() {
               <Link href={utm("/tools/calc/rads/o-rads", "lp", "nav")}>O-RADS</Link>
             </Button>
             <Button size="sm" className="font-semibold" asChild>
-              <Link href={utm("/register", "lp", "nav")}>Начать</Link>
+              <Link href={utm("/tools/calc/rads/o-rads", "lp", "nav")}>Открыть калькулятор</Link>
             </Button>
           </nav>
         </div>
@@ -98,7 +98,7 @@ export default function OradsIotaLandingPage() {
                 </Link>
               </Button>
               <Button size="lg" variant="secondary" className="h-12 justify-center font-semibold" asChild>
-                <Link href={utm("/register", "lp", "hero_secondary")}>Создать аккаунт</Link>
+                <Link href={utm("/tools/calc/rads/o-rads", "lp", "hero_secondary")}>Открыть калькулятор</Link>
               </Button>
             </div>
             <div className="mt-7 grid gap-3 text-sm text-[var(--clinical-foreground-muted)] sm:grid-cols-3">
@@ -168,7 +168,7 @@ export default function OradsIotaLandingPage() {
           <div>
             <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Для первого касания с врачом</h2>
             <p className="mt-3 text-sm leading-6 text-[var(--clinical-foreground-muted)]">
-              Эта страница рассчитана на трафик из Яндекс Поиска, рекламы в Telegram-каналах и постов в профессиональных сообществах. Главный путь: открыть инструмент, затем зарегистрироваться.
+              Эта страница рассчитана на трафик из Яндекс Поиска, рекламы в Telegram-каналах и постов в профессиональных сообществах. Главный путь: открыть инструмент. Новая регистрация приостановлена.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -197,7 +197,7 @@ export default function OradsIotaLandingPage() {
             </div>
             <div className="flex flex-col gap-2 sm:min-w-56">
               <Button className="justify-center font-semibold" asChild>
-                <Link href={utm("/register", "lp", "bottom_cta")}>Зарегистрироваться</Link>
+                <Link href={utm("/tools/calc/rads/o-rads", "lp", "bottom_cta")}>Открыть калькулятор</Link>
               </Button>
               <Button variant="secondary" className="justify-center font-semibold" asChild>
                 <Link href={TELEGRAM_CHANNEL.url}>Telegram-канал</Link>

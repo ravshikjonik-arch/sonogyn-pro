@@ -68,12 +68,26 @@ export function ThyroidComparisonTable({ study, evaluation }: { study: ThyroidSt
   );
 }
 
-export function ThyroidReportPanel({ report }: { report: ThyroidReport }) {
+const SYSTEM_RU = {
+  eu: "EU-TIRADS",
+  acr: "ACR TI-RADS",
+  both: "EU-TIRADS и ACR TI-RADS по отдельности",
+} as const;
+
+export function ThyroidReportPanel({
+  report,
+  system,
+}: {
+  report: ThyroidReport;
+  system: keyof typeof SYSTEM_RU;
+}) {
+  const formed = report.conclusionRu.trim().length > 0;
   const fullText = [
+    `Система: ${SYSTEM_RU[system]}`,
     report.descriptionRu,
     "",
-    "Заключение:",
-    report.conclusionRu,
+    formed ? "Заключение:" : "Заключение не сформировано.",
+    formed ? report.conclusionRu : "",
     report.tacticsRu ? `\nТактика:\n${report.tacticsRu}` : "",
     report.warningsRu.length ? `\nВнимание:\n${report.warningsRu.join("\n")}` : "",
     "",
@@ -89,7 +103,7 @@ export function ThyroidReportPanel({ report }: { report: ThyroidReport }) {
   return (
     <section className="space-y-3 rounded-2xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] p-4" data-e2e-thyroid-report>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-black text-[var(--clinical-foreground)]">Описание и заключение УЗИ</h3>
+        <h3 className="text-sm font-black text-[var(--clinical-foreground)]">Описание и заключение УЗИ · {SYSTEM_RU[system]}</h3>
         <Button type="button" size="sm" variant="outline" onClick={copy}>
           <Copy className="mr-1 h-3.5 w-3.5" aria-hidden />
           Скопировать
@@ -98,7 +112,9 @@ export function ThyroidReportPanel({ report }: { report: ThyroidReport }) {
       <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[var(--clinical-foreground)]">{report.descriptionRu}</pre>
       <div>
         <p className="text-xs font-bold uppercase text-[var(--clinical-foreground-muted)]">Заключение</p>
-        <pre className="whitespace-pre-wrap font-sans text-sm font-semibold leading-relaxed text-[var(--clinical-foreground)]">{report.conclusionRu}</pre>
+        <pre className="whitespace-pre-wrap font-sans text-sm font-semibold leading-relaxed text-[var(--clinical-foreground)]">
+          {formed ? report.conclusionRu : "Не сформировано: не хватает данных выбранной системы."}
+        </pre>
       </div>
       {report.tacticsRu ? (
         <div>

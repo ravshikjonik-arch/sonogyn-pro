@@ -150,31 +150,42 @@ export function generateThyroidReport(
   const sources = new Set<string>();
 
   const realNodules = study.nodules.filter((n) => !isNoNodule(n));
-  if (realNodules.length === 0) {
+  if (realNodules.length === 0 && study.nodules.some(isNoNodule)) {
     description.push("Узловые образования не выявлены.");
     conclusion.push(useEu ? "Узловые образования щитовидной железы не выявлены (EU-TIRADS 1)." : "Узловые образования щитовидной железы не выявлены (ACR TI-RADS TR1).");
   }
 
+  let completeCount = 0;
   realNodules.forEach((n, index) => {
     const row = evaluation.nodules.find((r) => r.noduleId === n.id);
     const title = realNodules.length > 1 ? `Узел ${index + 1}. ` : "";
-    const where = n.location ? LOCATION_IN_RU[n.location] : "Локализация не указана;";
-    description.push(`${title}${where} определяется узловое образование, ${dimensionsText(n)}.`);
-    const featureLines = useEu && n.eu ? euFeatureLines(n) : useAcr && n.acr ? acrFeatureLines(n) : [];
-    description.push(...featureLines);
-    if (useEu && useAcr && n.eu && n.acr) {
-      const acrText = acrFeatureLines(n)
-        .map((s) => s.replace(/\.$/, "").replace(/^([^:]+):/, (_, k: string) => `${k.toLowerCase()} —`))
-        .join("; ");
-      description.push(`По лексикону ACR TI-RADS: ${acrText}.`);
+    const answered = Boolean((useEu && n.eu?.composition) || (useAcr && n.acr?.composition));
+    if (!answered) {
+      description.push(`${title}Признаки выбранной системы не внесены.`);
+    } else {
+      const where = n.location ? LOCATION_IN_RU[n.location] : "Локализация не указана;";
+      description.push(`${title}${where} определяется узловое образование, ${dimensionsText(n)}.`);
+      const featureLines = useEu && n.eu ? euFeatureLines(n) : useAcr && n.acr ? acrFeatureLines(n) : [];
+      description.push(...featureLines);
+      if (useEu && useAcr && n.eu && n.acr) {
+        const acrText = acrFeatureLines(n)
+          .map((s) => s.replace(/\.$/, "").replace(/^([^:]+):/, (_, k: string) => `${k.toLowerCase()} —`))
+          .join("; ");
+        description.push(`По лексикону ACR TI-RADS: ${acrText}.`);
+      }
     }
     if (!row) return;
 
-    const of = n.location ? ` ${LOCATION_OF_RU[n.location]}` : "";
-    const cats = [useEu ? euConclusion(row) : null, useAcr ? acrConclusion(row) : null].filter(Boolean);
-    conclusion.push(`${title}УЗ-признаки узлового образования${of} щитовидной железы.${cats.length ? ` ${cats.join("; ")}.` : ""}`);
+    const euOk = Boolean(useEu && row.eu?.status === "ok");
+    const acrOk = Boolean(useAcr && row.acr?.status === "ok");
+    if (!euOk && !acrOk) return;
+    completeCount += 1;
 
-    if (useEu && row.eu?.status === "ok") {
+    const of = n.location ? ` ${LOCATION_OF_RU[n.location]}` : "";
+    const cats = [euOk ? euConclusion(row) : null, acrOk ? acrConclusion(row) : null].filter(Boolean);
+    conclusion.push(`${title}УЗ-признаки узлового образования${of} щитовидной железы. ${cats.join("; ")}.`);
+
+    if (euOk && row.eu?.status === "ok") {
       const m = row.eu.management;
       tactics.push(
         `${title}EU-TIRADS (${EU_PROFILE_RU[m.profile]}): ${FNA_RU[m.fna]}. ${m.fnaReasonRu}${m.followUpRu ? ` ${m.followUpRu}` : ""}`,
@@ -183,7 +194,7 @@ export function generateThyroidReport(
       sources.add(row.eu.classificationSource.citation);
       row.eu.warnings.forEach((w) => warnings.add(w.messageRu));
     }
-    if (useAcr && row.acr?.status === "ok") {
+    if (acrOk && row.acr?.status === "ok") {
       const m = row.acr.management;
       tactics.push(`${title}ACR TI-RADS: ${FNA_RU[m.fna]}. ${m.fnaReasonRu}${m.followUpRu ? ` ${m.followUpRu}` : ""}`);
       sources.add(row.acr.source.citation);
@@ -193,7 +204,7 @@ export function generateThyroidReport(
 
   description.push(`Регионарные лимфоузлы: ${LYMPH_RU[study.lymphNodes ?? "not_assessed"]}.`);
 
-  if (realNodules.length > 1) {
+  if (completeCount > 1) {
     const highestId = useEu ? evaluation.highestEu : evaluation.highestAcr;
     const idx = realNodules.findIndex((n) => n.id === highestId);
     if (idx >= 0) conclusion.push(`Наибольшая категория риска — узел ${idx + 1}.`);

@@ -603,9 +603,9 @@ export function LoginAuthWizard({ nextPath }: Props) {
             {" · "}
           </>
         ) : null}
-        Нет аккаунта?{" "}
+        Новая регистрация приостановлена.{" "}
         <Link href="/register" className="font-bold text-[var(--clinical-primary-deep)] hover:underline">
-          Регистрация
+          Почему
         </Link>
       </p>
     </AuthWizardLayout>
