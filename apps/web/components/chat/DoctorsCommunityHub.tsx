@@ -175,7 +175,7 @@ function DoctorsCommunityHubBody() {
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">
             Общайтесь с коллегами, прикрепляйте <strong>фото и видео УЗИ</strong> прямо в сообщениях,
-            разбирайте кейсы. Только анонимизированные учебные материалы — без PHI.
+            разбирайте кейсы. Только учебные материалы, без фамилии и данных пациента.
           </p>
           <DoctorPresencePanel compact />
           <div className="flex flex-wrap gap-3">

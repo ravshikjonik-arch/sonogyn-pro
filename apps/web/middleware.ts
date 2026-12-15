@@ -171,6 +171,12 @@ export default async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const host = request.headers.get("host");
 
+  if (pathname === "/tools/o-rads") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/tools/calc/rads/o-rads";
+    return NextResponse.redirect(url);
+  }
+
   if (shouldNoindexHost(host) && (pathname === "/robots.txt" || pathname === "/sitemap.xml")) {
     const isSitemap = pathname === "/sitemap.xml";
     const body = isSitemap

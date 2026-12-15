@@ -227,7 +227,7 @@ export function ContraceptionToolClient() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--clinical-primary-deep)]">
-              Справочник · CDSS
+              Справочник. Не диагноз.
             </p>
             <h1 className="text-3xl font-black tracking-tight text-[var(--clinical-foreground)]">
               Контрацепция

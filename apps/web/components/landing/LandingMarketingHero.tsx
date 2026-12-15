@@ -218,7 +218,7 @@ export function LandingMarketingHero({ isAuthenticated }: Props) {
             ))}
           </div>
           <p className="text-center text-[11px] leading-relaxed text-violet-200/45 sm:text-left">
-            Справочная информация (CDS). Не ставит диагноз; интерпретация — лечащий специалист.
+            Справочно, не диагноз. Решение остаётся за лечащим врачом.
           </p>
         </div>
       </div>

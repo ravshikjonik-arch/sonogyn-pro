@@ -75,6 +75,7 @@ export const IA_V2_REDIRECTS: Redirect[] = [
   },
   // Open access home — override any stale /app → /cases static redirect from older builds
   { source: "/app", destination: "/home", permanent: false },
+  { source: "/tools/o-rads", destination: "/tools/calc/rads/o-rads", permanent: false },
 
   // P0
   { source: "/community", destination: "/cases", permanent: false },

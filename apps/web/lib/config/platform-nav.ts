@@ -38,9 +38,9 @@ export const PLATFORM_QUICK_LINKS: PlatformQuickLink[] = [
     subtitle: "Категории метода по состоянию, пропуск КОК, исключение беременности",
   },
   {
-    href: "/tools/o-rads",
+    href: "/tools/calc/rads/o-rads",
     title: "O-RADS US",
-    subtitle: "Комната: калькулятор · IOTA · эхограммы · протокол",
+    subtitle: "Калькулятор O-RADS. Старый адрес комнаты открывает эту страницу.",
   },
   {
     href: "/tools/calc/ob/ctg",

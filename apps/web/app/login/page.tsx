@@ -127,7 +127,7 @@ function LegacyLoginForm() {
     if (authCallbackError) {
       setMessage(
         searchParams.get("oauth_message") ||
-          "OAuth вход недоступен. Используйте email и пароль (Sonogyn-pro@mail.ru).",
+          "Вход через внешний сервис недоступен. Используйте почту и пароль.",
       );
     }
   }, [authCallbackError, searchParams]);
@@ -406,7 +406,7 @@ function LegacyLoginForm() {
                     {searchParams.get("error_code") ? (
                       <span className="font-mono">{searchParams.get("error_code")}: </span>
                     ) : null}
-                    {searchParams.get("oauth_message") || "Ошибка OAuth callback"}
+                    {searchParams.get("oauth_message") || "Вход через внешний сервис не завершился"}
                   </p>
                 )}
                 <SocialAuthSetupHint showRussianIdp />
@@ -438,8 +438,7 @@ function LegacyLoginForm() {
                 <li>Получите код в Telegram и войдите</li>
               </ol>
               <p className="mt-2 text-xs text-emerald-800 dark:text-emerald-300">
-                Прямая OAuth-кнопка Telegram больше не используется: Telegram отдаёт deprecated для старого
-                endpoint. Код через бота работает стабильнее.
+                Кнопка входа через Telegram напрямую больше не используется. Код через бота работает стабильнее.
               </p>
             </div>
             {telegramWidgetMessage ? (

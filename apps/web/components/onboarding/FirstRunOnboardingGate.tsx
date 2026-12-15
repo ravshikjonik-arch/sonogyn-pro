@@ -37,7 +37,7 @@ const STEPS = [
   {
     id: "aiAssistant" as const,
     title: "Вопрос AI-помощнику",
-    description: "Задайте уточняющий вопрос по тактике или классификации (CDS, не диагноз).",
+    description: "Задайте уточняющий вопрос по тактике или классификации. Справочно, не диагноз.",
     href: "/ai/consultants/gynecology",
     cta: "Помощник",
     icon: Bot,

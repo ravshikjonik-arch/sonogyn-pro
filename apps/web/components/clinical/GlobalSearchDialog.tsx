@@ -389,8 +389,15 @@ export function GlobalSearchTrigger({ className }: { className?: string }) {
         setOpen(true);
       }
     }
+    function onOpen() {
+      setOpen(true);
+    }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("sonogyn-open-search", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("sonogyn-open-search", onOpen);
+    };
   }, []);
 
   return (

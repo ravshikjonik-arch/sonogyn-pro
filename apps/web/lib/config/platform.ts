@@ -38,7 +38,7 @@ export const MOBILE_IOS_STATUS_RU = "iOS — в разработке";
 export const MOBILE_STORE_LINE_RU = `Сайт и PWA на рабочем столе; ${MOBILE_ANDROID_STATUS_RU}; ${MOBILE_IOS_STATUS_RU}.`;
 
 export const CDS_DISCLAIMER_RU =
-  "Справочная информация (CDS). Не является медицинским диагнозом; интерпретация — лечащий специалист.";
+  "Справочно, не диагноз. Решение остаётся за лечащим врачом.";
 
 export const SUPPORT_EMAIL = "support@sonogyn-pro.ru";
 
