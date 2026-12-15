@@ -146,7 +146,7 @@ function appendEvidenceBlock(reply: string, answer: AssistantAnswer, registryLin
   const parts = [reply];
   if (answer.summary?.trim()) {
     parts.push(
-      "\n\n— Evidence (сначала КР Минздрава РФ, ниже Cochrane, PubMed и международные гайдлайны) —\n" +
+      "\n\n— Источники (сначала КР Минздрава РФ, затем исследования, затем корпус платформы) —\n" +
         answer.summary.trim() +
         `\n\nСила доказательств: ${answer.gradeLabel}.`,
     );

@@ -161,6 +161,10 @@ export async function synthesizeWithLlm(
     return withFallbackTranslations(fallback, searchResult, translateToRussian);
   }
   const graded = strengthFromLayers(parts.kr, parts.international);
+  const cascadeHint =
+    searchResult.retrievalStrategy === "cascade_kr_first"
+      ? `\nPriority order of citations: (1) clinical guidelines / КР МЗ РФ & WHO·NICE·EMA·RCOG, (2) international studies (PubMed/Cochrane), (3) platform corpus. Lead the summary with guidelines when present; treat research as complementary; never present vault/platform chunks as a substitute for КР.`
+      : "";
 
   const system = `You are a clinical evidence synthesis assistant for physicians (Russian UI).
 Use ONLY the provided citations. Return strict JSON only (no markdown fences):
@@ -180,7 +184,8 @@ Rules:
 - recommendations must be empty when there are no КР quotes stating a step.
 - kind "sourced" MUST include citationIndexes (0-based into the combined citation list, КР first).
 - Never invent PMIDs, O-RADS/FIGO criteria, or guideline sections not present in citations.
-CDS disclaimer implied. Keep drug names, guideline acronyms, classifications recognizable.`;
+- If evidence is weak, prefer evidenceStrength "insufficient" and empty recommendations.
+CDS disclaimer implied. Keep drug names, guideline acronyms, classifications recognizable.${cascadeHint}`;
 
   const user = `Clinical question: ${query}
 
@@ -268,6 +273,12 @@ ${parts.international.length ? citationsForPrompt(parts.international, parts.kr.
       searchedAt: searchResult.searchedAt,
       synthesisMode: "llm",
       corpusMode,
+      ...(searchResult.retrievalStrategy
+        ? { retrievalStrategy: searchResult.retrievalStrategy }
+        : {}),
+      ...(searchResult.cascadeStages?.length
+        ? { cascadeStages: searchResult.cascadeStages }
+        : {}),
       ...(translateToRussian && sourceTranslations.length > 0
         ? { sourceTranslations }
         : {}),

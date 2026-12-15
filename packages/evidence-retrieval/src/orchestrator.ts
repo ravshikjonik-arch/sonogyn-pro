@@ -19,22 +19,23 @@ import { rcogAdapter } from "./adapters/rcog.adapter";
 import { enrichRecordsWithCrossref } from "./adapters/crossref.adapter";
 import type { EvidenceAdapter } from "./adapters/types";
 import {
-  emptyCorpusMessage,
-  INTL_EVIDENCE_LAYER_PROVIDERS,
-  isLayeredCorpusMode,
-  providersForCorpusMode,
-  RF_EVIDENCE_LAYER_PROVIDERS,
-} from "./corpus-mode";
+  CASCADE_KR_FIRST_STAGES,
+  mergeCascadeStageRecords,
+  shouldUseCascadeKrFirst,
+} from "./cascade";
+import { emptyCorpusMessage, providersForCorpusMode } from "./corpus-mode";
 import { dedupeEvidenceRecords } from "./dedup";
 import { createMemoryCacheStore } from "./infra/cache";
 import { buildRulesClaims, withClaims } from "./claims";
-import { layeredRecords, layeredSummary, orderKrFirst, partitionAnswerRecords, strengthFromLayers } from "./answer-layers";
+import { layeredSummary, orderKrFirst, partitionAnswerRecords, strengthFromLayers } from "./answer-layers";
 import { rankEvidenceRecords, evidenceStrengthFromRecords } from "./ranker";
 import type {
   AssistantAnswer,
   CacheStore,
+  CascadeStageReport,
   EvidenceCorpusMode,
   EvidenceProviderId,
+  EvidenceRecord,
   EvidenceSearchQuery,
   ProviderSearchResult,
   RetrievalConfig,
@@ -132,106 +133,54 @@ export type SearchOrchestratorOptions = {
   enrichCrossref?: boolean;
 };
 
-async function runAdapterBatch(
-  query: EvidenceSearchQuery,
-  adapters: EvidenceAdapter[],
-  ctx: { config: RetrievalConfig; cache: CacheStore; signal?: AbortSignal },
-  timeoutMs: number,
-): Promise<ProviderSearchResult[]> {
-  const batchCtx = { ...ctx, config: { ...ctx.config, adapterTimeoutMs: timeoutMs } };
-  return Promise.all(adapters.map((adapter) => runAdapterWithTimeout(adapter, query, batchCtx)));
+function buildConfig(options: SearchOrchestratorOptions): RetrievalConfig {
+  return {
+    adapterTimeoutMs: 8000,
+    maxRecordsPerProvider: 12,
+    ncbiApiKey: options.config?.ncbiApiKey,
+    ncbiBaseUrl: options.config?.ncbiBaseUrl,
+    semanticScholarApiKey: options.config?.semanticScholarApiKey,
+    crossrefMailto: options.config?.crossrefMailto,
+    enabledProviders: options.config?.enabledProviders,
+    ...options.config,
+  };
 }
 
-/** Слой 1: КР/НПА РФ (локальный каталог, быстро). Слой 2: PubMed и международные. */
-async function searchEvidenceLayered(
+/** Legacy parallel fan-out (also used per cascade stage). Never throws. */
+async function searchEvidenceParallel(
   query: EvidenceSearchQuery,
   options: SearchOrchestratorOptions,
+  config: RetrievalConfig,
 ): Promise<UnifiedSearchResult> {
-  const config: RetrievalConfig = {
-    adapterTimeoutMs: 8000,
-    maxRecordsPerProvider: 12,
-    ncbiApiKey: options.config?.ncbiApiKey,
-    ncbiBaseUrl: options.config?.ncbiBaseUrl,
-    semanticScholarApiKey: options.config?.semanticScholarApiKey,
-    crossrefMailto: options.config?.crossrefMailto,
-    enabledProviders: options.config?.enabledProviders,
-    ...options.config,
-  };
-  const cache = options.cache ?? createMemoryCacheStore();
-  const ctx = { config, cache, signal: options.signal };
-
-  const rfSet = new Set(RF_EVIDENCE_LAYER_PROVIDERS);
-  const intlSet = new Set(INTL_EVIDENCE_LAYER_PROVIDERS);
-  const rfAdapters = ALL_ADAPTERS.filter((a) => rfSet.has(a.id));
-  const intlAdapters = ALL_ADAPTERS.filter((a) => intlSet.has(a.id));
-
-  const [rfSettled, intlSettled] = await Promise.all([
-    runAdapterBatch(query, rfAdapters, ctx, 6000),
-    runAdapterBatch(query, intlAdapters, ctx, 9000),
-  ]);
-  const settled = [...rfSettled, ...intlSettled];
-
-  let allRecords = settled.flatMap((r) => r.records);
-  const totalBeforeDedup = allRecords.length;
-
-  if (options.enrichCrossref !== false) {
-    allRecords = await enrichRecordsWithCrossref(allRecords, ctx);
-  }
-
-  const deduped = dedupeEvidenceRecords(allRecords);
-  const ranked = rankEvidenceRecords(deduped, {
-    maxAgeYears: query.maxAgeYears,
-    preferHighEvidence: query.preferHighEvidence,
-    prioritizeRfLayer: true,
-  });
-
-  const limit = query.limit ?? 25;
-  const merged = layeredRecords(query.query, ranked).slice(0, limit);
-
-  return {
-    query: query.query,
-    records: merged,
-    providers: settled,
-    totalBeforeDedup,
-    searchedAt: new Date().toISOString(),
-  };
-}
-
-export async function searchEvidenceUnified(
-  query: EvidenceSearchQuery,
-  options: SearchOrchestratorOptions = {},
-): Promise<UnifiedSearchResult> {
-  const corpusMode = query.corpusMode ?? (query.providers?.length ? undefined : "all");
-  const resolvedQuery = corpusMode ? { ...query, corpusMode } : query;
-  if (isLayeredCorpusMode(resolvedQuery.corpusMode)) {
-    return searchEvidenceLayered(resolvedQuery, options);
-  }
-  query = resolvedQuery;
-
-  const config: RetrievalConfig = {
-    adapterTimeoutMs: 8000,
-    maxRecordsPerProvider: 12,
-    ncbiApiKey: options.config?.ncbiApiKey,
-    ncbiBaseUrl: options.config?.ncbiBaseUrl,
-    semanticScholarApiKey: options.config?.semanticScholarApiKey,
-    crossrefMailto: options.config?.crossrefMailto,
-    enabledProviders: options.config?.enabledProviders,
-    ...options.config,
-  };
-
   const cache = options.cache ?? createMemoryCacheStore();
   const ctx = { config, cache, signal: options.signal };
   const adapters = resolveAdapters(query, config);
 
-  const settled = await Promise.all(
-    adapters.map((adapter) => runAdapterWithTimeout(adapter, query, ctx)),
-  );
+  let settled: ProviderSearchResult[];
+  try {
+    settled = await Promise.all(
+      adapters.map((adapter) => runAdapterWithTimeout(adapter, query, ctx)),
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    settled = adapters.map((adapter) => ({
+      provider: adapter.id,
+      status: "error" as const,
+      records: [],
+      error: message,
+      latencyMs: 0,
+    }));
+  }
 
   let allRecords = settled.flatMap((r) => r.records);
   const totalBeforeDedup = allRecords.length;
 
-  if (options.enrichCrossref !== false) {
-    allRecords = await enrichRecordsWithCrossref(allRecords, ctx);
+  if (options.enrichCrossref !== false && allRecords.length > 0) {
+    try {
+      allRecords = await enrichRecordsWithCrossref(allRecords, ctx);
+    } catch {
+      /* Crossref enrichment is best-effort — keep raw records. */
+    }
   }
 
   const deduped = dedupeEvidenceRecords(allRecords);
@@ -248,7 +197,174 @@ export async function searchEvidenceUnified(
     providers: settled,
     totalBeforeDedup,
     searchedAt: new Date().toISOString(),
+    retrievalStrategy: "parallel",
   };
+}
+
+/**
+ * Always-on cascade: Stage1 guidelines → Stage2 international → Stage3 platform.
+ * Each stage is isolated: a failure/timeout does not abort later stages.
+ * Never throws — returns empty records + degraded stage reports on total failure.
+ */
+export async function searchEvidenceCascade(
+  query: EvidenceSearchQuery,
+  options: SearchOrchestratorOptions = {},
+): Promise<UnifiedSearchResult> {
+  const config = buildConfig(options);
+  const enabled = new Set(config.enabledProviders ?? DEFAULT_ENABLED_PROVIDERS);
+  const limit = query.limit ?? 25;
+  const stageRecords: EvidenceRecord[][] = [];
+  const allProviders: ProviderSearchResult[] = [];
+  const cascadeStages: CascadeStageReport[] = [];
+  let totalBeforeDedup = 0;
+
+  for (const stage of CASCADE_KR_FIRST_STAGES) {
+    const stageStarted = Date.now();
+    const stageProviders = stage.providers.filter((id) => enabled.has(id));
+    if (stageProviders.length === 0) {
+      cascadeStages.push({
+        id: stage.id,
+        label: stage.label,
+        recordCount: 0,
+        degraded: false,
+        latencyMs: 0,
+      });
+      stageRecords.push([]);
+      continue;
+    }
+
+    let stageResult: UnifiedSearchResult;
+    try {
+      stageResult = await searchEvidenceParallel(
+        {
+          ...query,
+          providers: stageProviders,
+          retrievalStrategy: "parallel",
+          limit: Math.max(limit, 12),
+        },
+        { ...options, enrichCrossref: false },
+        config,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      stageResult = {
+        query: query.query,
+        records: [],
+        providers: stageProviders.map((provider) => ({
+          provider,
+          status: "error" as const,
+          records: [],
+          error: message,
+          latencyMs: Date.now() - stageStarted,
+        })),
+        totalBeforeDedup: 0,
+        searchedAt: new Date().toISOString(),
+        retrievalStrategy: "parallel",
+      };
+    }
+
+    const records = stageResult.records;
+    stageRecords.push(records);
+    allProviders.push(...stageResult.providers);
+    totalBeforeDedup += stageResult.totalBeforeDedup;
+
+    const hadHardFailure = stageResult.providers.every(
+      (p) => p.status === "error" || p.status === "timeout",
+    );
+    cascadeStages.push({
+      id: stage.id,
+      label: stage.label,
+      recordCount: records.length,
+      degraded: records.length === 0 && hadHardFailure,
+      latencyMs: Date.now() - stageStarted,
+    });
+  }
+
+  let merged = mergeCascadeStageRecords(stageRecords, {
+    limit,
+    maxAgeYears: query.maxAgeYears,
+    preferHighEvidence: query.preferHighEvidence,
+  });
+
+  if (options.enrichCrossref !== false && merged.length > 0) {
+    const cache = options.cache ?? createMemoryCacheStore();
+    try {
+      merged = await enrichRecordsWithCrossref(merged, {
+        config,
+        cache,
+        signal: options.signal,
+      });
+      merged = dedupeEvidenceRecords(merged);
+      // Re-apply cascade order after Crossref (enrichment may shuffle fields only).
+      merged = mergeCascadeStageRecords(
+        [
+          merged.filter((r) => CASCADE_KR_FIRST_STAGES[0]!.providers.includes(r.provider)),
+          merged.filter((r) => CASCADE_KR_FIRST_STAGES[1]!.providers.includes(r.provider)),
+          merged.filter((r) => CASCADE_KR_FIRST_STAGES[2]!.providers.includes(r.provider)),
+        ],
+        {
+          limit,
+          maxAgeYears: query.maxAgeYears,
+          preferHighEvidence: query.preferHighEvidence,
+        },
+      );
+    } catch {
+      /* keep merged without Crossref */
+    }
+  }
+
+  return {
+    query: query.query,
+    records: merged.slice(0, limit),
+    providers: allProviders,
+    totalBeforeDedup,
+    searchedAt: new Date().toISOString(),
+    retrievalStrategy: "cascade_kr_first",
+    cascadeStages,
+  };
+}
+
+/**
+ * Unified entry: default cascade_kr_first for unrestricted search;
+ * parallel for RF/RCOG modes, explicit provider filters, or retrievalStrategy=parallel.
+ * Never throws.
+ */
+export async function searchEvidenceUnified(
+  query: EvidenceSearchQuery,
+  options: SearchOrchestratorOptions = {},
+): Promise<UnifiedSearchResult> {
+  try {
+    const config = buildConfig(options);
+    if (shouldUseCascadeKrFirst(query)) {
+      return await searchEvidenceCascade(query, options);
+    }
+    return await searchEvidenceParallel(query, options, config);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      query: query.query,
+      records: [],
+      providers: [
+        {
+          provider: "static_corpus",
+          status: "error",
+          records: [],
+          error: message,
+          latencyMs: 0,
+        },
+      ],
+      totalBeforeDedup: 0,
+      searchedAt: new Date().toISOString(),
+      retrievalStrategy: query.retrievalStrategy ?? "cascade_kr_first",
+      cascadeStages: CASCADE_KR_FIRST_STAGES.map((s) => ({
+        id: s.id,
+        label: s.label,
+        recordCount: 0,
+        degraded: true,
+        latencyMs: 0,
+      })),
+    };
+  }
 }
 
 const EBM_DISCLAIMER =
@@ -317,12 +433,17 @@ export function synthesizeEvidenceAnswer(
     recommendations.push("Используйте цитированные источники; приоритет — КР и систематические обзоры.");
   }
 
+  const cascadeNote =
+    searchResult.retrievalStrategy === "cascade_kr_first"
+      ? "Порядок: клинические рекомендации → международные исследования → корпус платформы.\n\n"
+      : "";
+
   const summary =
     citations.length === 0
       ? emptyCorpusMessage(query, resolvedMode)
       : parts
-        ? layeredSummary(parts.kr, parts.international)
-        : `По запросу «${query}» найдено ${citations.length} релевантных источников (${gradeLabel}).\n\nКлючевые источники:\n${topSummaries}`;
+        ? `${cascadeNote}${layeredSummary(parts.kr, parts.international)}`
+        : `${cascadeNote}По запросу «${query}» найдено ${citations.length} релевантных источников (${gradeLabel}).\n\nКлючевые источники:\n${topSummaries}`;
 
   const sourcesUsed: AssistantAnswer["sourcesUsed"] = {};
   for (const p of searchResult.providers) {
@@ -344,6 +465,12 @@ export function synthesizeEvidenceAnswer(
     searchedAt: searchResult.searchedAt,
     synthesisMode: "rules",
     corpusMode: resolvedMode,
+    ...(searchResult.retrievalStrategy
+      ? { retrievalStrategy: searchResult.retrievalStrategy }
+      : {}),
+    ...(searchResult.cascadeStages?.length
+      ? { cascadeStages: searchResult.cascadeStages }
+      : {}),
   };
 
   return withClaims(base, buildRulesClaims(citations, recommendations));

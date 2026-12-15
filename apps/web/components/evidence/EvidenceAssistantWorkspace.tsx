@@ -104,7 +104,7 @@ function formatEvidenceFetchError(status: number, message: string): string {
 }
 
 const CORPUS_HINT: Record<EvidenceCorpusMode, string> = {
-  all: "Сверху ответ строго по КР Минздрава РФ. Ниже — Cochrane, PubMed и международные гайдлайны.",
+  all: "Сверху ответ по КР Минздрава РФ. Дальше — международные исследования, затем корпус платформы.",
   rf_kr: "Только клинические рекомендации МЗ РФ — со ссылкой на раздел.",
   rf_npa: "Приказы ДЗМ / МЗ РФ (НПА).",
   rf_all: "КР + приказы + протоколы РФ (без PubMed).",
@@ -727,11 +727,35 @@ export function EvidenceAssistantWorkspace() {
                   {EVIDENCE_CORPUS_MODE_LABELS[answer.corpusMode]}
                 </Badge>
               ) : null}
+              {answer.retrievalStrategy === "cascade_kr_first" ? (
+                <Badge variant="outline" className="text-[10px]">
+                  КР → исследования → платформа
+                </Badge>
+              ) : null}
               <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => void copyAnswer()}>
                 <Copy className="mr-1 h-3.5 w-3.5" />
                 Копировать
               </Button>
             </div>
+            {answer.cascadeStages?.length ? (
+              <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Этапы каскадного поиска">
+                {answer.cascadeStages.map((stage) => (
+                  <span
+                    key={stage.id}
+                    className={cn(
+                      "rounded-md px-2 py-0.5 text-[10px] font-medium",
+                      stage.degraded
+                        ? "bg-amber-500/15 text-amber-900 dark:text-amber-200"
+                        : stage.recordCount > 0
+                          ? "bg-emerald-600/10 text-emerald-900 dark:text-emerald-200"
+                          : "bg-zinc-500/10 text-zinc-700 dark:text-zinc-300",
+                    )}
+                  >
+                    {stage.label}: {stage.degraded ? "сбой этапа" : `${stage.recordCount} ист.`}
+                  </span>
+                ))}
+              </div>
+            ) : null}
             <CardDescription>{answer.query}</CardDescription>
           </CardHeader>
           {answer.citations.length === 0 ? (

@@ -151,7 +151,7 @@ export async function GET() {
       runbook: medicalVault.runbook,
     },
     disclaimer:
-      "Ассистент по источникам. Сначала клинические рекомендации Минздрава РФ, ниже Cochrane, PubMed, Europe PMC и международные гайдлайны. Не диагноз; интерпретация — специалист.",
+      "Ассистент по источникам. Сначала клинические рекомендации Минздрава РФ, затем международные исследования, затем корпус платформы. Не диагноз; интерпретация — специалист.",
     rateLimit: {
       limit: RL.evidenceAssistant.limit,
       windowSec: Math.round(RL.evidenceAssistant.windowMs / 1000),

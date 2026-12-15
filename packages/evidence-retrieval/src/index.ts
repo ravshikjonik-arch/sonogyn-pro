@@ -3,6 +3,7 @@ export * from "./claims";
 export * from "./normalizer";
 export * from "./dedup";
 export * from "./ranker";
+export * from "./cascade";
 export * from "./corpus-mode";
 export * from "./format-share";
 export * from "./outbound-links";
