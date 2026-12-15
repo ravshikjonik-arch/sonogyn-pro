@@ -160,7 +160,7 @@ export function FetalDopplerFirstTrimesterClient() {
             <CardHeader className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline">Секция {section.number}</Badge>
-                {isCoreSynced ? <Badge variant="secondary">ISUOG sync</Badge> : null}
+                {isCoreSynced ? <Badge variant="secondary">Сверка с ISUOG</Badge> : null}
                 {sectionDone ? <Badge className="bg-emerald-600 hover:bg-emerald-600">Пройдено</Badge> : null}
               </div>
               <CardTitle>{section.title}</CardTitle>
@@ -213,7 +213,7 @@ export function FetalDopplerFirstTrimesterClient() {
               ) : null}
               {section.pitfalls?.length ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900 dark:bg-amber-950/30">
-                  <h3 className="mb-2 text-sm font-semibold text-amber-900 dark:text-amber-100">Pitfalls</h3>
+                  <h3 className="mb-2 text-sm font-semibold text-amber-900 dark:text-amber-100">Частые ошибки</h3>
                   <ul className="list-disc space-y-1 pl-5 text-sm text-amber-900 dark:text-amber-100">
                     {section.pitfalls.map((item) => (
                       <li key={item}>{item}</li>
@@ -276,10 +276,10 @@ export function FetalDopplerFirstTrimesterClient() {
                   <SectionList title="Ultrasound" items={c.ultrasoundFindings} />
                   <SectionList title="Doppler" items={c.dopplerFindings} />
                   <p>
-                    <span className="font-semibold">Interpretation:</span> {c.interpretation}
+                    <span className="font-semibold">Как читать:</span> {c.interpretation}
                   </p>
                   <p>
-                    <span className="font-semibold">Diagnosis:</span> {c.finalDiagnosis}
+                    <span className="font-semibold">Учебное заключение:</span> {c.finalDiagnosis}
                   </p>
                   <SectionList title="Teaching points" items={c.teachingPoints} />
                 </CardContent>

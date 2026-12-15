@@ -237,7 +237,7 @@ export function FetalAnatomy22ViewsClient() {
             <CardHeader className="space-y-2">
               <div className="flex flex-wrap gap-2">
                 <Badge variant="outline">{FETAL_ANATOMY_REGION_LABELS[activeView.region]}</Badge>
-                <Badge variant="secondary">View {activeView.number}</Badge>
+                <Badge variant="secondary">Срез {activeView.number}</Badge>
                 {topicSync ? (
                   <Badge variant={topicSync.done ? "default" : "outline"}>
                     ISUOG · {topicSync.done ? "тема ✓" : "тема …"}
@@ -257,7 +257,7 @@ export function FetalAnatomy22ViewsClient() {
               <SectionBullets title="Key landmarks" items={activeView.keyLandmarks} />
               <SectionBullets title="Common mistakes" items={activeView.commonMistakes} />
               <div className="md:col-span-2">
-                <p className="text-xs font-bold uppercase text-[var(--clinical-foreground-muted)]">Clinical significance</p>
+                <p className="text-xs font-bold uppercase text-[var(--clinical-foreground-muted)]">Клиническое значение</p>
                 <p className="mt-1">{activeView.clinicalSignificance}</p>
               </div>
               <div className="md:col-span-2 grid gap-3 sm:grid-cols-2">
@@ -286,7 +286,7 @@ export function FetalAnatomy22ViewsClient() {
               </div>
               {eduCard && eduCard.viewId === activeView.id ? (
                 <div className="md:col-span-2 space-y-2 rounded-xl border border-violet-200/60 bg-violet-50/30 p-3 dark:border-violet-900/40 dark:bg-violet-950/20">
-                  <p className="text-xs font-bold uppercase text-violet-800 dark:text-violet-200">Educational mode</p>
+                  <p className="text-xs font-bold uppercase text-violet-800 dark:text-violet-200">Учебный режим</p>
                   <SectionBullets title="Key points" items={eduCard.keyPoints.slice(0, 4)} />
                   <SectionBullets title="Clinical pearls" items={eduCard.clinicalPearls} />
                   <SectionBullets title="Resident tips" items={eduCard.residentTips.slice(0, 2)} />

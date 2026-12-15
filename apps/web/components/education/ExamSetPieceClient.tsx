@@ -76,16 +76,16 @@ export function ExamSetPieceClient() {
           </CardHeader>
           <CardContent className="space-y-4">
             <section>
-              <h3 className="mb-1 text-sm font-semibold">Clinical history</h3>
+              <h3 className="mb-1 text-sm font-semibold">Клинические сведения</h3>
               <p className="text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">{active.clinicalHistory}</p>
             </section>
             <section>
-              <h3 className="mb-1 text-sm font-semibold">Ultrasound findings</h3>
+              <h3 className="mb-1 text-sm font-semibold">Ультразвуковые находки</h3>
               <p className="text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">{active.ultrasoundFindings}</p>
             </section>
 
             <section>
-              <h3 className="mb-2 text-sm font-semibold">Structured report (set-piece)</h3>
+              <h3 className="mb-2 text-sm font-semibold">Структурированное заключение</h3>
               <ul className="space-y-2">
                 {active.reportSections.map((sec) => (
                   <li key={sec.id} className="rounded-lg border border-[var(--clinical-border)] px-3 py-2 text-sm">

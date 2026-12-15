@@ -85,7 +85,7 @@ const EDUCATION_LIBRARY_ITEMS_RAW: EducationLibraryItem[] = [
     shelf: "courses",
     title: "Exam Set-pieces · OBGYN",
     description:
-      "Radiopaedia-style: история → structured report → differential. 4 сценария + 25 exam Q.",
+      "Учебный разбор: история, структурированное заключение, дифференциальный ряд. 4 сценария и 25 вопросов.",
     href: "/tools/refs/exam-set-pieces",
     tags: ["экзамен", "set-piece", "Radiopaedia", "ординатор", "OBGYN"],
     badge: "NEW",
@@ -163,7 +163,7 @@ const EDUCATION_LIBRARY_ITEMS_RAW: EducationLibraryItem[] = [
     id: "case-library",
     shelf: "courses",
     title: "Teaching Case Library",
-    description: "Radiopaedia-style bundles: fetal anatomy, O-RADS, set-pieces, vascular, community.",
+    description: "Учебные подборки: анатомия плода, O-RADS, разборы, сосуды, сообщество.",
     href: "/tools/refs/case-library",
     tags: ["кейсы", "Radiopaedia", "обучение", "atlas"],
     primary: true,
@@ -208,7 +208,7 @@ const EDUCATION_LIBRARY_ITEMS_RAW: EducationLibraryItem[] = [
   {
     id: "evidence-assistant",
     shelf: "courses",
-    title: "Evidence Assistant · AI",
+    title: "ИИ-ассистент по источникам",
     description:
       "Live-поиск PubMed, Cochrane, Europe PMC, Semantic Scholar, КР МЗ РФ + AI-резюме с цитатами.",
     href: "/tools/refs/evidence-sources",

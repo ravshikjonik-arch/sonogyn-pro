@@ -59,7 +59,7 @@ export function AiEvidenceSourcesPanel({ evidence, onNavigate, className }: Prop
             className="font-semibold text-[var(--clinical-primary-deep)] underline"
             onClick={pick}
           >
-            Evidence Assistant
+            ИИ-ассистент по источникам
           </Link>
         </p>
       ) : null}
@@ -137,7 +137,7 @@ export function AiEvidenceSourcesPanel({ evidence, onNavigate, className }: Prop
           onClick={pick}
           className="inline-flex items-center gap-1 text-[10px] text-[var(--clinical-primary-deep)] underline"
         >
-          Все цитаты в Evidence Assistant
+          Все цитаты в ассистенте по источникам
           <ArrowUpRight className="h-3 w-3" aria-hidden />
         </Link>
       ) : null}

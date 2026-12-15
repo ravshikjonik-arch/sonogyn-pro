@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   const rl = await consumeRateLimit(rlKey, RL.evidenceAssistant.limit, RL.evidenceAssistant.windowMs);
   if (!rl.ok) {
     return NextResponse.json(
-      { error: "Слишком много запросов к Evidence Assistant." },
+      { error: "Слишком много запросов к ассистенту по источникам." },
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } },
     );
   }
@@ -151,7 +151,7 @@ export async function GET() {
       runbook: medicalVault.runbook,
     },
     disclaimer:
-      "Evidence Assistant — CDS. Сначала клинические рекомендации Минздрава РФ, ниже Cochrane, PubMed, Europe PMC и международные гайдлайны. Не диагноз; интерпретация — специалист.",
+      "Ассистент по источникам. Сначала клинические рекомендации Минздрава РФ, ниже Cochrane, PubMed, Europe PMC и международные гайдлайны. Не диагноз; интерпретация — специалист.",
     rateLimit: {
       limit: RL.evidenceAssistant.limit,
       windowSec: Math.round(RL.evidenceAssistant.windowMs / 1000),

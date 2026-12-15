@@ -95,7 +95,7 @@ export const EXAM_SET_PIECE_SCENARIOS: ExamSetPieceScenario[] = [
     reportSections: [
       { id: "location", label: "Локализация", prompt: "Intrauterine vs ectopic — обязательно первым" },
       { id: "viability", label: "Жизненность", prompt: "GS, yolk sac, embryo, ЧСС — критерии неудачной Б" },
-      { id: "dating", label: "Dating", prompt: "GS/CRL vs HCG — соответствие сроку" },
+      { id: "dating", label: "Срок", prompt: "Плодное яйцо и КТР (CRL) относительно ХГЧ — соответствие сроку" },
       { id: "adnexa", label: "Придатки", prompt: "CL cyst, ectopic signs, corpus luteum" },
     ],
     differentialOptions: [
@@ -126,8 +126,8 @@ export const EXAM_SET_PIECE_SCENARIOS: ExamSetPieceScenario[] = [
       "Singleton, cephalic. BPD/HC/AC/FL: EFW 1800 g (~5th percentile). AFI: deepest pocket 1.8 cm. Placenta posterior, grade II. UA Doppler: PI >95th, absent end-diastolic flow. MCA PI normal. CL 32 mm.",
     reportSections: [
       { id: "biometry", label: "Биометрия", prompt: "EFW, перцентиль, асимметрия HC/AC/FL" },
-      { id: "afi", label: "AFV", prompt: "DVP / AFI — oligo criteria" },
-      { id: "doppler", label: "Doppler", prompt: "UA, MCA, CPR, DV при необходимости" },
+      { id: "afi", label: "Околоплодные воды", prompt: "DVP и ИАЖ (AFI) — признаки маловодия" },
+      { id: "doppler", label: "Допплер", prompt: "Пупочная артерия, СМА (MCA), CPR, венозный проток при необходимости" },
       { id: "plan", label: "План", prompt: "Стадия FGR, срок родоразрешения, стационар" },
     ],
     differentialOptions: [

@@ -97,7 +97,7 @@ export function TutorExplainPanel({ question, level = "student", className }: Pr
           className="gap-1.5"
         >
           {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <GraduationCap className="h-3.5 w-3.5" />}
-          AI Tutor · Explain
+          Учебный ИИ · пояснение
         </Button>
         <Button
           type="button"
@@ -117,7 +117,7 @@ export function TutorExplainPanel({ question, level = "student", className }: Pr
       {result ? (
         <div className="space-y-3 rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-muted)]/30 p-3 text-sm">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--clinical-foreground-muted)]">
-            <span className="font-semibold text-[var(--clinical-foreground)]">AI Tutor</span>
+            <span className="font-semibold text-[var(--clinical-foreground)]">Учебный ИИ</span>
             <span>· {result.meta.pipeline}</span>
             <span>· {result.meta.level}</span>
           </div>

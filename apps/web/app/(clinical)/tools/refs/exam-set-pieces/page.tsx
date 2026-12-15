@@ -15,8 +15,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export const metadata = buildPublicMetadata({
-  title: "Exam Set-pieces · OBGYN",
-  description: "Radiopaedia-style set-pieces: clinical history → structured report → differential. 4 сценария + 25 exam questions.",
+  title: "Учебные разборы · акушерство и гинекология",
+  description: "Учебный разбор: клинические сведения, структурированное заключение, дифференциальный ряд. 4 сценария и вопросы.",
   path: "/tools/refs/exam-set-pieces",
 });
 
@@ -33,9 +33,9 @@ export default function ExamSetPiecesPage() {
           </Button>
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">Radiopaedia-style</Badge>
+              <Badge variant="outline">Учебный разбор</Badge>
               <Badge variant="outline">{SET_PIECE_COUNT} сценария</Badge>
-              <Badge variant="outline">{EXAM_SET_PIECE_QUIZ_BANK.questions.length} Q</Badge>
+              <Badge variant="outline">{EXAM_SET_PIECE_QUIZ_BANK.questions.length} вопросов</Badge>
             </div>
             <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
               <Stethoscope className="h-8 w-8 text-[var(--clinical-primary)]" />

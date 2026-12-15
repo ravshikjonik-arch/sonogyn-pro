@@ -8,7 +8,7 @@ test.describe("Evidence Assistant smoke", () => {
     const res = await request.get(EVIDENCE_PAGE);
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toMatch(/Evidence Assistant/i);
+    expect(html).toMatch(/ИИ-ассистент по источникам/i);
   });
 
   test("POST ask returns answer without login (open-access E2E)", async ({ request }) => {

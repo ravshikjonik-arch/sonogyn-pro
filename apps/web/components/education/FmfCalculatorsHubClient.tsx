@@ -52,7 +52,7 @@ function DatingTool() {
   const r: DatingCrlResult | null = useMemo(() => (num(crl) != null ? datingFromCrl(num(crl)!) : null), [crl]);
   return (
     <div className={cardCls}>
-      <h3 className="text-sm font-bold text-[var(--clinical-primary-deep)]">Pregnancy dating · CRL → срок <Badge tone="ok">ГОТОВО</Badge></h3>
+      <h3 className="text-sm font-bold text-[var(--clinical-primary-deep)]">Срок беременности · КТР <Badge tone="ok">ГОТОВО</Badge></h3>
       <label className={`${labelCls} mt-3`}>CRL, мм (5–84)</label>
       <input value={crl} onChange={(e) => setCrl(e.target.value)} inputMode="decimal" className={inputCls} />
       {r && (
@@ -72,7 +72,7 @@ function NtTool() {
   const r: NtReferenceResult | null = useMemo(() => (num(crl) != null ? ntReference(num(crl)!, num(nt)) : null), [crl, nt]);
   return (
     <div className={cardCls}>
-      <h3 className="text-sm font-bold text-[var(--clinical-primary-deep)]">Nuchal translucency · центили <Badge tone="ok">ГОТОВО</Badge></h3>
+      <h3 className="text-sm font-bold text-[var(--clinical-primary-deep)]">Толщина воротникового пространства · центили <Badge tone="ok">ГОТОВО</Badge></h3>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>CRL, мм (45–84)</label>
@@ -111,7 +111,7 @@ function CprTool() {
   const r: CprResult | null = useMemo(() => (num(ua) != null && num(mca) != null && num(ua)! > 0 ? cerebroplacentalRatio(num(ua)!, num(mca)!) : null), [ua, mca]);
   return (
     <div className={cardCls}>
-      <h3 className="text-sm font-bold text-[var(--clinical-primary-deep)]">Fetal Doppler · CPR <Badge tone="ok">ГОТОВО</Badge></h3>
+      <h3 className="text-sm font-bold text-[var(--clinical-primary-deep)]">Допплер плода · CPR <Badge tone="ok">ГОТОВО</Badge></h3>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>UA PI</label>

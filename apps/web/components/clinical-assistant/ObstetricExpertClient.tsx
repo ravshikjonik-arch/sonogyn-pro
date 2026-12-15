@@ -84,7 +84,7 @@ export function ObstetricExpertClient() {
             Woodward 4ed · ISUOG Expert System
           </p>
         </div>
-        <h1 className="mt-2 text-2xl font-black">Obstetric Expert Copilot</h1>
+        <h1 className="mt-2 text-2xl font-black">ИИ-ассистент: акушерство</h1>
         <p className="mt-2 max-w-2xl text-sm text-white/90">
           Дифференциал · биометрия · допплер · риск анеуплоидий · протокол · ISUOG-отчёт · CDS.
           Не чат — структурированный clinical engine.
@@ -93,7 +93,7 @@ export function ObstetricExpertClient() {
 
       <ClinicalAssistStrip
         context={{
-          title: "Obstetric Expert Copilot",
+          title: "ИИ-ассистент: акушерство",
           mode: "obstetrics",
           voiceProfile: "fmf",
           ultrasoundFocus: ["дифференциал", "биометрия", "допплер", "ISUOG"],
@@ -139,7 +139,7 @@ export function ObstetricExpertClient() {
       {result ? (
         <div className="space-y-4">
           <section className="sonogyn-glass-card rounded-2xl p-5">
-            <h2 className="text-sm font-bold">Executive summary</h2>
+            <h2 className="text-sm font-bold">Кратко</h2>
             <p className="mt-2 text-sm leading-relaxed">{result.executiveSummaryRu}</p>
           </section>
 
