@@ -8,6 +8,7 @@ import {
   estimateFetalWeightAll,
   formatGestationalAge,
   assessCrlDating,
+  crlPointForModel,
   describeCrlDating,
   gaDaysFromLmp,
   interpretAfiRu,
@@ -23,6 +24,8 @@ import {
   type LengthUnit,
 } from "@repo/medical-calculations";
 import { calcPercentile } from "@repo/medvedev-reference";
+import { useCrlDatingModel } from "@/lib/clinical/useCrlDatingModel";
+import { CrlDatingModelPicker } from "@/components/calculators/ob/CrlDatingModelPicker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -96,6 +99,7 @@ export function UltrasoundProtocolForm({
   const [uterus3dOpen, setUterus3dOpen] = useState(false);
   const [nosologyOpen, setNosologyOpen] = useState(false);
   const [diagnosisSuggest, setDiagnosisSuggest] = useState<string[]>([]);
+  const [crlModel, setCrlModel] = useCrlDatingModel();
   const loadProtocol = useCallback(async () => {
     setLoading(true);
     try {
@@ -158,7 +162,8 @@ export function UltrasoundProtocolForm({
     }
     const b = protocol.biometry;
     if (b.crl_mm) {
-      const byCrl = assessCrlDating(b.crl_mm)?.intergrowth?.roundedDays ?? null;
+      const assessed = assessCrlDating(b.crl_mm);
+      const byCrl = assessed ? crlPointForModel(assessed, crlModel)?.roundedDays ?? null : null;
       if (byCrl != null) return byCrl;
     }
     return combinedGaDaysFromBiometry({
@@ -167,14 +172,14 @@ export function UltrasoundProtocolForm({
       FL: b.fl_mm,
       AC: b.ac_mm,
     });
-  }, [protocol]);
+  }, [protocol, crlModel]);
 
   const crlDatingLines = useMemo(() => {
     const mm = protocol.biometry.crl_mm;
     if (mm == null) return [];
     const assessed = assessCrlDating(mm);
-    return assessed ? describeCrlDating(assessed) : [];
-  }, [protocol.biometry.crl_mm]);
+    return assessed ? describeCrlDating(assessed, crlModel) : [];
+  }, [protocol.biometry.crl_mm, crlModel]);
 
   const computedEfw = useMemo(
     () =>
@@ -402,6 +407,10 @@ export function UltrasoundProtocolForm({
           ))}
         </div>
         <div className="mt-4 grid gap-2 rounded-xl bg-[var(--clinical-muted)] p-4 text-sm md:grid-cols-2">
+          <div className="md:col-span-2">
+            <p className="mb-2 font-semibold">Модель срока по КТР</p>
+            <CrlDatingModelPicker model={crlModel} onChange={setCrlModel} />
+          </div>
           <p>
             <strong>Срок:</strong> {formatGestationalAge(computedGaDays)}
           </p>

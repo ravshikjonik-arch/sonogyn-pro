@@ -14,9 +14,12 @@ import {
 } from "../pregnancyCalc";
 import {
   datingFromBiometryAndUsDate,
+  CRL_DATING_MODELS,
   assessCrlDating,
+  crlDatingModelLabel,
   datingFromCrlAndUsDate,
   describeCrlDating,
+  type CrlDatingModel,
   datingFromMsdAndUsDate,
   datingFromGaAtStudy,
   formatGaTodayLabel,
@@ -198,6 +201,7 @@ export function ScreenDekret({ setPage }: { setPage: (p: PageType) => void }) {
 export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
   const [usStr, setUsStr] = useState("");
   const [crl, setCrl] = useState("");
+  const [model, setModel] = useState<CrlDatingModel>("hadlock1992");
   const [out, setOut] = useState("");
   const run = () => {
     const us = parseRuDate(usStr);
@@ -211,8 +215,8 @@ export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
       setOut("Введите КТР в миллиметрах.");
       return;
     }
-    const detail = describeCrlDating(assessed);
-    const dating = datingFromCrlAndUsDate(us, mm);
+    const detail = describeCrlDating(assessed, model);
+    const dating = datingFromCrlAndUsDate(us, mm, undefined, model);
     if (!dating) {
       setOut(detail.join("\n"));
       return;
@@ -222,7 +226,7 @@ export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
     setOut(
       [
         ...detail,
-        `ПДР по INTERGROWTH-21st: ${formatRuDate(dating.edd)}`,
+        `ПДР по модели «${crlDatingModelLabel(model)}»: ${formatRuDate(dating.edd)}`,
         `Оценка ПМП: ${formatRuDate(dating.lmpEstimate)}`,
         gaToday.line,
         "",
@@ -238,6 +242,15 @@ export function ScreenCrl({ setPage }: { setPage: (p: PageType) => void }) {
       <TextInput value={usStr} onChangeText={setUsStr} placeholder="20.03.2025" style={s.input} />
       <Text style={s.label}>КТР, мм</Text>
       <TextInput value={crl} onChangeText={setCrl} keyboardType="decimal-pad" placeholder="45" style={s.input} />
+      <Text style={s.label}>Модель для ПДР</Text>
+      {CRL_DATING_MODELS.map((item) => (
+        <Pressable key={item.id} style={s.btn} onPress={() => setModel(item.id)}>
+          <Text style={s.btnText}>
+            {model === item.id ? "● " : "○ "}
+            {item.label}. {item.detail}
+          </Text>
+        </Pressable>
+      ))}
       <Pressable style={s.btn} onPress={run}>
         <Text style={s.btnText}>Рассчитать</Text>
       </Pressable>

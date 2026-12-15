@@ -5,6 +5,7 @@ import {
   assessCrlDating,
   bmusGaFromCrlMm,
   describeCrlDating,
+  hadlockGaFromCrlMm,
   intergrowthGaFromCrlMm,
 } from "./crlDating";
 import { datingFromCrlAndUsDate } from "./pregnancyDating";
@@ -43,29 +44,42 @@ describe("BMUS/FMF comparison, not the due date", () => {
   });
 });
 
-describe("dating uses INTERGROWTH only", () => {
-  it("CRL 63 mm is 88 days, not the Medvedev 91", () => {
+describe("Hadlock 1992 matches the Voluson S10 readings", () => {
+  it("15, 45, 84 and 95 mm and stops outside 2–120 mm", () => {
+    assert.equal(hadlockGaFromCrlMm(1), null);
+    assert.equal(hadlockGaFromCrlMm(15)?.roundedDays, 55);
+    assert.equal(hadlockGaFromCrlMm(45)?.roundedDays, 79);
+    assert.equal(hadlockGaFromCrlMm(84)?.roundedDays, 100);
+    assert.equal(hadlockGaFromCrlMm(95)?.roundedDays, 107);
+    assert.equal(hadlockGaFromCrlMm(121), null);
+  });
+});
+
+describe("the doctor chooses which model sets the due date", () => {
+  it("defaults to Hadlock, and INTERGROWTH stays available", () => {
     const us = new Date(2020, 5, 26);
-    const d = datingFromCrlAndUsDate(us, 63, us);
-    assert.ok(d);
-    assert.equal(d.gaAtStudyDays, 88);
-    assert.equal(d.crlDating.medvedevRoundedDays, 91);
-    assert.equal(d.crlDating.bmus?.roundedDays, 89);
+    assert.equal(datingFromCrlAndUsDate(us, 15, us)?.gaAtStudyDays, 55);
+    assert.equal(datingFromCrlAndUsDate(us, 45, us)?.gaAtStudyDays, 79);
+    assert.equal(datingFromCrlAndUsDate(us, 84, us)?.gaAtStudyDays, 100);
+    assert.equal(datingFromCrlAndUsDate(us, 95, us)?.gaAtStudyDays, 107);
+    assert.equal(datingFromCrlAndUsDate(us, 63, us, "intergrowth")?.gaAtStudyDays, 88);
+    assert.equal(datingFromCrlAndUsDate(us, 15, us, "bmus")?.gaAtStudyDays, 55);
   });
 
-  it("does not date below 15 mm and does not fall through the Medvedev edge", () => {
+  it("does not use INTERGROWTH below 15 mm and does not fall through the Medvedev edge", () => {
     const us = new Date(2020, 5, 26);
-    assert.equal(datingFromCrlAndUsDate(us, 10, us), null);
-    assert.equal(datingFromCrlAndUsDate(us, 79, us)?.gaAtStudyDays, 97);
+    assert.equal(datingFromCrlAndUsDate(us, 10, us, "intergrowth"), null);
+    assert.ok(datingFromCrlAndUsDate(us, 10, us, "hadlock1992"));
+    assert.equal(datingFromCrlAndUsDate(us, 79, us, "intergrowth")?.gaAtStudyDays, 97);
     assert.equal(assessCrlDating(79)?.medvedevRoundedDays, null);
     assert.equal(assessCrlDating(78)?.medvedevRoundedDays, 99);
   });
 
-  it("says the comparison columns are not the due date", () => {
-    const text = describeCrlDating(assessCrlDating(63)!).join("\n");
-    assert.match(text, /INTERGROWTH-21st/);
+  it("labels the unselected models as checks, not the due date", () => {
+    const text = describeCrlDating(assessCrlDating(15)!, "hadlock1992").join("\n");
+    assert.match(text, /Выбранный срок: Hadlock 1992, 7 нед\. 6 дн\./);
+    assert.match(text, /Сверка INTERGROWTH-21st: 8 нед\. 3 дн\./);
     assert.match(text, /Для ПДР не используется/);
-    assert.match(text, /Не основной срок/);
     assert.match(text, /не диагноз/);
   });
 });

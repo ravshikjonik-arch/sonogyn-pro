@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { hadlockGaFromCrlMm } from "./crlDating";
 import {
   datingFromCrlAndUsDate,
   datingFromGaAtStudy,
@@ -10,12 +11,13 @@ import {
 } from "./pregnancyDating";
 
 describe("pregnancyDating from study", () => {
-  it("CRL 45.5 mm is dated by INTERGROWTH rounded days, and ПДР is 280 days after that LMP", () => {
+  it("CRL 45.5 mm uses the selected Hadlock days, and ПДР is 280 days after that LMP", () => {
     const us = new Date(2020, 5, 26);
     const d = datingFromCrlAndUsDate(us, 45.5, us)!;
-    assert.equal(d.gaAtStudyDays, 78);
+    assert.equal(d.gaAtStudyDays, hadlockGaFromCrlMm(45.5)?.roundedDays);
+    assert.equal(d.crlModel, "hadlock1992");
     const lmp = new Date(us);
-    lmp.setDate(lmp.getDate() - 78);
+    lmp.setDate(lmp.getDate() - d.gaAtStudyDays);
     assert.equal(d.lmpEstimate.getFullYear(), lmp.getFullYear());
     assert.equal(d.lmpEstimate.getMonth(), lmp.getMonth());
     assert.equal(d.lmpEstimate.getDate(), lmp.getDate());

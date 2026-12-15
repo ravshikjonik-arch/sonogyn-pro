@@ -1,4 +1,9 @@
-import { assessCrlDating, type CrlDatingAssessment } from "./crlDating";
+import {
+  assessCrlDating,
+  crlPointForModel,
+  type CrlDatingAssessment,
+  type CrlDatingModel,
+} from "./crlDating";
 import {
   approximateGaDaysFromBiometry,
   eddFromGaAtStudy,
@@ -79,11 +84,17 @@ export function datingFromCrlAndUsDate(
   usDate: Date,
   crlMm: number,
   referenceDate?: Date,
-): (DatingFromStudyResult & { crlMm: number; crlDating: CrlDatingAssessment }) | null {
+  model: CrlDatingModel = "hadlock1992",
+): (DatingFromStudyResult & { crlMm: number; crlDating: CrlDatingAssessment; crlModel: CrlDatingModel }) | null {
   const crlDating = assessCrlDating(crlMm);
-  const gaDays = crlDating?.intergrowth?.roundedDays ?? null;
+  const gaDays = crlDating ? crlPointForModel(crlDating, model)?.roundedDays ?? null : null;
   if (crlDating == null || gaDays == null) return null;
-  return { ...datingFromGaAtStudy(usDate, gaDays, referenceDate ?? new Date()), crlMm, crlDating };
+  return {
+    ...datingFromGaAtStudy(usDate, gaDays, referenceDate ?? new Date()),
+    crlMm,
+    crlDating,
+    crlModel: model,
+  };
 }
 
 /** Датировка по СВД (MSD) — табл. 1.1 Medvedev / Grisolia 1993, gaP50. */
