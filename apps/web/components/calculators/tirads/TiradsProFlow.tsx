@@ -70,7 +70,15 @@ export function TiradsProFlow() {
             <Button variant="secondary" size="sm" asChild className="h-8 rounded-full text-xs">
               <Link href="/tools/calc">← Калькуляторы</Link>
             </Button>
-            <span className="text-sm font-bold">TI-RADS · щитовидная железа</span>
+            <span className="text-sm font-bold">
+              {mode === "acr"
+                ? "ACR TI-RADS · щитовидная железа"
+                : mode === "compare"
+                  ? "Сравнение · EU-TIRADS и ACR TI-RADS"
+                  : mode === "eu"
+                    ? "EU-TIRADS · щитовидная железа"
+                    : "TI-RADS · щитовидная железа"}
+            </span>
             <div className="ml-auto flex flex-wrap gap-1" role="group" aria-label="Система TI-RADS">
               {PRIMARY.map(tabButton)}
             </div>

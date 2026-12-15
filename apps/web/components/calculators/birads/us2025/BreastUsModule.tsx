@@ -46,7 +46,7 @@ const newLesion = (side?: BreastSide): BreastLesion => ({ id: `lesion-${seq++}`,
 type Props = { onCategoryHint?: (category: string | null) => void };
 
 export function BreastUsModule({ onCategoryHint }: Props) {
-  const [study, setStudy] = useState<BreastStudyInput>(() => ({ sidesExamined: ["right", "left"], lesions: [newLesion("right")], lymphNodes: [] }));
+  const [study, setStudy] = useState<BreastStudyInput>(() => ({ sidesExamined: ["right"], lesions: [newLesion("right")], lymphNodes: [] }));
   const [activeId, setActiveId] = useState(study.lesions[0]?.id ?? "");
 
   const evaluation = useMemo(() => evaluateBreastStudy(study), [study]);
@@ -213,7 +213,9 @@ export function BreastUsModule({ onCategoryHint }: Props) {
         <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[var(--clinical-foreground)]">{report.descriptionRu}</pre>
         <div>
           <p className="text-xs font-bold uppercase text-[var(--clinical-foreground-muted)]">Заключение</p>
-          <pre className="whitespace-pre-wrap font-sans text-sm font-semibold leading-relaxed text-[var(--clinical-foreground)]">{report.conclusionRu}</pre>
+          <pre className="whitespace-pre-wrap font-sans text-sm font-semibold leading-relaxed text-[var(--clinical-foreground)]">
+            {report.conclusionRu.trim() ? report.conclusionRu : "Не сформировано: не хватает данных."}
+          </pre>
         </div>
         {report.recommendationsRu ? (
           <div>

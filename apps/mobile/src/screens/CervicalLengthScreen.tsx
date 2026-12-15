@@ -42,7 +42,7 @@ export default function CervicalLengthScreen({ navigation }: Props) {
   }
 
   const riskColor =
-    assessment.risk === "high" ? "#fecaca" : assessment.risk === "short" ? "#fde68a" : "#bbf7d0";
+    assessment.risk === "high" ? "#fecaca" : assessment.risk === "short" ? "#fde68a" : assessment.risk === "insufficient" ? "#e2e8f0" : "#bbf7d0";
 
   return (
     <SafeAreaView style={styles.safe}>

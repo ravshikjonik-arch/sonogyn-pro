@@ -70,8 +70,8 @@ export function LandingHeader({ isAuthenticated, variant = "clinical" }: Landing
                 className="sonogyn-cta-glow font-semibold"
                 asChild
               >
-                <TrackCtaLink href="/register" cta="register" placement="landing_header">
-                  Начать
+                <TrackCtaLink href="/tools/calc" cta="calculators" placement="landing_header">
+                  Калькуляторы
                 </TrackCtaLink>
               </Button>
             </>

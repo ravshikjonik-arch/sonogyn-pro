@@ -107,8 +107,7 @@ test("report is generated from actual input; missing findings are marked, not in
   assert.match(rep.descriptionRu, /Эхогенность: умеренно гипоэхогенный/);
   assert.match(rep.descriptionRu, /Форма: не оценено/);
   assert.match(rep.descriptionRu, /Контуры: не оценено/);
-  assert.match(rep.conclusionRu, /не хватает данных/);
-  assert.doesNotMatch(rep.conclusionRu, /EU-TIRADS [1-5]\b/);
+  assert.equal(rep.conclusionRu, "");
   assert.equal(rep.tacticsRu, "");
   assert.match(rep.descriptionRu, /Регионарные лимфоузлы: не оценивались/);
 });
@@ -138,6 +137,102 @@ test("report for no nodules", () => {
   const rep = generateThyroidReport(input, evaluateThyroidStudy(input), "eu");
   assert.match(rep.descriptionRu, /Узловые образования не выявлены/);
   assert.match(rep.conclusionRu, /EU-TIRADS 1/);
+});
+
+test("empty nodule does not form a conclusion in either system", () => {
+  const input = study([{ id: "n1" }]);
+  for (const system of ["eu", "acr"] as const) {
+    const rep = generateThyroidReport(input, evaluateThyroidStudy(input), system);
+    assert.equal(rep.conclusionRu, "");
+    assert.equal(rep.tacticsRu, "");
+    assert.match(rep.descriptionRu, /Признаки выбранной системы не внесены/);
+    assert.doesNotMatch(rep.descriptionRu, /узловое образование/);
+  }
+});
+
+test("EU report names only EU-TIRADS; ACR report names only ACR TI-RADS", () => {
+  const input = study([nodule("n1", { eu: euMild, acr: acrTr4 })]);
+  const eu = generateThyroidReport(input, evaluateThyroidStudy(input), "eu");
+  assert.match(eu.conclusionRu, /EU-TIRADS 4/);
+  assert.doesNotMatch(eu.conclusionRu, /ACR TI-RADS/);
+  assert.doesNotMatch(eu.tacticsRu, /ACR TI-RADS/);
+  const acr = generateThyroidReport(input, evaluateThyroidStudy(input), "acr");
+  assert.match(acr.conclusionRu, /ACR TI-RADS TR4/);
+  assert.doesNotMatch(acr.conclusionRu, /EU-TIRADS/);
+  assert.doesNotMatch(acr.tacticsRu, /EU-TIRADS/);
+});
+
+test("report names every ACR category and the published FNA size boundaries", () => {
+  const dims = (longitudinal: number) => ({
+    longitudinal,
+    anteroposterior: Math.min(10, longitudinal),
+    transverse: Math.min(8, longitudinal),
+  });
+  const cases: { acr: ThyroidNodule["acr"]; mm: number; category: string; fna: RegExp }[] = [
+    {
+      acr: { composition: "spongiform", echogenicity: "hyperechoic_or_isoechoic", shape: "wider_than_tall", margin: "smooth", echogenicFoci: ["none_or_comet_tail"] },
+      mm: 30,
+      category: "TR1",
+      fna: /не показана/,
+    },
+    {
+      acr: { composition: "mixed", echogenicity: "anechoic", shape: "wider_than_tall", margin: "smooth", echogenicFoci: ["none_or_comet_tail"] },
+      mm: 30,
+      category: "TR2",
+      fna: /не показана/,
+    },
+    {
+      acr: { composition: "solid", echogenicity: "hyperechoic_or_isoechoic", shape: "wider_than_tall", margin: "smooth", echogenicFoci: ["none_or_comet_tail"] },
+      mm: 24,
+      category: "TR3",
+      fna: /не показана/,
+    },
+    {
+      acr: { composition: "solid", echogenicity: "hyperechoic_or_isoechoic", shape: "wider_than_tall", margin: "smooth", echogenicFoci: ["none_or_comet_tail"] },
+      mm: 25,
+      category: "TR3",
+      fna: /ТАБ показана/,
+    },
+    {
+      acr: { composition: "solid", echogenicity: "hypoechoic", shape: "wider_than_tall", margin: "smooth", echogenicFoci: ["macrocalcifications"] },
+      mm: 14,
+      category: "TR4",
+      fna: /не показана/,
+    },
+    {
+      acr: { composition: "solid", echogenicity: "hypoechoic", shape: "wider_than_tall", margin: "smooth", echogenicFoci: ["macrocalcifications"] },
+      mm: 15,
+      category: "TR4",
+      fna: /ТАБ показана/,
+    },
+    {
+      acr: { composition: "solid", echogenicity: "hypoechoic", shape: "taller_than_wide", margin: "smooth", echogenicFoci: ["punctate"] },
+      mm: 9,
+      category: "TR5",
+      fna: /не показана/,
+    },
+    {
+      acr: { composition: "solid", echogenicity: "hypoechoic", shape: "taller_than_wide", margin: "smooth", echogenicFoci: ["punctate"] },
+      mm: 10,
+      category: "TR5",
+      fna: /ТАБ показана/,
+    },
+  ];
+  for (const row of cases) {
+    const input = study([nodule("n1", { acr: row.acr, dimensionsMm: dims(row.mm) })]);
+    const rep = generateThyroidReport(input, evaluateThyroidStudy(input), "acr");
+    assert.match(rep.conclusionRu, new RegExp(`ACR TI-RADS ${row.category}`), row.category);
+    assert.match(rep.tacticsRu, row.fna, `${row.category} ${row.mm} мм`);
+    assert.doesNotMatch(rep.conclusionRu, /EU-TIRADS/);
+  }
+});
+
+test("EU-TIRADS 4 report uses the existing 15 mm boundary", () => {
+  const at = study([nodule("n1", { eu: euMild, dimensionsMm: { longitudinal: 15, anteroposterior: 11, transverse: 9 } })]);
+  const above = study([nodule("n1", { eu: euMild, dimensionsMm: { longitudinal: 16, anteroposterior: 12, transverse: 10 } })]);
+  assert.match(generateThyroidReport(at, evaluateThyroidStudy(at), "eu").tacticsRu, /не показана/);
+  assert.match(generateThyroidReport(above, evaluateThyroidStudy(above), "eu").conclusionRu, /EU-TIRADS 4/);
+  assert.match(generateThyroidReport(above, evaluateThyroidStudy(above), "eu").tacticsRu, /ТАБ показана/);
 });
 
 test("multi-nodule report names the highest-risk nodule", () => {

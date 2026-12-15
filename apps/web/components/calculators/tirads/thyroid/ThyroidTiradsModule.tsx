@@ -188,7 +188,7 @@ export function ThyroidTiradsModule({ tab }: { tab: ThyroidModuleTab }) {
       ) : null}
 
       {tab === "compare" ? <ThyroidComparisonTable study={study} evaluation={evaluation} /> : null}
-      <ThyroidReportPanel report={report} />
+      <ThyroidReportPanel report={report} system={reportSystem} />
       <ClinicalCdssDisclaimer />
     </div>
   );

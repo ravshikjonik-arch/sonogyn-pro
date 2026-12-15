@@ -66,7 +66,9 @@ export function CervicalLengthCalculator() {
       ? "border-red-400 bg-red-50"
       : assessment.risk === "short"
         ? "border-amber-400 bg-amber-50"
-        : "border-emerald-400 bg-emerald-50";
+        : assessment.risk === "insufficient"
+          ? "border-[var(--clinical-border)] bg-[var(--clinical-muted)]"
+          : "border-emerald-400 bg-emerald-50";
 
   return (
     <div className="space-y-6 px-4 py-10 lg:px-10">
@@ -167,7 +169,9 @@ export function CervicalLengthCalculator() {
         </CalcStepCard>
 
         <div className={cn("rounded-xl border p-4 text-sm", riskClass)}>
-          <p className="font-bold">Риск: {assessment.risk}</p>
+          <p className="font-bold">
+            {assessment.risk === "insufficient" ? "Заключение не сформировано" : `Риск: ${assessment.risk}`}
+          </p>
           <ul className="mt-2 list-inside list-disc text-xs">
             {assessment.messages.map((m) => (
               <li key={m}>{m}</li>

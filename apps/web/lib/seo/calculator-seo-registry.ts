@@ -34,10 +34,10 @@ export const CALCULATOR_SEO_REGISTRY: CalculatorSeoEntry[] = [
   },
   {
     path: "/tools/calc/rads/ti-rads",
-    title: "Калькулятор TI-RADS ACR онлайн",
+    title: "Калькулятор TI-RADS: ACR и EU-TIRADS",
     description:
-      "ACR TI-RADS: scoring TR1–TR5, pattern recognition и рекомендации по FNA для узлов щитовидной железы на УЗИ.",
-    keywords: ["TI-RADS", "щитовидная железа", "ACR", "калькулятор", "УЗИ"],
+      "Узел щитовидной железы: отдельно ACR TI-RADS или EU-TIRADS. Признаки и пороги систем не смешиваются. Пока данных мало, заключение не пишется.",
+    keywords: ["TI-RADS", "EU-TIRADS", "щитовидная железа", "ACR", "калькулятор", "УЗИ"],
   },
   {
     path: "/tools/calc/rads/ln-rads",

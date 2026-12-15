@@ -497,8 +497,9 @@ function LegacyLoginForm() {
               </details>
             {needsTelegramRegistration && activeTab === "telegram" ? (
               <p className="text-center text-sm text-[var(--clinical-foreground-muted)]">
-                <Link className="font-bold text-[var(--clinical-primary-deep)] hover:underline" href="/register?method=telegram">
-                  Зарегистрироваться через Telegram
+                Новая регистрация приостановлена. Войти можно, если аккаунт уже есть.{" "}
+                <Link className="font-bold text-[var(--clinical-primary-deep)] hover:underline" href="/register">
+                  Почему
                 </Link>
               </p>
             ) : null}
@@ -518,9 +519,7 @@ function LegacyLoginForm() {
             />
             <p className="mt-1 text-xs text-slate-500">
               Сначала откройте {telegramBotName} и нажмите Start. ID узнайте у @userinfobot.{" "}
-              <Link href="/register?method=telegram" className="font-semibold text-[var(--clinical-primary-deep)] hover:underline">
-                Регистрация через Telegram
-              </Link>
+              Новая регистрация приостановлена.
             </p>
           </label>
           <label className="block">
@@ -607,8 +606,9 @@ function LegacyLoginForm() {
           ) : null}
           {needsTelegramRegistration && activeTab === "telegram" ? (
             <p className="text-center text-sm text-[var(--clinical-foreground-muted)]">
-              <Link className="font-bold text-[var(--clinical-primary-deep)] hover:underline" href="/register?method=telegram">
-                Зарегистрироваться через Telegram
+              Новая регистрация приостановлена. Войти можно, если аккаунт уже есть.{" "}
+              <Link className="font-bold text-[var(--clinical-primary-deep)] hover:underline" href="/register">
+                Почему
               </Link>
             </p>
           ) : null}
@@ -708,10 +708,7 @@ function LegacyLoginForm() {
             disabled={loading}
           />
           <p className="-mt-1 text-xs text-slate-500">
-            {PHONE_OTP_DELAY_HINT} Нет аккаунта?{" "}
-            <Link href="/register?method=phone" className="font-semibold text-[var(--clinical-primary-deep)] hover:underline">
-              Регистрация по SMS
-            </Link>
+            {PHONE_OTP_DELAY_HINT} Новая регистрация приостановлена.
           </p>
           <label className="block">
             <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -785,8 +782,9 @@ function LegacyLoginForm() {
           ) : null}
           {needsPhoneRegistration && activeTab === "phone" ? (
             <p className="text-center text-sm text-[var(--clinical-foreground-muted)]">
-              <Link className="font-bold text-[var(--clinical-primary-deep)] hover:underline" href="/register?method=phone">
-                Зарегистрироваться по номеру телефона
+              Новая регистрация приостановлена. Войти можно, если аккаунт уже есть.{" "}
+              <Link className="font-bold text-[var(--clinical-primary-deep)] hover:underline" href="/register">
+                Почему
               </Link>
             </p>
           ) : null}
@@ -799,9 +797,9 @@ function LegacyLoginForm() {
         <>
           {!isFullOpenAccessEnabledClient() ? (
             <p className="mt-6 text-center text-sm text-[var(--clinical-foreground-muted)]">
-              Нет аккаунта?{" "}
+              Новая регистрация приостановлена.{" "}
               <Link className="font-bold text-[var(--clinical-primary-deep)] hover:underline" href="/register">
-                Зарегистрироваться
+                Почему
               </Link>
             </p>
           ) : (
