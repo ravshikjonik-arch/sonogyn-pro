@@ -72,6 +72,7 @@ export const NAVIGATION_LINK_OVERRIDES: Record<string, NavigationLinkOverride> =
   "education.orads-flow": { href: "/tools/o-rads" },
   "education.library-hub": { href: "/library" },
   "reference.guidelines": { href: "/guidelines" },
+  "reference.rf-laws": { href: "/tools/refs/zakony-rf" },
   "reference.clinical-norms": { href: "/reference" },
   "reference.evidence": { href: "/evidence" },
   "reference.nosologies": { href: "/nosologies" },

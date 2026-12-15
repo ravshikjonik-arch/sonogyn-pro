@@ -929,6 +929,18 @@ const RAW_NAVIGATION_CONFIG: NavigationItem[] = [
     order: 910,
   },
   {
+    id: "reference.rf-laws",
+    slug: "zakony-rf",
+    domain: "library",
+    category: "rf-laws",
+    title: "Законы РФ",
+    description: "Федеральные законы по здравоохранению — один список и ссылка на pravo.gov.ru.",
+    icon: "FileText",
+    badge: null,
+    isPro: false,
+    order: 915,
+  },
+  {
     id: "reference.clinical-norms",
     slug: "clinical-norms",
     domain: "library",

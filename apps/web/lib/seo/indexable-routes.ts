@@ -101,6 +101,7 @@ const AI_CONSULTANT_ROUTES: SitemapRow[] = [
 const REF_STATIC_ROUTES: SitemapRow[] = [
   { path: "/tools/refs/sources", priority: 0.65, changeFrequency: "monthly" },
   { path: "/tools/refs/guidelines", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/tools/refs/zakony-rf", priority: 0.6, changeFrequency: "monthly" },
   { path: "/tools/refs/consensus", priority: 0.65, changeFrequency: "monthly" },
   { path: "/tools/refs/norms", priority: 0.65, changeFrequency: "monthly" },
   { path: "/tools/refs/nosologies", priority: 0.65, changeFrequency: "weekly" },
