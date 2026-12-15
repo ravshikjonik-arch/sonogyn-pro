@@ -4,6 +4,7 @@ import { BIOMETRY_CURVES, getBiometryCurve, type BiometryCurveId } from "./curve
 import { assessCurveMeasurement, gaWeeksDecimal } from "./measure";
 import type { EfwAssessment, ObstetricMeasurementResult, SecondThirdScreeningInput } from "./types";
 
+/** То же уравнение, что LOINC 11732-5 и efwHadlock4. Коэффициенты не менялись. */
 function hadlockEfwGrams(input: {
   bpdMm?: number;
   hcMm?: number;
