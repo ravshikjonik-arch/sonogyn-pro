@@ -17,8 +17,8 @@ export function LandingGuestAccess() {
           Что доступно сейчас
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">
-          Не все разделы работают без входа — это демо-витрина. Кабинет и платные функции открываются после
-          авторизации и оплаты PRO.
+          Калькуляторы и справочники открыты без нового аккаунта. Новая регистрация приостановлена, пока база
+          аккаунтов вне России. Оплата PRO не подключена, списаний нет.
         </p>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
