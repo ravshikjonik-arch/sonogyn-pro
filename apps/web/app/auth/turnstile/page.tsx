@@ -26,7 +26,7 @@ function TurnstileRedirect() {
   if (!redirectRaw) {
     return (
       <main className="flex min-h-screen items-center justify-center p-6">
-        <p className="text-sm text-slate-600">Missing redirect parameter.</p>
+        <p className="text-sm text-slate-600">Не указан адрес возврата.</p>
       </main>
     );
   }
