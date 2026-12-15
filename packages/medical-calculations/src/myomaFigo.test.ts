@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { classifyMyomaFigo } from "./myomaFigo.js";
-import { FIGO_CITATION } from "./myomaFigo.js";
+import { classifyMyomaFigo, FIGO_CITATION, FIGO_MYOMA_2018_NOT_APPLIED } from "./myomaFigo.js";
 
 describe("myomaFigo: классификация миомы по системе FIGO 0–8", () => {
   it("тип 0: подслизистый на ножке без интрамурального компонента", () => {
@@ -42,9 +41,14 @@ describe("myomaFigo: классификация миомы по системе F
     assert.equal(classifyMyomaFigo({ primaryLocation: "subserosal", pedunculatedSubserosal: false }), null);
   });
 
-  it("атрибуция FIGO 2018 присутствует", () => {
-    assert.equal(FIGO_CITATION.organization, "FIGO");
-    assert.equal(FIGO_CITATION.year, 2018);
-    assert.ok(FIGO_CITATION.document.includes("FIGO"));
+  it("граница 50% подписана статьёй 2011, уточнения 2018 в тип не входят", () => {
+    assert.equal(FIGO_CITATION.year, 2011);
+    assert.match(FIGO_CITATION.document, /10\.1016\/j\.ijgo\.2010\.11\.011/);
+    assert.match(FIGO_MYOMA_2018_NOT_APPLIED, /10%/);
+    assert.match(FIGO_MYOMA_2018_NOT_APPLIED, /не применяет/);
+    assert.equal(
+      classifyMyomaFigo({ primaryLocation: "submucosal", pedunculatedIntracavitary: false, intramuralExtension: "ge50" })!.figoType,
+      2,
+    );
   });
 });

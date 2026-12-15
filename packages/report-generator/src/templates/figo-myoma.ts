@@ -29,13 +29,13 @@ export function renderFigoMyomaReport(payload: CalculatorReportPayload): Generat
 
   const protocolLine = entry
     ? formatFigoProtocolLine(figoType, variant ?? null, localizationRu, sizeLine)
-    : `Классификация миомы FIGO 2018: ${MISSING_VALUE_RU}`;
+    : `Классификация миомы FIGO, типы 0–8 (Munro 2011): ${MISSING_VALUE_RU}`;
 
   const atlasBlock = entry ? formatFigoSonoGynBlock(entry) : "";
 
   const lines = [
     "---",
-    "УЗ-исследование матки. Миоматозные узлы — классификация FIGO 2018 (PALM-COEIN).",
+    "УЗ-исследование матки. Миоматозные узлы — типы FIGO 0–8 по Munro 2011. Уточнения 2018 в тип не входят.",
     "ПРОТОКОЛ:",
     "",
     formatField("FIGO", entry?.title ?? undefined, missingFields),
@@ -48,7 +48,7 @@ export function renderFigoMyomaReport(payload: CalculatorReportPayload): Generat
     "",
     "ЗАКЛЮЧЕНИЕ:",
     entry
-      ? `${entry.title}. ${entry.summaryRu} Тактика — по симптоматике, репродуктивным планам и протоколу учреждения (FIGO 2018).`
+      ? `${entry.title}. ${entry.summaryRu} Тактика — по симптоматике, репродуктивным планам и протоколу учреждения. Граница 50% — Munro 2011.`
       : MISSING_VALUE_RU,
     "",
     "ДИСКЛЕЙМЕР:",

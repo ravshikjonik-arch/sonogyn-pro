@@ -1,9 +1,8 @@
 /**
  * myomaFigo — классификация миомы матки по системе FIGO (типы 0–8).
  * Реализация по опубликованной классификационной системе:
- *   FIGO (Munro MG et al. «The FIGO classification of causes of abnormal uterine
- *   bleeding in the reproductive years», Int J Gynaecol Obstet 2018) — учебный
- *   пересказ системы типов, собственные формулировки. Решение за врачом.
+ *   Munro MG et al. Int J Gynaecol Obstet. 2011;113(1):3–13. DOI 10.1016/j.ijgo.2010.11.011.
+ *   Номера 0–8 и граница 50% взяты оттуда. Уточнения 2018 в тип не входят.
  *
  * Движок детерминированный: вопрос-ветвление. Если не хватает ветвного слота —
  * возвращает null (оркестратор переспросит врача), НЕ додумывает.
@@ -44,10 +43,14 @@ export interface MyomaFigoResult {
 export const FIGO_CITATION = {
   organization: "FIGO",
   document:
-    "Munro MG et al. — FIGO classification of causes of abnormal uterine bleeding (система типов миомы 0–8)",
-  year: 2018,
-  status: "опубликованная классификационная система, учебный пересказ",
+    "Munro MG et al. Int J Gynaecol Obstet. 2011;113(1):3–13. DOI 10.1016/j.ijgo.2010.11.011. Типы 0–8 и граница 50%.",
+  year: 2011,
+  status: "граница 50% как в статье 2011. Уточнения Munro 2018 в тип не входят.",
 } as const;
+
+/** Не подставлять в ветвление. Врач видит, что эти правила 2018 калькулятор не считает. */
+export const FIGO_MYOMA_2018_NOT_APPLIED =
+  "Munro et al., 2018 (DOI 10.1002/ijgo.12666) сохраняет номера 0–8. Ножка типов 0 и 7 — не шире 10% среднего диаметра. Типы 2 и 3 различают гистероскопией при наименьшем давлении. Типы 4 и 5 — по деформации серозы. Калькулятор эти уточнения не применяет.";
 
 const NOTES: Record<number, string[]> = {
   0: [
