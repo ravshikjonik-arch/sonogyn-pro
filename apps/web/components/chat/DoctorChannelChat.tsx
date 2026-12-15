@@ -68,6 +68,9 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
   const [loadError, setLoadError] = useState<string | null>(null);
   const searchRef = useRef("");
   const uploadAbortRef = useRef<AbortController | null>(null);
+  const draftsRef = useRef(new Map<string, { body: string; file: File | null }>());
+  const [reportTarget, setReportTarget] = useState<string | null>(null);
+  const [reportBusy, setReportBusy] = useState(false);
 
   const enrich = useCallback(
     (rows: RawMessage[]) => {
@@ -336,6 +339,49 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
     if (payload.autoSubscribed) setPushSubscribed(true);
   }
 
+  async function deliverDraft(localId: string) {
+    const draft = draftsRef.current.get(localId);
+    if (!draft) {
+      toast.error("Повтор недоступен. Напишите сообщение ещё раз.");
+      return false;
+    }
+    setMessages((prev) => prev.map((item) => (item.id === localId ? { ...item, send_status: "sending" } : item)));
+    const offline = requireOnlineForNetworkAction();
+    if (offline) {
+      setMessages((prev) => prev.map((item) => (item.id === localId ? { ...item, send_status: "failed" } : item)));
+      toast.error(offline);
+      return false;
+    }
+
+    setSending(true);
+    try {
+      let mediaPath: string | null = null;
+      let mediaType: "image" | "video" | null = null;
+      const file = draft.file;
+      if (file) {
+        const prepared = file.type.startsWith("image/") ? await prepareOutgoingImage(file) : file;
+        const controller = new AbortController();
+        uploadAbortRef.current = controller;
+        setUploadProgress(0);
+        const uploaded = await uploadChatMedia(prepared, channelId, setUploadProgress, controller.signal);
+        mediaPath = uploaded.storagePath;
+        mediaType = uploaded.mediaType;
+      }
+      await postMessage(draft.body, mediaPath, mediaType, localId);
+      draftsRef.current.delete(localId);
+      setReply(null);
+      return true;
+    } catch (error) {
+      setMessages((prev) => prev.map((item) => (item.id === localId ? { ...item, send_status: "failed" } : item)));
+      toast.error(error instanceof Error ? error.message : "Не удалось отправить сообщение");
+      return false;
+    } finally {
+      setSending(false);
+      setUploadProgress(null);
+      uploadAbortRef.current = null;
+    }
+  }
+
   async function handleSend({ text, file }: { text: string; file: File | null }) {
     if (!userId) {
       toast.message("Чтобы написать, войдите");
@@ -345,6 +391,7 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
     if (!body.trim() && !file) return false;
     const localId = `local-${crypto.randomUUID()}`;
     const previewUrl = file ? URL.createObjectURL(file) : null;
+    draftsRef.current.set(localId, { body, file });
     setMessages((prev) => [
       ...prev,
       {
@@ -362,7 +409,7 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
 
     if (!navigator.onLine) {
       if (file) {
-        toast.error("Фото и видео уйдут, когда появится сеть");
+        toast.error("Фото и видео уйдут, когда появится сеть. Нажмите «Повторить», когда связь вернётся.");
         setMessages((prev) => prev.map((item) => (item.id === localId ? { ...item, send_status: "failed" } : item)));
         return false;
       }
@@ -379,36 +426,27 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
       return true;
     }
 
-    const offline = requireOnlineForNetworkAction();
-    if (offline) {
-      toast.error(offline);
-      return false;
-    }
+    return deliverDraft(localId);
+  }
 
-    setSending(true);
+  async function sendReport(reason: "spam" | "personal_data" | "insult") {
+    if (!reportTarget || !userId) return;
+    setReportBusy(true);
     try {
-      let mediaPath: string | null = null;
-      let mediaType: "image" | "video" | null = null;
-      if (file) {
-        const prepared = file.type.startsWith("image/") ? await prepareOutgoingImage(file) : file;
-        const controller = new AbortController();
-        uploadAbortRef.current = controller;
-        setUploadProgress(0);
-        const uploaded = await uploadChatMedia(prepared, channelId, setUploadProgress, controller.signal);
-        mediaPath = uploaded.storagePath;
-        mediaType = uploaded.mediaType;
+      const response = await fetch("/api/doctor-chat/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channelId, messageId: reportTarget, reason }),
+      });
+      const payload = (await response.json().catch(() => null)) as { error?: unknown } | null;
+      if (!response.ok) {
+        toast.error(typeof payload?.error === "string" ? payload.error : "Жалоба не отправилась");
+        return;
       }
-      await postMessage(body, mediaPath, mediaType, localId);
-      setReply(null);
-      return true;
-    } catch (error) {
-      setMessages((prev) => prev.map((item) => (item.id === localId ? { ...item, send_status: "failed" } : item)));
-      toast.error(error instanceof Error ? error.message : "Не удалось отправить сообщение");
-      return false;
+      toast.message("Жалоба записана. Текст сообщения не копировался.");
+      setReportTarget(null);
     } finally {
-      setSending(false);
-      setUploadProgress(null);
-      uploadAbortRef.current = null;
+      setReportBusy(false);
     }
   }
 
@@ -429,6 +467,7 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
       if (mineQueued.length === 0) return;
       localStorage.setItem("sonogyn-doctor-chat-outbox", JSON.stringify(rest));
       for (const item of mineQueued) {
+        draftsRef.current.set(item.id, { body: item.body, file: null });
         void postMessageRef.current(item.body, null, null, item.id).catch(() => {
           setMessages((prev) => prev.map((row) => (row.id === item.id ? { ...row, send_status: "failed" } : row)));
         });
@@ -455,7 +494,8 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
               <p className="mt-1 text-xs text-[var(--clinical-foreground-muted)]">{channelDescription}</p>
             ) : null}
             <p className="mt-1 text-[11px] text-[var(--clinical-foreground-muted)]">
-              Текст, фото, видео и голос. Снимок сжимается, полоса с именем пациента размывается.
+              Текст, фото, видео и голос. Снимок сжимается на сервере, верх и низ кадра размываются.
+              Видео уходит как есть: имя на кадре само не сотрётся.
             </p>
             <input
               value={search}
@@ -512,13 +552,15 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
             Сообщений пока нет. Читать можно без входа, писать — после входа.
           </p>
         ) : (
-          messages.map((msg) => (
+          messages.map((msg) => {
+            const isMine = mine.has(msg.author_id) || ownIdSet.has(msg.id) || msg.author_id === "local";
+            return (
             <ChatMessageBubble
               key={msg.id}
               message={msg}
               authorName={authorNames[msg.author_id] ?? (msg.author_id === "local" ? "Вы" : "Коллега")}
               authorVerified={authorTrust[msg.author_id]?.isVerified ?? false}
-              isMine={mine.has(msg.author_id) || ownIdSet.has(msg.id) || msg.author_id === "local"}
+              isMine={isMine}
               canReply
               onReply={() => {
                 const parsed = parseReplyQuote(msg.body);
@@ -526,8 +568,14 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
               }}
               onOpenImage={setGalleryUrl}
               fresh={msg.id.startsWith("local-")}
+              canReport={Boolean(userId) && !isMine && !msg.id.startsWith("local-")}
+              onReport={() => setReportTarget(msg.id)}
+              onRetrySend={
+                msg.send_status === "failed" ? () => { void deliverDraft(msg.id); } : undefined
+              }
             />
-          ))
+            );
+          })
         )}
       </div>
 
@@ -539,6 +587,42 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
           <button type="button" onClick={() => uploadAbortRef.current?.abort()}>
             Отмена
           </button>
+        </div>
+      ) : null}
+      {reportTarget && userId ? (
+        <div className="border-t border-[var(--clinical-border)] px-4 py-3 text-xs">
+          <p className="text-[var(--clinical-foreground-muted)]">
+            Жалоба уходит модератору. Текст сообщения не копируется.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={reportBusy}
+              onClick={() => void sendReport("spam")}
+              className="rounded-lg border border-[var(--clinical-border)] px-2 py-1 font-semibold"
+            >
+              Спам
+            </button>
+            <button
+              type="button"
+              disabled={reportBusy}
+              onClick={() => void sendReport("personal_data")}
+              className="rounded-lg border border-[var(--clinical-border)] px-2 py-1 font-semibold"
+            >
+              Данные пациента
+            </button>
+            <button
+              type="button"
+              disabled={reportBusy}
+              onClick={() => void sendReport("insult")}
+              className="rounded-lg border border-[var(--clinical-border)] px-2 py-1 font-semibold"
+            >
+              Оскорбление
+            </button>
+            <button type="button" onClick={() => setReportTarget(null)} className="px-2 py-1">
+              Отмена
+            </button>
+          </div>
         </div>
       ) : null}
       {!loadState && userId ? (
