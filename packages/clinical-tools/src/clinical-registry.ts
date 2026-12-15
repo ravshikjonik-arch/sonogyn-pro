@@ -115,7 +115,7 @@ export const CLINICAL_REGISTRY: readonly ClinicalRegistryEntry[] = [
     versionInProduct: "коэффициенты в estimatedFetalWeight.ts, вход в мм",
     currentAsOf: "2026-12-15",
     whatIsCurrent:
-      "Уравнение 1.3596 LOINC 11732-5 относит к Hadlock et al., AJOG 1985;151(3):333-337. Регрессия с бедром — Radiology 1984;150(2):535-540. Новой замены Hadlock как формулы массы на 15.12.2026 не подставлялось.",
+      "15.12.2026 коэффициенты 1.3596, −0.00386, 0.0064, 0.00061, 0.174 и 0.0424 совпали с текстом формулы LOINC 11732-5. LOINC относит её к Hadlock et al., AJOG 1985;151(3):333-337. PMID 3881966. Аннотация PubMed таблицу не печатает. PDF статьи не открывался. Ввод на странице в мм, в уравнении см.",
     primarySource: {
       label: "Hadlock et al., AJOG 1985;151(3):333–337. PMID 3881966",
       href: "https://pubmed.ncbi.nlm.nih.gov/3881966/",
@@ -123,7 +123,7 @@ export const CLINICAL_REGISTRY: readonly ClinicalRegistryEntry[] = [
     status: "needs_check",
     reviewedBy: "не назначалось",
     change:
-      "Убрана ссылка на главную PubMed и ссылка страницы на саму себя. Коэффициенты не менялись. ТРЕБУЕТ ПРОВЕРКИ: сверка 1.3596 с таблицей статьи, а не только с LOINC.",
+      "Коэффициенты Hadlock не менялись. Формула из четырёх размеров совпала с LOINC 11732-5. Shepard и Warsof с экрана и из протокола убраны: при БПР 90 мм код даёт около 3,4 млн г и 255 тыс. г, статьи не открыты. ТРЕБУЕТ ПРОВЕРКИ: таблица в PDF статьи Hadlock по-прежнему не открыта.",
   },
   {
     id: "fetal-weight-rudakov",

@@ -203,6 +203,13 @@ export function FetalWeightCalculator({ initialTab }: { initialTab?: string }) {
         </div>
         {tab === "hadlock" ? (
           <div className="space-y-4">
+            <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
+              Четыре размера — уравнение LOINC 11732-5. LOINC относит его к Hadlock et al., AJOG 1985, PMID 3881966.
+              На экране миллиметры, в уравнении сантиметры. Контрольный пример 90 / 320 / 300 / 65 мм даёт 2396 г.
+              PDF статьи не открывал, числа не менял. Строка из трёх размеров со статьёй не сверялась. Shepard и
+              Warsof не выводятся: при БПР 90 мм их текущие уравнения дают около 3,4 млн г и 255 тыс. г. Справочно,
+              не диагноз.
+            </p>
             <CalcStepCard title="Фетометрия, мм">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="BPD" value={bpd} onChange={setBpd} />

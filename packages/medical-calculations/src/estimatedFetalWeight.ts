@@ -7,8 +7,8 @@
  *   со ссылкой на эту статью.
  * - Hadlock FP et al. Radiology. 1984;150(2):535-540. PMID 6691115.
  *   DOI 10.1148/radiology.150.2.6691115. Предыдущая регрессия, где добавлена длина бедра.
- *   Старая подпись «Radiology 1985;151(2):333-337» смешивала журнал и страницы AJOG.
- *   Построчная сверка коэффициентов с таблицей статьи не делалась: ТРЕБУЕТ ПРОВЕРКИ.
+ *   Уравнение из четырёх размеров совпадает с текстом формулы LOINC 11732-5,
+ *   прочитанным 15.12.2026. PDF статьи с таблицей коэффициентов не открывался.
  * - Shepard MJ, Richards VA, Berkowitz RL, Warsof SL, Hobbins JC. An accurate formula for sonographic
  *   estimation of fetal weight. Obstet Gynecol. 1982;60(6):653-657.
  * - Warsof SL et al. The estimation of fetal weight by computer-assisted ultrasound. Am J Obstet Gynecol. 1984.
@@ -79,7 +79,10 @@ export function efwHadlock3(input: EfwInput): EfwResult | null {
   };
 }
 
-/** Shepard 1982 — BPD only (cm). log10(EFW) = −1.7492 + 0.55(BPD) + 0.0460(BPD²) − 0.000546(BPD³) */
+/**
+ * Уравнение в коде при БПР 90 мм даёт около 3,4 млн г. Статью Shepard 1982 не открывал.
+ * В расчёт страницы и протокола не входит.
+ */
 export function efwShepard(bpdMm: number): EfwResult | null {
   if (!Number.isFinite(bpdMm) || bpdMm <= 0) return null;
   const bpd = bpdMm / 10;
@@ -91,7 +94,10 @@ export function efwShepard(bpdMm: number): EfwResult | null {
   };
 }
 
-/** Warsof 1984 — BPD only (cm). log10(EFW) = 1.599 + 0.144(BPD) + 0.032(BPD²) − 0.000111(BPD³) */
+/**
+ * Уравнение в коде при БПР 90 мм даёт около 255 тыс. г. Статью Warsof не открывал.
+ * В расчёт страницы и протокола не входит.
+ */
 export function efwWarsof(bpdMm: number): EfwResult | null {
   if (!Number.isFinite(bpdMm) || bpdMm <= 0) return null;
   const bpd = bpdMm / 10;
@@ -103,24 +109,12 @@ export function efwWarsof(bpdMm: number): EfwResult | null {
   };
 }
 
-/** Pick best available formula: Hadlock4 > Hadlock3 > Shepard/Warsof average if only BPD. */
+/** Hadlock4, иначе Hadlock3. Shepard и Warsof не подставляются: их граммы в коде нефизичные. */
 export function estimateFetalWeight(input: EfwInput): EfwResult | null {
   const h4 = efwHadlock4(input);
   if (h4) return h4;
   const h3 = efwHadlock3(input);
   if (h3) return h3;
-  if (input.bpdMm) {
-    const shepard = efwShepard(input.bpdMm);
-    const warsof = efwWarsof(input.bpdMm);
-    if (shepard && warsof) {
-      return {
-        grams: Math.round((shepard.grams + warsof.grams) / 2),
-        formula: "shepard_bpd",
-        label: "Shepard/Warsof (BPD, среднее)",
-      };
-    }
-    return shepard ?? warsof;
-  }
   return null;
 }
 
@@ -131,11 +125,5 @@ export function estimateFetalWeightAll(input: EfwInput): EfwResult[] {
   if (h4) results.push(h4);
   const h3 = efwHadlock3(input);
   if (h3) results.push(h3);
-  if (input.bpdMm) {
-    const s = efwShepard(input.bpdMm);
-    if (s) results.push(s);
-    const w = efwWarsof(input.bpdMm);
-    if (w) results.push(w);
-  }
   return results;
 }

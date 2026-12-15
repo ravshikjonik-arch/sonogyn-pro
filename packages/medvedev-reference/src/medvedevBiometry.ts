@@ -10,7 +10,7 @@ import { assessSecondTrimesterAnatomy } from "./medvedevSecondTrimesterAnatomy";
 import { assessHeartOrbitsScreening, type HeartOrbitsInput } from "./medvedevHeartOrbits";
 import { percentileFromMedvedevBand, type PercentileBand } from "./medvedevFirstTrimester";
 
-/** Hadlock IV (BPD, HC, AC, FL in mm) — Radiology 1985. */
+/** Hadlock IV (BPD, HC, AC, FL in mm). Уравнение LOINC 11732-5, Hadlock et al., AJOG 1985, PMID 3881966. */
 function hadlockEfwGrams(input: {
   bpd?: number;
   hc?: number;
