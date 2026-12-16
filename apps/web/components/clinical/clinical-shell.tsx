@@ -39,6 +39,7 @@ import { ClinicalRouteOfflineGate } from "@/components/network/ClinicalRouteOffl
 import { ClinicalBottomNav } from "@/components/clinical/ClinicalBottomNav";
 import { MockupNavSection } from "@/components/clinical/MockupNavSection";
 import { GlobalSearchTrigger } from "@/components/clinical/GlobalSearchDialog";
+import { SharePageButton } from "@/components/clinical/SharePageButton";
 import { TelegramChannelLink } from "@/components/clinical/TelegramChannelLink";
 import { ContentErrorReportLink } from "@/components/feedback/ContentErrorReportLink";
 import { ThemeToggle } from "@/components/clinical/theme-toggle";
@@ -374,6 +375,7 @@ export function ClinicalShell({
             </span>
           </div>
           <ClinicalOfflineBadge className="shrink-0" />
+          <SharePageButton />
           <GlobalSearchTrigger />
           {!isGuest ? <ProBadge className="hidden sm:inline-flex" /> : null}
           <ClinicalVoiceDock placement="header" />
