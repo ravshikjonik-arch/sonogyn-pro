@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useOptionalVoiceReader } from "@/components/voice/VoiceReaderProvider";
 import { buildOfficialKrDocument } from "@/lib/guidelines/official-kr";
 
 type Section = { title: string; html: string };
@@ -17,6 +18,13 @@ type LoadState = { kind: "loading" } | { kind: "error" } | ReadyText;
 
 function fold(value: string): string {
   return value.toLowerCase().replaceAll("ё", "е");
+}
+
+function sectionSpeechText(title: string, html: string): string {
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  const body = (box.innerText || "").replace(/\s+/g, " ").trim();
+  return body ? `${title}. ${body}` : title;
 }
 
 function formatDate(iso: string): string {
@@ -37,6 +45,7 @@ export function OfficialKrText({
   const [findNote, setFindNote] = useState("");
   const [findTick, setFindTick] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const voice = useOptionalVoiceReader();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -156,14 +165,55 @@ export function OfficialKrText({
           <p className="text-sm font-medium text-[var(--clinical-foreground)]">
             Все разделы ({state.sections.length})
           </p>
+          {voice?.supported ? (
+            <div className="mt-2 space-y-1" data-voice-ignore>
+              <label className="flex flex-col gap-1 text-xs text-[var(--clinical-foreground-muted)]">
+                Голос
+                <select
+                  className="h-9 rounded-lg border border-[var(--clinical-border)] bg-white px-2 text-sm text-slate-950 dark:bg-slate-950 dark:text-white"
+                  value={voice.selectedVoice?.voiceURI ?? ""}
+                  disabled={voice.isSpeaking || voice.voices.length === 0}
+                  onChange={(event) => voice.setVoiceUri(event.target.value || null)}
+                >
+                  {voice.voices.length === 0 ? <option value="">Голос устройства</option> : null}
+                  {voice.voices.map((item) => (
+                    <option key={item.voiceURI} value={item.voiceURI}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p>Читает голос этого устройства. Текст рекомендации с телефона не уходит.</p>
+            </div>
+          ) : null}
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-            {state.sections.map((section, index) => (
-              <li key={`${section.title}-${index}`}>
-                <a href={`#kr-sec-${index}`} className="text-[var(--clinical-primary)] underline underline-offset-2">
-                  {section.title}
-                </a>
-              </li>
-            ))}
+            {state.sections.map((section, index) => {
+              const topicId = `kr-sec-${index}`;
+              const reading = voice?.isSpeaking && voice.activeTopicId === topicId;
+              return (
+                <li key={`${section.title}-${index}`} className="flex flex-wrap items-baseline gap-2">
+                  <a href={`#kr-sec-${index}`} className="text-[var(--clinical-primary)] underline underline-offset-2">
+                    {section.title}
+                  </a>
+                  {voice?.supported ? (
+                    <button
+                      type="button"
+                      data-voice-ignore
+                      className="text-xs font-medium text-[var(--clinical-foreground)] underline underline-offset-2"
+                      onClick={() => {
+                        if (reading) {
+                          voice.stop();
+                          return;
+                        }
+                        voice.speakText(sectionSpeechText(section.title, section.html), section.title, topicId);
+                      }}
+                    >
+                      {reading ? "Стоп" : "Читать"}
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
           </ol>
         </nav>
       ) : null}
