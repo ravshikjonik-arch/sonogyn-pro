@@ -111,7 +111,7 @@ export function OfficialKrText({ guidelineId }: { guidelineId: string }) {
   if (state.kind === "error") {
     return (
       <p className="text-sm text-[var(--clinical-foreground-muted)]">
-        Текст рубрикатора сейчас не открылся. Карточка на сайте рубрикатора остаётся по ссылке ниже.
+        Текст рекомендации сейчас не открылся. Обновите страницу через минуту.
       </p>
     );
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenCheck, ExternalLink, GraduationCap, ShieldAlert } from "lucide-react";
+import { BookOpenCheck, GraduationCap, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import {
   GUIDELINES_DISCLAIMER,
-  RCOG_BROWSE_URL,
   RCOG_CATEGORY_LABELS,
   RCOG_GREEN_TOP_GUIDELINES,
   RCOG_GUIDELINE_CATEGORY,
@@ -59,17 +58,11 @@ export function RcogGreenTopHub() {
             </h1>
             <p className="text-base leading-relaxed text-[var(--clinical-foreground-muted)]">
               Каталог Royal College of Obstetricians and Gynaecologists для врача УЗИ/АГ: короткие
-              ориентиры и переход в инструменты SonoGyn. Полный текст — только на сайте RCOG.
+              ориентиры на этой странице и переход в инструменты SonoGyn.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button asChild className="bg-emerald-700 text-white hover:bg-emerald-600">
-              <a href={RCOG_BROWSE_URL} target="_blank" rel="noopener noreferrer">
-                Открыть каталог RCOG
-                <ExternalLink className="ml-2 h-4 w-4" aria-hidden />
-              </a>
-            </Button>
             <Button variant="outline" asChild>
               <Link href="/tools/refs/guidelines?shelf=international">Полка «Международные»</Link>
             </Button>
@@ -192,15 +185,12 @@ export function RcogGreenTopHub() {
                 ) : null}
 
                 <div className="mt-auto pt-4">
-                  <a
-                    href={g.officialUrl ?? RCOG_BROWSE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={`/tools/refs/guidelines/${g.id}`}
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-800 underline-offset-2 hover:underline dark:text-emerald-200"
                   >
-                    Оригинал на rcog.org.uk
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                  </a>
+                    Открыть карточку на сайте
+                  </Link>
                 </div>
               </article>
             );

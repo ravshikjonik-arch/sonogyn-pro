@@ -1,7 +1,7 @@
 "use client";
 
 import { buildOutboundSourceLinks, listWhatsNewFeed } from "@repo/evidence-retrieval";
-import { BookOpen, ExternalLink, FlaskConical, Link2, Newspaper, Pill, Search } from "lucide-react";
+import { BookOpen, FlaskConical, Link2, Newspaper, Pill, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
@@ -149,7 +149,7 @@ export function EvidenceSourcesHub() {
           <CardHeader>
             <CardTitle>Клинические рекомендации РФ</CardTitle>
             <CardDescription>
-              Карточки КР МЗ РФ / НПА в кабинете и официальный рубрикатор. Тексты целиком не копируем.
+              Текст клинической рекомендации открывается в каталоге на этом сайте.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
@@ -158,12 +158,6 @@ export function EvidenceSourcesHub() {
                 <BookOpen className="mr-2 h-4 w-4" aria-hidden />
                 Каталог КР в SonoGyn
               </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-auto justify-start py-4">
-              <a href="https://cr.minzdrav.gov.ru/" target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-2 h-4 w-4" aria-hidden />
-                Рубрикатор Минздрава
-              </a>
             </Button>
             <Button asChild variant="outline" className="h-auto justify-start py-4">
               <Link href="/tools/refs/sources">Официальные гайдлайны (ACR · ISUOG · FIGO)</Link>

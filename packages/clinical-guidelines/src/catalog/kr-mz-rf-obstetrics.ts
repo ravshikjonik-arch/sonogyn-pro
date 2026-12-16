@@ -12,7 +12,7 @@ export const KR_MZ_RF_OBSTETRICS: ClinicalGuideline[] = [
     specialty: "obstetrics",
     year: 2024,
     status: "active",
-    officialUrl: "https://cr.minzdrav.gov.ru/",
+    officialUrl: "https://cr.minzdrav.gov.ru/preview-cr/642_2",
     tags: ["ВБ", "эктопическая", "ХГЧ", "УЗИ"],
   },
   {

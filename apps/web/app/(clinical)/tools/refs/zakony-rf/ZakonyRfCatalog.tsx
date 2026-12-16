@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -185,15 +185,6 @@ function LawView({
         {zakonCategoryLabel(law.category)}
       </p>
       <OfficialLawText lawId={law.id} />
-      <a
-        href={law.sourceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--clinical-primary-deep)] underline underline-offset-2"
-      >
-        Карточка закона на pravo.gov.ru
-        <ExternalLink className="h-4 w-4" aria-hidden />
-      </a>
     </section>
   );
 }
