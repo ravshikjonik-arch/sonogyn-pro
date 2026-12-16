@@ -703,6 +703,25 @@
     "revisedAt": "2026-12-01"
   },
   {
+    "id": "kr-mz-rf-1096-v1",
+    "title": "Болезни бартолиновой железы",
+    "summary": "МКБ: N75. Клинические рекомендации Минздрава РФ.",
+    "shelf": "kr_mz_rf",
+    "documentKind": "clinical_recommendation",
+    "issuer": "mz_rf",
+    "specialty": "obgyn",
+    "year": 2026,
+    "status": "active",
+    "officialUrl": "https://cr.minzdrav.gov.ru/preview-cr/1096_1",
+    "tags": [
+      "N75",
+      "N00",
+      "КР МЗ РФ",
+      "рубрикатор"
+    ],
+    "revisedAt": "2026-12-02"
+  },
+  {
     "id": "kr-mz-rf-385-v3",
     "title": "Болезнь «кленового сиропа»",
     "summary": "МКБ: E71.0. Клинические рекомендации Минздрава РФ.",
@@ -1024,6 +1043,25 @@
       "рубрикатор"
     ],
     "revisedAt": "2026-12-01"
+  },
+  {
+    "id": "kr-mz-rf-1106-v1",
+    "title": "Вагинальные интраэпителиальные неоплазии",
+    "summary": "МКБ: N89.0, N89.1, N89.2, N89.3, N84.2, N84.8. Клинические рекомендации Минздрава РФ.",
+    "shelf": "kr_mz_rf",
+    "documentKind": "clinical_recommendation",
+    "issuer": "mz_rf",
+    "specialty": "obgyn",
+    "year": 2026,
+    "status": "active",
+    "officialUrl": "https://cr.minzdrav.gov.ru/preview-cr/1106_1",
+    "tags": [
+      "N89.0",
+      "N00",
+      "КР МЗ РФ",
+      "рубрикатор"
+    ],
+    "revisedAt": "2026-12-08"
   },
   {
     "id": "kr-mz-rf-680-v2",
@@ -3095,6 +3133,25 @@
     "revisedAt": "2026-12-01"
   },
   {
+    "id": "kr-mz-rf-1098-v1",
+    "title": "Заболевания спектра оптиконевромиелита",
+    "summary": "МКБ: G36.0, G36.8, G37.8, G37.3. Клинические рекомендации Минздрава РФ.",
+    "shelf": "kr_mz_rf",
+    "documentKind": "clinical_recommendation",
+    "issuer": "mz_rf",
+    "specialty": "general",
+    "year": 2026,
+    "status": "active",
+    "officialUrl": "https://cr.minzdrav.gov.ru/preview-cr/1098_1",
+    "tags": [
+      "G36.0",
+      "G00",
+      "КР МЗ РФ",
+      "рубрикатор"
+    ],
+    "revisedAt": "2026-12-02"
+  },
+  {
     "id": "kr-mz-rf-618-v3",
     "title": "Забрюшинные неорганные саркомы",
     "summary": "МКБ: C48.0, С48.8. Клинические рекомендации Минздрава РФ.",
@@ -3455,7 +3512,7 @@
     "revisedAt": "2026-12-01"
   },
   {
-    "id": "kr-mz-rf-776-v1",
+    "id": "kr-mz-rf-776-v2",
     "title": "Инфекции амниотической полости и плодных оболочек (хориоамнионит)",
     "summary": "МКБ: O41.1. Клинические рекомендации Минздрава РФ.",
     "shelf": "kr_mz_rf",
@@ -3464,14 +3521,14 @@
     "specialty": "obstetrics",
     "year": 2026,
     "status": "active",
-    "officialUrl": "https://cr.minzdrav.gov.ru/preview-cr/776_1",
+    "officialUrl": "https://cr.minzdrav.gov.ru/preview-cr/776_2",
     "tags": [
       "O41.1",
       "O00",
       "КР МЗ РФ",
       "рубрикатор"
     ],
-    "revisedAt": "2026-12-01"
+    "revisedAt": "2026-12-14"
   },
   {
     "id": "kr-mz-rf-54-v3",
@@ -4859,6 +4916,25 @@
       "рубрикатор"
     ],
     "revisedAt": "2026-12-01"
+  },
+  {
+    "id": "kr-mz-rf-1100-v1",
+    "title": "Мукополисахаридоз тип IV",
+    "summary": "МКБ: E76.2. Клинические рекомендации Минздрава РФ.",
+    "shelf": "kr_mz_rf",
+    "documentKind": "clinical_recommendation",
+    "issuer": "mz_rf",
+    "specialty": "general",
+    "year": 2026,
+    "status": "active",
+    "officialUrl": "https://cr.minzdrav.gov.ru/preview-cr/1100_1",
+    "tags": [
+      "E76.2",
+      "E00",
+      "КР МЗ РФ",
+      "рубрикатор"
+    ],
+    "revisedAt": "2026-12-04"
   },
   {
     "id": "kr-mz-rf-293-v2",
@@ -7138,6 +7214,25 @@
       "рубрикатор"
     ],
     "revisedAt": "2026-12-01"
+  },
+  {
+    "id": "kr-mz-rf-1101-v1",
+    "title": "Периодонтит зубов у взрослых",
+    "summary": "МКБ: K04.4, K04.5, K04.6, K04.7, K04.8, K04.9. Клинические рекомендации Минздрава РФ.",
+    "shelf": "kr_mz_rf",
+    "documentKind": "clinical_recommendation",
+    "issuer": "mz_rf",
+    "specialty": "general",
+    "year": 2026,
+    "status": "active",
+    "officialUrl": "https://cr.minzdrav.gov.ru/preview-cr/1101_1",
+    "tags": [
+      "K04.4",
+      "K00",
+      "КР МЗ РФ",
+      "рубрикатор"
+    ],
+    "revisedAt": "2026-12-04"
   },
   {
     "id": "kr-mz-rf-781-v1",

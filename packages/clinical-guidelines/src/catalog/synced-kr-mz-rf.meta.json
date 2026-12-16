@@ -1,11 +1,11 @@
 {
-  "syncedAt": "2026-12-01T12:15:54.691Z",
+  "syncedAt": "2026-12-16T07:30:00.000Z",
   "source": "https://cr.minzdrav.gov.ru/",
   "api": "https://apicr.minzdrav.gov.ru/api.ashx",
-  "total": 596,
+  "total": 601,
   "bySpecialty": {
-    "general": 513,
-    "obgyn": 43,
+    "general": 516,
+    "obgyn": 45,
     "obstetrics": 36,
     "mammology": 4
   },
