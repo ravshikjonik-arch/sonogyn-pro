@@ -5,7 +5,7 @@ import { loadOfficialLawText } from "@/lib/laws/official-text";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
-export const revalidate = 60 * 60 * 12;
+export const revalidate = 43200;
 
 type Params = { id: string };
 
