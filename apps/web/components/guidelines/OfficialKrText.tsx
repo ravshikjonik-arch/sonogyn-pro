@@ -145,26 +145,27 @@ export function OfficialKrText({
         {state.portalStatus ? `Статус на портале: ${state.portalStatus}.` : ""}
       </p>
       <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
-        Слова ниже прислал рубрикатор клинических рекомендаций Минздрава. SonoGyn их не составляет.
-        Справочно, не диагноз.
+        Ниже весь текст, который прислал рубрикатор: не только титульный лист, а все разделы.
+        SonoGyn их не составляет. Справочно, не диагноз.
       </p>
       {state.sections.length > 1 ? (
-        <details className="rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2">
-          <summary className="cursor-pointer text-sm font-medium text-[var(--clinical-foreground)]">
-            Содержание
-          </summary>
-          <nav aria-label="Содержание рекомендации" className="mt-2 flex flex-wrap gap-2">
+        <nav
+          aria-label="Все разделы рекомендации"
+          className="rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-3"
+        >
+          <p className="text-sm font-medium text-[var(--clinical-foreground)]">
+            Все разделы ({state.sections.length})
+          </p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
             {state.sections.map((section, index) => (
-              <a
-                key={`${section.title}-${index}`}
-                href={`#kr-sec-${index}`}
-                className="rounded-full border border-[var(--clinical-border)] px-3 py-1 text-xs text-[var(--clinical-foreground)] hover:bg-[var(--clinical-muted)]"
-              >
-                {section.title}
-              </a>
+              <li key={`${section.title}-${index}`}>
+                <a href={`#kr-sec-${index}`} className="text-[var(--clinical-primary)] underline underline-offset-2">
+                  {section.title}
+                </a>
+              </li>
             ))}
-          </nav>
-        </details>
+          </ol>
+        </nav>
       ) : null}
       <form
         className="flex flex-col gap-2 sm:flex-row"
@@ -192,7 +193,7 @@ export function OfficialKrText({
       {findNote ? <p className="text-xs text-[var(--clinical-foreground-muted)]">{findNote}</p> : null}
       <div
         ref={bodyRef}
-        className="max-h-[70vh] overflow-y-auto rounded-xl border border-[var(--clinical-border)] bg-white p-4 text-sm leading-relaxed text-slate-950 dark:bg-slate-950 dark:text-slate-100 [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:text-sm [&_h3]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:my-1 [&_p]:my-2 [&_table]:my-3 [&_table]:w-full [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_[data-kr-hit]]:bg-amber-100 dark:[&_[data-kr-hit]]:bg-amber-900/40"
+        className="rounded-xl border border-[var(--clinical-border)] bg-white p-4 text-sm leading-relaxed text-slate-950 dark:bg-slate-950 dark:text-slate-100 [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:text-sm [&_h3]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:my-1 [&_p]:my-2 [&_table]:my-3 [&_table]:w-full [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_[data-kr-hit]]:bg-amber-100 dark:[&_[data-kr-hit]]:bg-amber-900/40"
       >
         {state.sections.map((section, index) => (
           <section key={`${section.title}-${index}`} id={`kr-sec-${index}`} className="scroll-mt-24">
