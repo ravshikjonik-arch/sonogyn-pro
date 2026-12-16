@@ -17,7 +17,7 @@ type VoiceReaderContextValue = ReturnType<typeof useSpeechSynthesis> & {
   setPageTextOverride: (text: string | null) => void;
   speakPage: () => void;
   speakSelection: () => void;
-  speakText: (text: string, label?: string) => void;
+  speakText: (text: string, label?: string, topicId?: string) => void;
 };
 
 const VoiceReaderContext = createContext<VoiceReaderContextValue | null>(null);
@@ -51,8 +51,8 @@ export function VoiceReaderProvider({ children }: { children: ReactNode }) {
   const [pageTextOverride, setPageTextOverride] = useState<string | null>(null);
 
   const speakText = useCallback(
-    (text: string, label?: string) => {
-      tts.speak(text, { label: label ?? "Текст", topicId: "__custom__" });
+    (text: string, label?: string, topicId?: string) => {
+      tts.speak(text, { label: label ?? "Текст", topicId: topicId ?? "__custom__" });
     },
     [tts],
   );
