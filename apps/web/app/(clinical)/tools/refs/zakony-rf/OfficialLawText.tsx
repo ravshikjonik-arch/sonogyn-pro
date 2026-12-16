@@ -96,7 +96,7 @@ export function OfficialLawText({ lawId }: { lawId: string }) {
   if (state.kind === "error") {
     return (
       <p className="mt-4 text-sm text-[var(--clinical-foreground-muted)]">
-        Текст портала сейчас не открылся. Карточка закона остаётся по ссылке ниже.
+        Текст закона сейчас не открылся. Обновите страницу через минуту.
       </p>
     );
   }

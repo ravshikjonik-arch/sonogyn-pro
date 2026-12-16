@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
 import { platformLinksForGuideline } from "@repo/clinical-tools";
+import { rubricatorIdFromOfficialUrl } from "@/lib/guidelines/official-kr";
+import { OfficialKrText } from "@/components/guidelines/OfficialKrText";
 import {
   CLINICAL_GUIDELINES,
   DOCUMENT_KIND_LABELS,
@@ -56,7 +58,7 @@ export function ClinicalGuidelinesCatalog() {
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">
           Отдельные полки: КР Минздрава РФ, приказы ДЗМ, приказы МЗ, международные гайдлайны.
-          Каждый документ — отдельная карточка с выдержками и ссылкой на официальный источник.{" "}
+          Карточка открывается на этом сайте. Текст рекомендации Минздрава тоже читается здесь.{" "}
           <Link href="/tools/consensus" className="font-medium text-[var(--clinical-primary)] underline underline-offset-2">
             Каталог международных стандартов (калькуляторы и комнаты) →
           </Link>
@@ -189,6 +191,7 @@ function ShelfSection({
 export function ClinicalGuidelineDetailView({ guidelineId }: { guidelineId: string }) {
   const g = CLINICAL_GUIDELINES.find((x) => x.id === guidelineId);
   const platformLinks = g ? platformLinksForGuideline(g) : [];
+  const rubricatorId = rubricatorIdFromOfficialUrl(g?.officialUrl);
 
   if (!g) {
     return (
@@ -226,6 +229,8 @@ export function ClinicalGuidelineDetailView({ guidelineId }: { guidelineId: stri
         </p>
         <p className="text-base leading-relaxed text-slate-800 dark:text-slate-100">{g.summary}</p>
       </div>
+
+      {rubricatorId ? <OfficialKrText guidelineId={g.id} /> : null}
 
       {g.sections?.map((sec) => (
         <Card key={sec.title}>
@@ -288,24 +293,14 @@ export function ClinicalGuidelineDetailView({ guidelineId }: { guidelineId: stri
         </Card>
       ) : null}
 
-      {g.officialUrl ? (
-        <a
-          href={g.officialUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-2xl bg-[var(--clinical-primary-muted)] px-4 py-3 text-sm font-semibold text-[var(--clinical-primary-deep)] hover:opacity-90"
-        >
-          Официальный документ
-          <ExternalLink className="h-4 w-4" />
-        </a>
-      ) : null}
-
       {g.tags?.length ? (
         <p className="text-xs text-[var(--clinical-foreground-muted)]">Теги: {g.tags.join(" · ")}</p>
       ) : null}
 
       <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
-        {GUIDELINES_DISCLAIMER}
+        {rubricatorId
+          ? "Справочно, не диагноз. Тактика — по очному осмотру."
+          : GUIDELINES_DISCLAIMER}
       </p>
     </article>
   );

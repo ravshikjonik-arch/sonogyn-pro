@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,16 +58,12 @@ export default function IsuogGuidelinesHubPage() {
                   </ul>
                 </div>
               ))}
-              {g.officialUrl && (
-                <a
-                  href={g.officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-[var(--clinical-primary)] underline"
-                >
-                  ISUOG.org <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+              <Link
+                href={`/tools/refs/guidelines/${g.id}`}
+                className="inline-flex items-center gap-1 text-sm text-[var(--clinical-primary)] underline"
+              >
+                Открыть карточку на сайте
+              </Link>
             </CardContent>
           </Card>
         ))}

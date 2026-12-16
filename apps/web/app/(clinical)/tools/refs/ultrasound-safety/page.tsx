@@ -38,11 +38,6 @@ export default function UltrasoundSafetyPage() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
-              {s.sourceUrl && (
-                <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm underline">
-                  Официальный источник →
-                </a>
-              )}
             </CardContent>
           </Card>
         ))}
