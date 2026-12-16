@@ -109,8 +109,8 @@ export function OfficialLawText({ lawId }: { lawId: string }) {
         {state.portalNote ? ` ${state.portalNote}.` : ""}
       </p>
       <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
-        Слова ниже прислал официальный портал правовой информации. SonoGyn их не составляет. Это
-        справочник, не юридическое заключение.
+        Ниже весь текст этой редакции, который прислал официальный портал. SonoGyn его не
+        составляет. Это справочник, не юридическое заключение.
       </p>
       <form
         className="flex flex-col gap-2 sm:flex-row"
@@ -138,7 +138,7 @@ export function OfficialLawText({ lawId }: { lawId: string }) {
       {findNote ? <p className="text-xs text-[var(--clinical-foreground-muted)]">{findNote}</p> : null}
       <div
         ref={bodyRef}
-        className="max-h-[70vh] overflow-y-auto rounded-xl border border-[var(--clinical-border)] bg-white p-4 text-sm leading-relaxed text-slate-950 dark:bg-slate-950 dark:text-slate-100 [&_p]:my-2 [&_table]:my-3 [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_[data-law-hit]]:bg-amber-100 dark:[&_[data-law-hit]]:bg-amber-900/40"
+        className="rounded-xl border border-[var(--clinical-border)] bg-white p-4 text-sm leading-relaxed text-slate-950 dark:bg-slate-950 dark:text-slate-100 [&_p]:my-2 [&_table]:my-3 [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_[data-law-hit]]:bg-amber-100 dark:[&_[data-law-hit]]:bg-amber-900/40"
         dangerouslySetInnerHTML={{ __html: state.html }}
       />
     </div>
