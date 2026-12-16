@@ -230,7 +230,7 @@ export function ClinicalGuidelineDetailView({ guidelineId }: { guidelineId: stri
         <p className="text-base leading-relaxed text-slate-800 dark:text-slate-100">{g.summary}</p>
       </div>
 
-      {rubricatorId ? <OfficialKrText guidelineId={g.id} /> : null}
+      {rubricatorId ? <OfficialKrText guidelineId={g.id} rubricatorId={rubricatorId} /> : null}
 
       {g.sections?.map((sec) => (
         <Card key={sec.title}>

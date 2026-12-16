@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { buildOfficialKrDocument } from "@/lib/guidelines/official-kr";
+
 type Section = { title: string; html: string };
 
 type ReadyText = {
@@ -23,7 +25,13 @@ function formatDate(iso: string): string {
   return `${match[3]}.${match[2]}.${match[1]}`;
 }
 
-export function OfficialKrText({ guidelineId }: { guidelineId: string }) {
+export function OfficialKrText({
+  guidelineId,
+  rubricatorId,
+}: {
+  guidelineId: string;
+  rubricatorId: string;
+}) {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [needle, setNeedle] = useState("");
   const [findNote, setFindNote] = useState("");
@@ -36,30 +44,44 @@ export function OfficialKrText({ guidelineId }: { guidelineId: string }) {
     setNeedle("");
     setFindNote("");
 
-    fetch(`/api/guidelines/kr/${encodeURIComponent(guidelineId)}`, { signal: controller.signal })
+    const directUrl = `https://apicr.minzdrav.gov.ru/api.ashx?op=GetClinrec2&id=${encodeURIComponent(rubricatorId)}`;
+
+    fetch(directUrl, { signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok) throw new Error("fail");
-        return response.json() as Promise<unknown>;
+        if (!response.ok) throw new Error("direct");
+        return buildOfficialKrDocument(rubricatorId, await response.json());
       })
-      .then((payload) => {
-        if (!payload || typeof payload !== "object") throw new Error("fail");
-        const sections = (payload as { sections?: unknown }).sections;
-        if (!Array.isArray(sections) || sections.length === 0) throw new Error("fail");
-        const ready = sections.flatMap((item) => {
-          if (!item || typeof item !== "object") return [];
-          const title = (item as { title?: unknown }).title;
-          const html = (item as { html?: unknown }).html;
-          if (typeof title !== "string" || typeof html !== "string" || !html.trim()) return [];
-          return [{ title, html }];
+      .catch(async (error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") throw error;
+        const fallback = await fetch(`/api/guidelines/kr/${encodeURIComponent(guidelineId)}`, {
+          signal: controller.signal,
         });
-        if (ready.length === 0) throw new Error("fail");
-        const publishDate = (payload as { publishDate?: unknown }).publishDate;
-        const portalStatus = (payload as { portalStatus?: unknown }).portalStatus;
+        if (!fallback.ok) throw new Error("fail");
+        const payload = (await fallback.json()) as {
+          publishDate?: unknown;
+          portalStatus?: unknown;
+          sections?: { title?: unknown; html?: unknown }[];
+        };
+        const sections = Array.isArray(payload.sections)
+          ? payload.sections.flatMap((item) => {
+              if (typeof item?.title !== "string" || typeof item.html !== "string" || !item.html.trim()) return [];
+              return [{ title: item.title, html: item.html }];
+            })
+          : [];
+        if (sections.length === 0) throw new Error("fail");
+        return {
+          rubricatorId,
+          publishDate: typeof payload.publishDate === "string" ? payload.publishDate : "",
+          portalStatus: typeof payload.portalStatus === "string" ? payload.portalStatus : "",
+          sections,
+        };
+      })
+      .then((doc) => {
         setState({
           kind: "ready",
-          publishDate: typeof publishDate === "string" ? publishDate : "",
-          portalStatus: typeof portalStatus === "string" ? portalStatus : "",
-          sections: ready,
+          publishDate: doc.publishDate,
+          portalStatus: doc.portalStatus,
+          sections: doc.sections,
         });
       })
       .catch((error: unknown) => {
@@ -68,7 +90,7 @@ export function OfficialKrText({ guidelineId }: { guidelineId: string }) {
       });
 
     return () => controller.abort();
-  }, [guidelineId]);
+  }, [guidelineId, rubricatorId]);
 
   useEffect(() => {
     if (findTick === 0 || state.kind !== "ready") return;
