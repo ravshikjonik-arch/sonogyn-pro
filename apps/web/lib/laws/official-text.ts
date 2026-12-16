@@ -1,10 +1,8 @@
-import DOMPurify from "isomorphic-dompurify";
-
 const PORTAL_ORIGIN = "http://actual.pravo.gov.ru:8000/api/ebpi";
 const CACHE_SECONDS = 60 * 60 * 12;
 const MAX_HTML_CHARS = 4_000_000;
 
-const LAW_HTML_TAGS = [
+const LAW_HTML_TAGS = new Set([
   "p",
   "br",
   "span",
@@ -27,7 +25,7 @@ const LAW_HTML_TAGS = [
   "ul",
   "ol",
   "li",
-] as const;
+]);
 
 export type PortalRedaction = {
   redid?: number;
@@ -61,11 +59,33 @@ export function portalRedactionDate(reddate: string | undefined): string | null 
 
 /** Keep the statute words. Drop scripts, links and portal command attributes. */
 export function sanitizeOfficialLawHtml(html: string): string {
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: [...LAW_HTML_TAGS],
-    ALLOWED_ATTR: ["colspan", "rowspan"],
-    ALLOW_DATA_ATTR: false,
+  const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html)?.[1] ?? html;
+  const withoutDanger = body
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<\s*(script|style|iframe|object|embed|link|meta|form|input|button|textarea|select|svg|math)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed|link|meta|form|input|button|textarea|select|svg|math)\b[^>]*>/gi, "");
+
+  return withoutDanger.replace(/<\/?([a-zA-Z][\w:-]*)\b([^>]*)>/g, (full, rawName: string, rawAttrs: string) => {
+    const tag = rawName.toLowerCase();
+    if (!LAW_HTML_TAGS.has(tag)) return "";
+    if (full.startsWith("</")) return `</${tag}>`;
+    if (tag === "br") return "<br>";
+    if (tag === "td" || tag === "th") {
+      const span = spanAttr(rawAttrs);
+      return span ? `<${tag} ${span}>` : `<${tag}>`;
+    }
+    return `<${tag}>`;
   });
+}
+
+function spanAttr(attrs: string): string {
+  const parts: string[] = [];
+  for (const name of ["colspan", "rowspan"] as const) {
+    const match = new RegExp(`${name}\\s*=\\s*"(\\d+)"`, "i").exec(attrs);
+    const value = Number(match?.[1] ?? "");
+    if (Number.isInteger(value) && value > 0 && value < 50) parts.push(`${name}="${value}"`);
+  }
+  return parts.join(" ");
 }
 
 async function portalJson(path: string): Promise<unknown> {
