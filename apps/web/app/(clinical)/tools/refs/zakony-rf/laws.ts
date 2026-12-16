@@ -1,4 +1,8 @@
-/** Справочник «Законы РФ»: одна папка, без текста закона. Ссылка — карточка на pravo.gov.ru. */
+/**
+ * Справочник «Законы РФ»: одна папка.
+ * portalDocId — номер документа на официальном портале. Текст закона здесь не хранится:
+ * страница запрашивает его у портала в момент открытия.
+ */
 
 export const ZAKONY_RF_SOURCE = "pravo.gov.ru" as const;
 
@@ -25,6 +29,8 @@ export type RfLaw = {
   category: ZakonCategoryId;
   alsoIn?: readonly ZakonCategoryId[];
   sourceUrl: string;
+  /** Document id on the official legal portal. Not the statute text. */
+  portalDocId: number;
 };
 
 function pravoCard(nd: string): string {
@@ -41,6 +47,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     category: "healthcare",
     alsoIn: ["rights"],
     sourceUrl: pravoCard("102152259"),
+    portalDocId: 141553,
   },
   {
     id: "326-fz",
@@ -50,6 +57,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Обязательное медицинское страхование и программа медицинской помощи.",
     category: "healthcare",
     sourceUrl: pravoCard("102143352"),
+    portalDocId: 132746,
   },
   {
     id: "157-fz",
@@ -59,6 +67,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Иммунопрофилактика инфекционных болезней.",
     category: "healthcare",
     sourceUrl: pravoCard("102055517"),
+    portalDocId: 45504,
   },
   {
     id: "125-fz",
@@ -68,6 +77,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Донорство крови и её компонентов.",
     category: "healthcare",
     sourceUrl: pravoCard("102158304"),
+    portalDocId: 147507,
   },
   {
     id: "99-fz",
@@ -77,6 +87,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Лицензирование отдельных видов деятельности, включая медицинскую.",
     category: "licensing",
     sourceUrl: pravoCard("102147413"),
+    portalDocId: 136815,
   },
   {
     id: "61-fz",
@@ -86,6 +97,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Обращение лекарственных средств.",
     category: "medicines",
     sourceUrl: pravoCard("102137440"),
+    portalDocId: 126866,
   },
   {
     id: "3-fz",
@@ -95,6 +107,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Оборот наркотических средств и психотропных веществ.",
     category: "medicines",
     sourceUrl: pravoCard("102050997"),
+    portalDocId: 40978,
   },
   {
     id: "52-fz",
@@ -104,6 +117,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Санитарно-эпидемиологическое благополучие населения.",
     category: "sanitary",
     sourceUrl: pravoCard("102058898"),
+    portalDocId: 48888,
   },
   {
     id: "15-fz",
@@ -114,6 +128,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Охрана здоровья от табачного дыма и последствий потребления табака.",
     category: "sanitary",
     sourceUrl: pravoCard("102163430"),
+    portalDocId: 152650,
   },
   {
     id: "152-fz",
@@ -123,6 +138,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Обработка и защита персональных данных.",
     category: "digital",
     sourceUrl: pravoCard("102108261"),
+    portalDocId: 97650,
   },
   {
     id: "149-fz",
@@ -132,6 +148,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Информация, информационные технологии и защита информации.",
     category: "digital",
     sourceUrl: pravoCard("102108264"),
+    portalDocId: 97653,
   },
   {
     id: "63-fz",
@@ -141,6 +158,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Электронная подпись документов.",
     category: "digital",
     sourceUrl: pravoCard("102146610"),
+    portalDocId: 136049,
   },
   {
     id: "2300-1",
@@ -150,6 +168,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Защита прав потребителей.",
     category: "consumer",
     sourceUrl: pravoCard("102014512"),
+    portalDocId: 4450,
   },
   {
     id: "38-fz",
@@ -159,6 +178,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Реклама, в том числе медицинских услуг и лекарственных средств.",
     category: "other",
     sourceUrl: pravoCard("102105292"),
+    portalDocId: 94704,
   },
   {
     id: "273-fz",
@@ -168,6 +188,7 @@ export const RF_LAWS: readonly RfLaw[] = [
     summary: "Образование, в том числе профессиональное медицинское.",
     category: "other",
     sourceUrl: pravoCard("102162745"),
+    portalDocId: 151477,
   },
 ];
 

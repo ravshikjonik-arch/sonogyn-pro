@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
 
+import { OfficialLawText } from "./OfficialLawText";
 import {
   RF_LAWS,
   ZAKONY_RF_CATEGORIES,
@@ -58,8 +59,8 @@ export function ZakonyRfCatalog() {
           Законы РФ
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-[var(--clinical-foreground-muted)]">
-          Найдите закон по номеру или словам. Карточка откроется здесь. Официальный текст — на
-          pravo.gov.ru. Это справочник, не юридическое заключение. Текст закона на сайте не хранится.
+          Найдите закон по номеру или словам. Текст откроется на этой странице: его присылает
+          официальный портал, мы его не переписываем. Это справочник, не юридическое заключение.
         </p>
       </header>
 
@@ -183,13 +184,14 @@ function LawView({
       <p className="mt-2 text-xs text-[var(--clinical-foreground-muted)]">
         {zakonCategoryLabel(law.category)}
       </p>
+      <OfficialLawText lawId={law.id} />
       <a
         href={law.sourceUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--clinical-primary-deep)] underline underline-offset-2"
       >
-        Открыть официальный текст на pravo.gov.ru
+        Карточка закона на pravo.gov.ru
         <ExternalLink className="h-4 w-4" aria-hidden />
       </a>
     </section>

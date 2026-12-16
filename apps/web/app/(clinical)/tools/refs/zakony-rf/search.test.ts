@@ -8,10 +8,14 @@ describe("Законы РФ", () => {
     assert.equal(RF_LAWS.length, 15);
     const ids = new Set(RF_LAWS.map((law) => law.id));
     assert.equal(ids.size, 15);
+    const portalIds = new Set<number>();
     for (const law of RF_LAWS) {
       assert.match(law.sourceUrl, /^https:\/\/pravo\.gov\.ru\/proxy\/ips\/\?docbody=&nd=\d+$/);
       assert.equal(law.title.includes("действует"), false);
+      assert.equal(Number.isInteger(law.portalDocId) && law.portalDocId > 0, true);
+      portalIds.add(law.portalDocId);
     }
+    assert.equal(portalIds.size, 15);
   });
 
   it("ищет по номеру, не путая 15-ФЗ с 152-ФЗ и 157-ФЗ", () => {
