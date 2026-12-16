@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Section = { title: string; html: string };
+
+type ReadyText = {
+  kind: "ready";
+  publishDate: string;
+  portalStatus: string;
+  sections: Section[];
+};
+
+type LoadState = { kind: "loading" } | { kind: "error" } | ReadyText;
+
+function fold(value: string): string {
+  return value.toLowerCase().replaceAll("ё", "е");
+}
+
+function formatDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  return `${match[3]}.${match[2]}.${match[1]}`;
+}
+
+export function OfficialKrText({ guidelineId }: { guidelineId: string }) {
+  const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [needle, setNeedle] = useState("");
+  const [findNote, setFindNote] = useState("");
+  const [findTick, setFindTick] = useState(0);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ kind: "loading" });
+    setNeedle("");
+    setFindNote("");
+
+    fetch(`/api/guidelines/kr/${encodeURIComponent(guidelineId)}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("fail");
+        return response.json() as Promise<unknown>;
+      })
+      .then((payload) => {
+        if (!payload || typeof payload !== "object") throw new Error("fail");
+        const sections = (payload as { sections?: unknown }).sections;
+        if (!Array.isArray(sections) || sections.length === 0) throw new Error("fail");
+        const ready = sections.flatMap((item) => {
+          if (!item || typeof item !== "object") return [];
+          const title = (item as { title?: unknown }).title;
+          const html = (item as { html?: unknown }).html;
+          if (typeof title !== "string" || typeof html !== "string" || !html.trim()) return [];
+          return [{ title, html }];
+        });
+        if (ready.length === 0) throw new Error("fail");
+        const publishDate = (payload as { publishDate?: unknown }).publishDate;
+        const portalStatus = (payload as { portalStatus?: unknown }).portalStatus;
+        setState({
+          kind: "ready",
+          publishDate: typeof publishDate === "string" ? publishDate : "",
+          portalStatus: typeof portalStatus === "string" ? portalStatus : "",
+          sections: ready,
+        });
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setState({ kind: "error" });
+      });
+
+    return () => controller.abort();
+  }, [guidelineId]);
+
+  useEffect(() => {
+    if (findTick === 0 || state.kind !== "ready") return;
+    const root = bodyRef.current;
+    if (!root) return;
+    root.querySelectorAll("[data-kr-hit]").forEach((node) => node.removeAttribute("data-kr-hit"));
+    const query = fold(needle.trim());
+    if (!query) return;
+    const hit = [...root.querySelectorAll("p, li, td, th")].find((node) =>
+      fold(node.textContent ?? "").includes(query),
+    );
+    if (!hit) return;
+    hit.setAttribute("data-kr-hit", "1");
+    hit.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [findTick, needle, state]);
+
+  function findInText() {
+    const root = bodyRef.current;
+    if (!root) return;
+    const query = fold(needle.trim());
+    if (!query) {
+      setFindNote("");
+      return;
+    }
+    const hit = [...root.querySelectorAll("p, li, td, th")].find((node) =>
+      fold(node.textContent ?? "").includes(query),
+    );
+    if (!hit) {
+      setFindNote("В этом тексте такого фрагмента нет");
+      return;
+    }
+    setFindNote("Фрагмент показан в тексте");
+    setFindTick((value) => value + 1);
+  }
+
+  if (state.kind === "loading") {
+    return <p className="text-sm text-[var(--clinical-foreground-muted)]">Открываю текст рекомендации…</p>;
+  }
+
+  if (state.kind === "error") {
+    return (
+      <p className="text-sm text-[var(--clinical-foreground-muted)]">
+        Текст рубрикатора сейчас не открылся. Карточка на сайте рубрикатора остаётся по ссылке ниже.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-[var(--clinical-foreground-muted)]">
+        {state.publishDate ? `Дата на портале: ${formatDate(state.publishDate)}. ` : ""}
+        {state.portalStatus ? `Статус на портале: ${state.portalStatus}.` : ""}
+      </p>
+      <p className="text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">
+        Слова ниже прислал рубрикатор клинических рекомендаций Минздрава. SonoGyn их не составляет.
+        Справочно, не диагноз.
+      </p>
+      {state.sections.length > 1 ? (
+        <details className="rounded-xl border border-[var(--clinical-border)] bg-[var(--clinical-card)] px-3 py-2">
+          <summary className="cursor-pointer text-sm font-medium text-[var(--clinical-foreground)]">
+            Содержание
+          </summary>
+          <nav aria-label="Содержание рекомендации" className="mt-2 flex flex-wrap gap-2">
+            {state.sections.map((section, index) => (
+              <a
+                key={`${section.title}-${index}`}
+                href={`#kr-sec-${index}`}
+                className="rounded-full border border-[var(--clinical-border)] px-3 py-1 text-xs text-[var(--clinical-foreground)] hover:bg-[var(--clinical-muted)]"
+              >
+                {section.title}
+              </a>
+            ))}
+          </nav>
+        </details>
+      ) : null}
+      <form
+        className="flex flex-col gap-2 sm:flex-row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          findInText();
+        }}
+      >
+        <label className="block min-w-0 flex-1 space-y-1">
+          <span className="text-xs font-medium text-slate-950 dark:text-white">Найти в тексте</span>
+          <input
+            value={needle}
+            onChange={(event) => setNeedle(event.target.value)}
+            placeholder="Слово из рекомендации"
+            className="w-full rounded-lg border border-[var(--clinical-border)] bg-white px-3 py-2 text-sm text-slate-950 dark:bg-slate-950 dark:text-white"
+          />
+        </label>
+        <button
+          type="submit"
+          className="self-end rounded-lg border border-[var(--clinical-border)] px-3 py-2 text-sm font-medium text-slate-950 dark:text-white"
+        >
+          Показать
+        </button>
+      </form>
+      {findNote ? <p className="text-xs text-[var(--clinical-foreground-muted)]">{findNote}</p> : null}
+      <div
+        ref={bodyRef}
+        className="max-h-[70vh] overflow-y-auto rounded-xl border border-[var(--clinical-border)] bg-white p-4 text-sm leading-relaxed text-slate-950 dark:bg-slate-950 dark:text-slate-100 [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:text-sm [&_h3]:font-semibold [&_img]:my-3 [&_img]:max-w-full [&_li]:my-1 [&_p]:my-2 [&_table]:my-3 [&_table]:w-full [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_[data-kr-hit]]:bg-amber-100 dark:[&_[data-kr-hit]]:bg-amber-900/40"
+      >
+        {state.sections.map((section, index) => (
+          <section key={`${section.title}-${index}`} id={`kr-sec-${index}`} className="scroll-mt-24">
+            <h2>{section.title}</h2>
+            <div dangerouslySetInnerHTML={{ __html: section.html }} />
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
