@@ -24,7 +24,8 @@ export const SHELF_ORDER: GuidelineShelf[] = [
 export const SHELF_DESCRIPTIONS: Record<GuidelineShelf, string> = {
   kr_mz_rf:
     "Федеральные КР Минздрава РФ (полный рубрикатор) — метаданные и ссылки на cr.minzdrav.gov.ru",
-  orders_dzm: "Московские приказы Департамента здравоохранения: маршруты, скрининги, стандарты УЗИ",
+  orders_dzm:
+    "Приказы ДЗМ со страниц mos.ru. Пометка «на проверке» не означает, что документ действует.",
   orders_mz_rf: "Приказные документы Минздрава РФ (не КР): порядки оказания помощи, стандарты",
   protocols_org: "Резерв для локальных протоколов клиник (каталог пуст, не отображается в виджете)",
   international: "ISUOG, RCOG Green-top, ESHRE, FIGO и др. — дополнение к российским документам",

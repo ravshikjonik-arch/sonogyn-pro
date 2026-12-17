@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
 import { platformLinksForGuideline } from "@repo/clinical-tools";
 import { rubricatorIdFromOfficialUrl } from "@/lib/guidelines/official-kr";
+import { OfficialDzmText } from "@/components/guidelines/OfficialDzmText";
 import { OfficialKrText } from "@/components/guidelines/OfficialKrText";
+import { mosDocumentIdFromOfficialUrl } from "@/lib/guidelines/official-dzm";
 import {
   CLINICAL_GUIDELINES,
   DOCUMENT_KIND_LABELS,
@@ -192,6 +194,7 @@ export function ClinicalGuidelineDetailView({ guidelineId }: { guidelineId: stri
   const g = CLINICAL_GUIDELINES.find((x) => x.id === guidelineId);
   const platformLinks = g ? platformLinksForGuideline(g) : [];
   const rubricatorId = rubricatorIdFromOfficialUrl(g?.officialUrl);
+  const mosId = g?.shelf === "orders_dzm" ? mosDocumentIdFromOfficialUrl(g.officialUrl) : null;
 
   if (!g) {
     return (
@@ -231,6 +234,7 @@ export function ClinicalGuidelineDetailView({ guidelineId }: { guidelineId: stri
       </div>
 
       {rubricatorId ? <OfficialKrText guidelineId={g.id} rubricatorId={rubricatorId} /> : null}
+      {mosId ? <OfficialDzmText guidelineId={g.id} /> : null}
 
       {g.sections?.map((sec) => (
         <Card key={sec.title}>
@@ -300,7 +304,9 @@ export function ClinicalGuidelineDetailView({ guidelineId }: { guidelineId: stri
       <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
         {rubricatorId
           ? "Справочно, не диагноз. Тактика — по очному осмотру."
-          : GUIDELINES_DISCLAIMER}
+          : mosId
+            ? "Справочно, не юридическое заключение. Статус «на проверке» не означает, что документ действует."
+            : GUIDELINES_DISCLAIMER}
       </p>
     </article>
   );
