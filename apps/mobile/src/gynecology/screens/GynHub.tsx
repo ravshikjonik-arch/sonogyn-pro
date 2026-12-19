@@ -1,6 +1,9 @@
 import { Pressable, Text, View } from "react-native";
 import type { PageType } from "../../navigationTypes";
 import { PREGNANCY_CALC_VERSION } from "../pregnancyCalc";
+import { TUBE_TEACHING_GALLERY } from "@repo/clinical-reference";
+
+import { TeachingCardGallery } from "../../components/clinical/TeachingCardGallery";
 import { gynRouterStyles as s } from "../gynRouterStyles";
 
 export function GynHub({ setPage }: { setPage: (p: PageType) => void }) {
@@ -40,6 +43,11 @@ export function GynHub({ setPage }: { setPage: (p: PageType) => void }) {
     <View style={s.card}>
       <Text style={s.title}>Калькуляторы и помощники для акушера-гинеколога</Text>
       <Text style={s.meta}>{PREGNANCY_CALC_VERSION}</Text>
+      <TeachingCardGallery
+        title="Маточные трубы"
+        intro="Учебные карточки гидросальпинкса и пиосальпинкса. Это трубы, не яичник, и не категория O-RADS. Не является диагнозом. Интерпретацию выполняет лечащий специалист."
+        cards={TUBE_TEACHING_GALLERY}
+      />
       <View style={s.assistantGrid}>
         <Pressable style={[s.assistantWidget, { backgroundColor: "#1e3a5f" }]} onPress={() => setPage("gyn_quick_access")}>
           <Text style={s.assistantKicker}>Быстрый доступ</Text>

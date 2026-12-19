@@ -28,6 +28,8 @@ export {
   type OradsNosologySubtype,
 } from "./nosologyAtlas";
 export { getOradsResultExamples } from "./resultExamples";
+export { getOradsResultTeachingCard, type OradsResultTeachingCard } from "./resultTeachingCard";
+export { ORADS_TEACHING_GALLERY, type OradsTeachingGalleryCard } from "./teachingGallery";
 export {
   getOradsReferatCaseGroups,
   getReferatCasesForWizardNode,

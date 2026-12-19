@@ -11,6 +11,7 @@ import { OradsAssistPanel } from "@/components/calculators/orads/wizard/OradsAss
 import { OradsAcrResultBadge } from "@/components/calculators/orads/wizard/OradsAcrResultBadge";
 import { OradsReferatExampleGallery } from "@/components/calculators/orads/OradsReferatExampleGallery";
 import { OradsResultExamples } from "@/components/calculators/orads/wizard/OradsResultExamples";
+import { OradsResultTeachingCard } from "@/components/calculators/orads/wizard/OradsResultTeachingCard";
 import { LexiconTermHint } from "@/components/clinical/LexiconTermHint";
 import { OradsWizardOptionButton } from "@/components/calculators/orads/wizard/OradsWizardOptionButton";
 import { OradsWizardResultTabs } from "@/components/calculators/orads/wizard/OradsWizardResultTabs";
@@ -175,6 +176,12 @@ export function OradsAcrWizardExperience({
               ) : null}
               <p className="font-medium text-[var(--clinical-foreground)]">{locale.t(view.result.managementKey)}</p>
             </div>
+            <OradsResultTeachingCard
+              path={nav.state.path}
+              result={view.result}
+              rationale={view.result.rationaleKey ? locale.t(view.result.rationaleKey) : ""}
+              management={locale.t(view.result.managementKey)}
+            />
             <OradsResultExamples path={nav.state.path} result={view.result} />
             <Button type="button" className="w-full rounded-full py-6 text-base" onClick={nav.restart}>
               Новое образование

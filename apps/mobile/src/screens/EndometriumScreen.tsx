@@ -14,6 +14,7 @@ import {
 import { exportReportPdf } from "../reporting/exportReportPdf";
 import type { RootStackParamList } from "../navigation/paramLists";
 import { CalculatorSourcesPanel } from "../components/clinical/CalculatorSourcesPanel";
+import { EndometriumTeachingGallery } from "../gynecology/endometrium/EndometriumTeachingGallery";
 
 type Props = NativeStackScreenProps<RootStackParamList, "EndometriumCalc">;
 
@@ -54,6 +55,7 @@ export default function EndometriumScreen({ navigation }: Props) {
         <View style={{ width: 28 }} />
       </View>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <EndometriumTeachingGallery />
         <Text style={styles.label}>M-эхо, мм</Text>
         <TextInput
           style={styles.input}
