@@ -5,7 +5,7 @@
     "scheme": "com.yakrav7700.usriskcalc",
     "version": "1.0.4",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
@@ -24,7 +24,7 @@
       "versionCode": 13,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#07041a"
+        "backgroundColor": "#0c0b06"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -55,7 +55,7 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#07041a"
+          "backgroundColor": "#0c0b06"
         }
       ],
       [
@@ -76,7 +76,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/icon.png",
+          "icon": "./assets/app-icon.png",
           "color": "#005CB9"
         }
       ]

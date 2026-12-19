@@ -8,7 +8,7 @@ export function WelcomeScreen({ onStart }: Props) {
     <div className="fixed inset-0 z-50 flex flex-col bg-[#101116] text-white">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/sonogyn-avatar.png?v=gold"
+        src="/brand/sonogyn-avatar.png?v=gold-mark"
         alt="SonoGyn Pro. Интеллектуальная платформа для врачей."
         className="min-h-0 w-full flex-1 object-contain object-center"
       />
