@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { OradsAcrWizardExperience } from "@/components/calculators/orads/wizard/OradsAcrWizardExperience";
+import { OradsOvaryTeachingGallery } from "@/components/calculators/orads/OradsOvaryTeachingGallery";
 import { OradsCategoryAtlas } from "@/components/calculators/orads/OradsCategoryAtlas";
 import { OradsCategoryGrid } from "@/components/calculators/orads/grids/OradsCategoryGrid";
 import { OradsReferatExampleGallery } from "@/components/calculators/orads/OradsReferatExampleGallery";
@@ -38,6 +39,8 @@ export function OradsProFlow() {
           <Link href="/tools/calc">← Калькуляторы</Link>
         </Button>
       </div>
+
+      <OradsOvaryTeachingGallery />
 
       <OradsAcrWizardExperience
         onOpenTables={() => setPanel("tables")}

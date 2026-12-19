@@ -74,6 +74,8 @@ export {
   getOradsNosologyPracticeImages,
   getOradsNosologyPreviewImage,
   getOradsResultExamples,
+  getOradsResultTeachingCard,
+  ORADS_TEACHING_GALLERY,
   getOradsReferatCaseGroups,
   getReferatCasesForWizardNode,
   ORADS_REFERAT_SECTION_LABELS_RU,
@@ -102,6 +104,8 @@ export type {
   OradsNosologyAtlasEntry,
   OradsNosologySubtype,
   OradsPhotoCategoryId,
+  OradsResultTeachingCard,
+  OradsTeachingGalleryCard,
 } from "../education";
 export type {
   OradsReferatCase,

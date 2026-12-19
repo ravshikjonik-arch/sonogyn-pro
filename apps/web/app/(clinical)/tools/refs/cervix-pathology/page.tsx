@@ -4,6 +4,7 @@ import { buildPublicMetadata } from "@/lib/seo/build-public-metadata";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import { CervixTeachingGallery } from "@/components/cervix/CervixTeachingGallery";
 import { CervixPathologyLibraryClient } from "@/components/education/CervixPathologyLibraryClient";
 import { CervixAtlasCard } from "@/components/education/CervixAtlasCard";
 import { CERVIX_PATHOLOGY_QUIZ_LINKS } from "@/lib/education/cervix-pathology-quiz";
@@ -59,6 +60,8 @@ export default function CervixPathologyPage() {
             </div>
           </div>
         </header>
+
+        <CervixTeachingGallery />
 
         {CERVIX_ATLAS.length > 0 && (
           <div className="space-y-3">

@@ -19,6 +19,7 @@ import OradsAssistPanel from "./OradsAssistPanel";
 import OradsOptionCard from "./OradsOptionCard";
 import { mapOradsWizardToAdnexInput } from "../iota/mapOradsWizardToAdnexInput";
 import OradsResultExamples from "./OradsResultExamples";
+import OradsResultTeachingCard from "./OradsResultTeachingCard";
 import OradsWizardIotaPanel from "./OradsWizardIotaPanel";
 import OradsWizardProgress from "./OradsWizardProgress";
 import OradsWizardResultPanel from "./OradsWizardResultPanel";
@@ -178,6 +179,12 @@ export default function OradsWizardScreen({ navigation, route }: Props) {
                         onBuildReport={openStructuredReport}
                         onOpenGuide={() => navigation.navigate("ORADSGuide", { sectionId: "categories" })}
                         onAskAscites={nav.startAscitesModifier}
+                      />
+                      <OradsResultTeachingCard
+                        path={nav.state.path}
+                        result={view.result}
+                        rationale={view.result.rationaleKey ? locale.t(view.result.rationaleKey) : ""}
+                        management={locale.t(view.result.managementKey)}
                       />
                       <OradsResultExamples path={nav.state.path} result={view.result} />
                     </>

@@ -25,6 +25,7 @@ import {
   ENDOMETRIUM_ATLAS,
 } from "@repo/clinical-reference";
 import { EndometriumAtlasCard } from "@/components/calculators/endometrium/EndometriumAtlasCard";
+import { EndometriumTeachingGallery } from "@/components/calculators/endometrium/EndometriumTeachingGallery";
 import { plainTextToDocumentSpec } from "@/lib/reporting/document-spec-builders";
 import { cn } from "@/lib/utils/cn";
 
@@ -116,6 +117,8 @@ export function EndometriumCalculator() {
         </p>
         <p className="text-xs text-[var(--clinical-foreground-muted)]">{ENDOMETRIUM_SOURCE}</p>
       </header>
+
+      <EndometriumTeachingGallery />
 
       {ENDOMETRIUM_ATLAS.length > 0 && (
         <div className="mx-auto max-w-3xl space-y-3">

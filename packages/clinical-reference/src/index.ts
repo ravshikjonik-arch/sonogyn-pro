@@ -2,7 +2,10 @@ export * from "./types";
 export * from "./topics";
 export * from "./fieldMap";
 export * from "./endometrium-atlas";
+export * from "./uterus-teaching-gallery";
 export * from "./figo-teaching-gallery";
+export * from "./cervix-teaching-gallery";
+export * from "./tube-teaching-gallery";
 
 import { PROTOCOL_FIELD_TO_TOPIC } from "./fieldMap";
 import { CLINICAL_REFERENCE } from "./topics";
