@@ -84,7 +84,7 @@ export default function NosologyHomeScreen({ navigation }: Props) {
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
-          <Image source={require("../../assets/icon.png")} style={styles.mark} accessibilityLabel="SonoGyn Pro" />
+          <Image source={require("../../assets/app-icon.png")} style={styles.mark} accessibilityLabel="SonoGyn Pro" />
           <View style={styles.headerText}>
             <Text style={styles.title}>SonoGyn Pro</Text>
             <Text style={styles.subtitle}>Разделы по нозологиям. Решение остаётся за врачом.</Text>

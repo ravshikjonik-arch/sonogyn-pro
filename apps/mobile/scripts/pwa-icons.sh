@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ICON="$ROOT/assets/icon.png"
+ICON="$ROOT/assets/app-icon.png"
 OUT="$ROOT/public"
 mkdir -p "$OUT"
 if [[ ! -f "$ICON" ]]; then

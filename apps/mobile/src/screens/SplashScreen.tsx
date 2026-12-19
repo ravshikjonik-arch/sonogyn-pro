@@ -7,8 +7,8 @@ import type { RootStackParamList } from "../navigation/paramLists";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Splash">;
 
-const NAVY = "#07041a";
-const POSTER = require("../../assets/icon.png");
+const NAVY = "#0c0b06";
+const POSTER = require("../../assets/app-icon.png");
 
 export function SplashLoadingView() {
   return (

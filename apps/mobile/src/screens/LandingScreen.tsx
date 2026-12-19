@@ -102,7 +102,7 @@ export default function LandingScreen({ navigation }: Props) {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={styles.nav}>
           <View style={styles.brandRow}>
-            <Image source={require("../../assets/icon.png")} style={styles.brandMark} accessibilityLabel="SonoGyn Pro" />
+            <Image source={require("../../assets/app-icon.png")} style={styles.brandMark} accessibilityLabel="SonoGyn Pro" />
             <Text style={styles.logo}>{PRODUCT_NAME}</Text>
           </View>
           <View style={styles.navLinks}>
