@@ -24,13 +24,19 @@ export const DEFAULT_PRO_PRICE_RUB = 990;
 export const PAYMENT_PROVIDER_PUBLIC_NAME_RU = "ЮKassa";
 
 export const OPEN_ACCESS_DEMO_OFFER_RU =
-  "Кабинет доступен без регистрации в демо-режиме: калькуляторы, справочники и открытые материалы.";
+  "Сайтом и калькуляторами можно пользоваться без регистрации. Справочники и открытые материалы тоже открыты.";
+
+export const GUEST_SITE_ACCESS_RU =
+  "Сайтом и калькуляторами можно пользоваться без регистрации. Читать чат можно без входа. Писать коллегам — только после входа в уже существующий аккаунт. Новая регистрация пока приостановлена.";
+
+export const GUEST_CABINET_BANNER_RU = `${GUEST_SITE_ACCESS_RU} Не вводите ПДн пациентов.`;
 
 export const OPEN_ACCESS_DEMO_DETAIL_RU =
-  "ИИ-разбор, чат коллег и облачное сохранение — после входа. " + OPEN_ACCESS_DEMO_OFFER_RU;
+  "Читать чат можно без входа. Писать коллегам, ИИ-разбор и облачное сохранение — после входа в уже существующий аккаунт. " +
+  OPEN_ACCESS_DEMO_OFFER_RU;
 
 export const OPEN_ACCESS_DEMO_FOOTNOTE_RU =
-  "Не вводите персональные и медицинские данные пациентов. Личный профиль и PRO — после регистрации.";
+  "Не вводите персональные и медицинские данные пациентов. Личный профиль и PRO — после входа. Новая регистрация пока приостановлена.";
 
 export const MOBILE_ANDROID_STATUS_RU = "Android — скоро в RuStore";
 export const MOBILE_IOS_STATUS_RU = "iOS — в разработке";

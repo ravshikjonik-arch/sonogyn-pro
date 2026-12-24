@@ -26,6 +26,7 @@ import { uploadChatMedia } from "@/lib/chat/upload-chat-media";
 import { isRealtimePollingFallbackEnabledClient } from "@/lib/feature-flags/integration-rollout";
 import { parseDoctorChatRealtimeRow } from "@/lib/messenger/realtime/parse-message-row";
 import { requireOnlineForNetworkAction } from "@/lib/network/require-online-action";
+import { GUEST_SITE_ACCESS_RU } from "@/lib/config/platform";
 
 type RawMessage = {
   id: string;
@@ -549,7 +550,7 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
           <p className="text-sm text-[var(--clinical-foreground-muted)]">{loadError}</p>
         ) : messages.length === 0 ? (
           <p className="text-sm text-[var(--clinical-foreground-muted)]">
-            Сообщений пока нет. Читать можно без входа, писать — после входа.
+            Сообщений пока нет. {GUEST_SITE_ACCESS_RU}
           </p>
         ) : (
           messages.map((msg) => {
@@ -637,7 +638,7 @@ export function DoctorChannelChat({ channelId, channelTitle, channelDescription 
       ) : null}
       {!loadState && !userId ? (
         <div className="border-t border-[var(--clinical-border)] p-4 text-sm text-[var(--clinical-foreground-muted)]">
-          Читать можно без входа.{" "}
+          {GUEST_SITE_ACCESS_RU}{" "}
           <Link href="/login?redirectedFrom=%2Fcases%3Ftab%3Dchat" className="font-semibold text-[var(--clinical-primary-deep)]">
             Войдите
           </Link>

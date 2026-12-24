@@ -27,7 +27,10 @@ export async function POST(request: Request) {
 
   if (guest || isSharedChatEmail(email)) {
     return NextResponse.json(
-      { error: "Чтобы отправить файл, войдите под своим аккаунтом. Читать чат можно без входа." },
+      {
+        error:
+          "Сайтом можно пользоваться без регистрации. Чтобы отправить файл, войдите в уже существующий аккаунт. Читать чат можно без входа.",
+      },
       { status: 401 },
     );
   }

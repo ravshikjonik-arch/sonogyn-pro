@@ -22,6 +22,7 @@ import {
 } from "@/lib/auth/client-auth-api";
 import { isAuthEmailOnlyClient } from "@/lib/auth/auth-methods-public";
 import { isFullOpenAccessEnabledClient } from "@/lib/auth/guest-demo-account";
+import { GUEST_SITE_ACCESS_RU } from "@/lib/config/platform";
 import { normalizePhone } from "@/lib/auth/oauth-providers";
 import {
   AUTH_PASSWORD_MIN_LENGTH,
@@ -603,7 +604,7 @@ export function LoginAuthWizard({ nextPath }: Props) {
             {" · "}
           </>
         ) : null}
-        Новая регистрация приостановлена.{" "}
+        {GUEST_SITE_ACCESS_RU}{" "}
         <Link href="/register" className="font-bold text-[var(--clinical-primary-deep)] hover:underline">
           Почему
         </Link>

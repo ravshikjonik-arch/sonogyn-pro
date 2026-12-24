@@ -12,9 +12,8 @@ import {
 
 import {
   formatProPriceLabelRub,
+  GUEST_SITE_ACCESS_RU,
   MOBILE_STORE_LINE_RU,
-  OPEN_ACCESS_DEMO_FOOTNOTE_RU,
-  OPEN_ACCESS_DEMO_OFFER_RU,
   PAYMENT_PROVIDER_PUBLIC_NAME_RU,
   proSubscriptionPeriodLabelRu,
 } from "@/lib/config/platform";
@@ -70,7 +69,7 @@ export const LANDING_HOW_IT_WORKS: LandingStep[] = [
   {
     step: "1",
     title: "Калькуляторы",
-    body: "Новая регистрация приостановлена, пока база аккаунтов вне России. Калькуляторы и справочники открыты без нового аккаунта. Уже созданный аккаунт входит через «Войти».",
+    body: "Сайтом и калькуляторами можно пользоваться без регистрации. Читать чат можно без входа. Писать коллегам — только после входа. Новая регистрация приостановлена. Уже созданный аккаунт входит через «Войти».",
   },
   {
     step: "2",
@@ -99,7 +98,7 @@ export const LANDING_FAQ: LandingFaqItem[] = [
   },
   {
     question: "Что доступно без регистрации?",
-    answer: `${OPEN_ACCESS_DEMO_OFFER_RU} ${OPEN_ACCESS_DEMO_FOOTNOTE_RU}`,
+    answer: `${GUEST_SITE_ACCESS_RU} Не вводите персональные и медицинские данные пациентов.`,
   },
   {
     question: "Как оформить PRO?",

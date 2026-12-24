@@ -56,7 +56,7 @@ import {
   type DoctorCabinetLabel,
 } from "@/lib/auth/doctor-display";
 import { isFullOpenAccessEnabledClient } from "@/lib/auth/guest-demo-account";
-import { SUPPORT_EMAIL } from "@/lib/config/platform";
+import { GUEST_CABINET_BANNER_RU, SUPPORT_EMAIL } from "@/lib/config/platform";
 import { clinicalSidebarItemActive } from "@/lib/nav/clinical-sidebar-active";
 
 const navGroups: { title: string; items: { href: string; label: string; icon: typeof MessageCircle }[] }[] = [
@@ -422,8 +422,7 @@ export function ClinicalShell({
         </header>
         {showOpenAccessBanner ? (
           <div className="min-w-0 max-w-full break-words border-b border-emerald-200/70 bg-emerald-50/90 px-4 py-2 text-center text-xs text-emerald-950 [overflow-wrap:anywhere] dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-100">
-            Можно смотреть калькуляторы, ИИ и чат без входа. Чтобы сохранить свои кейсы — нажмите
-            «Войти». Не вводите ПДн пациентов.
+            {GUEST_CABINET_BANNER_RU}
           </div>
         ) : null}
         <main

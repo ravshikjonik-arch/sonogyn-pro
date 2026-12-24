@@ -390,7 +390,7 @@ function LegacyLoginForm() {
               : isPilotTelegramPrimary()
                 ? PILOT_AUTH_SUBTITLE
                 : RU_IDP_SUBTITLE
-            : "Калькуляторы и чтение чата открыты без входа. Писать коллегам, профиль и PRO — после входа."
+            : "Сайтом можно пользоваться без регистрации. Читать чат можно без входа. Писать коллегам — только после входа. Новая регистрация пока приостановлена."
       }
       defaultTab={defaultTab}
       onTabChange={onTabChange}
@@ -417,7 +417,8 @@ function LegacyLoginForm() {
           <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-sm text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">
             <p className="font-semibold">Кабинет открыт без входа</p>
             <p className="text-xs">
-              Калькуляторы и справочники — сразу. ИИ-разбор и чат врачей — после входа по email.
+              Сайтом и калькуляторами можно пользоваться без регистрации. Читать чат можно без входа.
+              Писать коллегам — только после входа. Новая регистрация пока приостановлена.
             </p>
             <Button asChild className="w-full">
               <Link href="/home">Перейти в кабинет</Link>

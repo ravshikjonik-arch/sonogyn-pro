@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 
 import { RecentCalculationsPanel } from "@/components/clinical/RecentCalculationsPanel";
+import { GUEST_SITE_ACCESS_RU } from "@/lib/config/platform";
 
 type Row = {
   title: string;
@@ -123,6 +124,7 @@ export function NosologyHome() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--clinical-foreground)]">SonoGyn Pro</h1>
           <p className="text-sm text-[var(--clinical-foreground-muted)]">Разделы по нозологиям. Решение остаётся за врачом.</p>
+          <p className="mt-2 text-xs leading-relaxed text-[var(--clinical-foreground-muted)]">{GUEST_SITE_ACCESS_RU}</p>
         </div>
       </header>
       {groups.map((group) => (
