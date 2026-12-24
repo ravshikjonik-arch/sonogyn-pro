@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { calc2 } from "@/components/calculators/shared/calc2-ui";
+
 type GdmRow = { name: string; value: number | null; threshold: string; verdict: string };
 type GdmResult = {
   verdict: "gdm" | "overt_dm" | "normal" | "incomplete";
@@ -51,37 +53,37 @@ export default function GdmPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6 text-slate-100">
+    <main className={calc2.main}>
       <h1 className="text-2xl font-semibold">ГСД: ОГТТ 75 г</h1>
-      <p className="mt-1 text-sm text-slate-400">
+      <p className={calc2.lead}>
         Критерии IADPSG / КР МЗ РФ: натощак ≥5.1, 1 ч ≥10.0, 2 ч ≥8.5 ммоль/л (достаточно одного). Натощак ≥7.0 — впервые выявленный СД.
       </p>
 
-      <div className="mt-6 grid grid-cols-4 gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <label className="text-sm">
-          Натощак
-          <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" value={fasting} onChange={(e) => setFasting(e.target.value)} />
+          Натощак, ммоль/л
+          <input className={calc2.field} inputMode="decimal" value={fasting} onChange={(e) => setFasting(e.target.value)} />
         </label>
         <label className="text-sm">
-          Через 1 ч
-          <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" placeholder="опц." value={h1} onChange={(e) => setH1(e.target.value)} />
+          Через 1 ч, ммоль/л
+          <input className={calc2.field} inputMode="decimal" placeholder="опц." value={h1} onChange={(e) => setH1(e.target.value)} />
         </label>
         <label className="text-sm">
-          Через 2 ч
-          <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" value={h2} onChange={(e) => setH2(e.target.value)} />
+          Через 2 ч, ммоль/л
+          <input className={calc2.field} inputMode="decimal" value={h2} onChange={(e) => setH2(e.target.value)} />
         </label>
         <label className="text-sm">
           Срок, нед
-          <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="numeric" placeholder="опц." value={week} onChange={(e) => setWeek(e.target.value)} />
+          <input className={calc2.field} inputMode="numeric" placeholder="опц." value={week} onChange={(e) => setWeek(e.target.value)} />
         </label>
       </div>
 
-      <button className="mt-4 rounded bg-sky-600 px-4 py-2 font-medium disabled:opacity-50" disabled={busy} onClick={calc}>
+      <button className={calc2.button} disabled={busy} onClick={calc}>
         {busy ? "Считаю…" : "Интерпретировать"}
       </button>
 
       {r && (
-        <section className="mt-6 rounded-lg border border-slate-700 bg-slate-900 p-4">
+        <section className={`mt-6 ${calc2.panel}`} aria-live="polite">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-medium">{r.verdictLabel}</h2>
             <span className={`rounded px-2 py-0.5 text-xs font-semibold text-white ${BADGE[r.verdict]}`}>
@@ -91,7 +93,7 @@ export default function GdmPage() {
 
           <table className="mt-3 w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-slate-500">
+              <tr className={`text-left text-xs ${calc2.muted}`}>
                 <th className="py-1">Точка</th>
                 <th>Значение</th>
                 <th>Порог</th>
@@ -100,24 +102,24 @@ export default function GdmPage() {
             </thead>
             <tbody>
               {r.rows.map((row, i) => (
-                <tr key={i} className="border-t border-slate-800">
+                <tr key={i} className={calc2.row}>
                   <td className="py-1">{row.name}</td>
                   <td>{row.value ?? "—"}</td>
-                  <td className="text-slate-500">{row.threshold}</td>
-                  <td className={row.verdict === "норма" ? "text-emerald-400" : row.verdict === "—" ? "text-slate-500" : "text-amber-400"}>{row.verdict}</td>
+                  <td className={calc2.muted}>{row.threshold}</td>
+                  <td className={row.verdict === "норма" ? calc2.ok : row.verdict === "—" ? calc2.muted : calc2.warn}>{row.verdict}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
-          <h3 className="mt-4 text-sm font-semibold text-sky-400">Действие</h3>
+          <h3 className={`mt-4 text-sm ${calc2.accent}`}>Действие</h3>
           <ul className="mt-1 list-disc pl-5 text-sm">
             {r.tactics.map((t, i) => <li key={i}>{t}</li>)}
           </ul>
-          {r.missing.length > 0 && <p className="mt-2 text-sm text-amber-300">Не хватает: {r.missing.join(", ")}.</p>}
+          {r.missing.length > 0 && <p className={`mt-2 text-sm ${calc2.warn}`}>Не хватает: {r.missing.join(", ")}.</p>}
 
-          <p className="mt-3 text-xs text-slate-500">{r.attribution}</p>
-          <p className="mt-1 text-xs text-slate-500">{r.disclaimer}</p>
+          <p className={`mt-3 text-xs ${calc2.muted}`}>{r.attribution}</p>
+          <p className={`mt-1 text-xs ${calc2.muted}`}>{r.disclaimer}</p>
         </section>
       )}
     </main>

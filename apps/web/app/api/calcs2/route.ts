@@ -57,7 +57,7 @@ const PPH_RISK_LABELS: Array<{ id: string; label: string }> = [
 export async function GET() {
   return NextResponse.json({
     tools: [
-      { id: "pul", title: "PUL: триаж беременности по β-hCG", href: "/tools/calc/ob/pul" },
+      { id: "pul", title: "PUL: триаж беременности по β-ХГЧ", href: "/tools/calc/ob/pul" },
       { id: "vte", title: "Риск ВТЭО беремен./послерод", href: "/tools/calc/ob/vte" },
       { id: "gdm", title: "ГСД: ОГТТ 75 г", href: "/tools/calc/ob/gdm" },
       { id: "pph", title: "ПРК: кровопотеря и протокол", href: "/tools/calc/ob/pph" },

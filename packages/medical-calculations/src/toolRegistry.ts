@@ -164,7 +164,7 @@ const TOOL_DEFS: ToolDefinition[] = [
       S("nasalBone", "enum", "носовая кость", true, undefined, ["present", "absent"]),
       S("ductusVenosusAWave", "enum", "a-волна венозного протока", true, undefined, ["normal", "reversed"]),
       S("tricuspidRegurgitation", "boolean", "трикуспидальная регургитация", true),
-      S("freeBetaHcgMom", "number", "свободный β-hCG, MoM", true),
+      S("freeBetaHcgMom", "number", "свободный β-ХГЧ, MoM", true),
       S("pappaMom", "number", "PAPP-A, MoM", true),
     ],
     run: (s) => {

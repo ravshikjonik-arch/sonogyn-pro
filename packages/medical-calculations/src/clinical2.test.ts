@@ -28,7 +28,7 @@ test("PUL: промежуточная динамика → насторожен�
   const r = evaluatePul({ hcg0: 100, hcg48: 100 });
   assert.equal(r.category, "ectopic_concern");
 });
-test("PUL: нет пары β-hCG → incomplete, список недостающего", () => {
+test("PUL: нет пары β-ХГЧ → incomplete, список недостающего", () => {
   const r = evaluatePul({ hcg0: 100, hcg48: 0 });
   assert.equal(r.category, "incomplete");
   assert.ok(r.missing.length > 0);

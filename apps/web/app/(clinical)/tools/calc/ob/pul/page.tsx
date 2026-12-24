@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { calc2 } from "@/components/calculators/shared/calc2-ui";
+
 type PulResult = {
   ratio: number | null;
   ratioLabel: string;
@@ -50,58 +52,58 @@ export default function PulPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6 text-slate-100">
-      <h1 className="text-2xl font-semibold">PUL: триаж беременности по β-hCG</h1>
-      <p className="mt-1 text-sm text-slate-400">
-        Плодное яйцо в матке не визуализируется → пара β-hCG (0 и 48 ч) + прогестерон (опционально).
+    <main className={calc2.main}>
+      <h1 className="text-2xl font-semibold">PUL: триаж беременности по β-ХГЧ</h1>
+      <p className={calc2.lead}>
+        Плодное яйцо в матке не визуализируется → пара β-ХГЧ (0 и 48 ч) + прогестерон (опционально).
       </p>
 
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="text-sm">
-          β-hCG 0 ч, МЕ/л
-          <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" value={hcg0} onChange={(e) => setHcg0(e.target.value)} />
+          β-ХГЧ 0 ч, МЕ/л
+          <input className={calc2.field} inputMode="decimal" value={hcg0} onChange={(e) => setHcg0(e.target.value)} />
         </label>
         <label className="text-sm">
-          β-hCG 48 ч, МЕ/л
-          <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" value={hcg48} onChange={(e) => setHcg48(e.target.value)} />
+          β-ХГЧ 48 ч, МЕ/л
+          <input className={calc2.field} inputMode="decimal" value={hcg48} onChange={(e) => setHcg48(e.target.value)} />
         </label>
         <label className="text-sm">
           Прогестерон, нг/мл
-          <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" placeholder="опц." value={prog} onChange={(e) => setProg(e.target.value)} />
+          <input className={calc2.field} inputMode="decimal" placeholder="опц." value={prog} onChange={(e) => setProg(e.target.value)} />
         </label>
       </div>
 
-      <button className="mt-4 rounded bg-sky-600 px-4 py-2 font-medium disabled:opacity-50" disabled={busy || !hcg0 || !hcg48} onClick={calc}>
+      <button className={calc2.button} disabled={busy || !hcg0 || !hcg48} onClick={calc}>
         {busy ? "Считаю…" : "Оценить динамику"}
       </button>
 
       {r && (
-        <section className="mt-6 rounded-lg border border-slate-700 bg-slate-900 p-4">
+        <section className={`mt-6 ${calc2.panel}`} aria-live="polite">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-medium">{r.headline}</h2>
             <span className={`rounded px-2 py-0.5 text-xs font-semibold text-white ${BADGE[r.category].cls}`}>
               {BADGE[r.category].label}
             </span>
           </div>
-          {r.ratioLabel !== "—" && <p className="mt-1 text-sm text-slate-400">Динамика: {r.ratioLabel}</p>}
+          {r.ratioLabel !== "—" && <p className={`mt-1 text-sm ${calc2.muted}`}>Динамика: {r.ratioLabel}</p>}
 
-          <h3 className="mt-4 text-sm font-semibold text-sky-400">Действие</h3>
+          <h3 className={`mt-4 text-sm ${calc2.accent}`}>Действие</h3>
           <ul className="mt-1 list-disc pl-5 text-sm">
             {r.actions.map((a, i) => <li key={i}>{a}</li>)}
           </ul>
 
           {r.flags.length > 0 && (
             <>
-              <h3 className="mt-4 text-sm font-semibold text-amber-400">Особые отметки</h3>
-              <ul className="mt-1 list-disc pl-5 text-sm text-amber-300">
+              <h3 className={`mt-4 text-sm font-semibold ${calc2.warn}`}>Особые отметки</h3>
+              <ul className={`mt-1 list-disc pl-5 text-sm ${calc2.warn}`}>
                 {r.flags.map((f, i) => <li key={i}>{f}</li>)}
               </ul>
             </>
           )}
 
-          <h3 className="mt-4 text-sm font-semibold text-slate-400">Обоснование</h3>
-          <p className="mt-1 text-xs text-slate-500">{r.attribution}</p>
-          <p className="mt-2 text-xs text-slate-500">{r.disclaimer}</p>
+          <h3 className={`mt-4 text-sm font-semibold ${calc2.muted}`}>Обоснование</h3>
+          <p className={`mt-1 text-xs ${calc2.muted}`}>{r.attribution}</p>
+          <p className={`mt-2 text-xs ${calc2.muted}`}>{r.disclaimer}</p>
         </section>
       )}
     </main>

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { calc2 } from "@/components/calculators/shared/calc2-ui";
+
 type FigoResult = {
   stage: string;
   descriptor: string;
@@ -110,13 +112,16 @@ export default function FigoPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6 text-slate-100">
+    <main className={calc2.main}>
       <h1 className="text-2xl font-semibold">FIGO-стадирование</h1>
-      <div className="mt-3 flex gap-2">
+      <p className={calc2.lead}>Справочная стадия по введённым признакам. Не диагноз — решение за врачом.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button
             key={t.id}
-            className={`rounded px-3 py-1.5 text-sm ${kind === t.id ? "bg-sky-600 font-medium" : "bg-slate-800 text-slate-300"}`}
+            type="button"
+            aria-pressed={kind === t.id}
+            className={kind === t.id ? calc2.tabOn : calc2.tabOff}
             onClick={() => switchKind(t.id)}
           >
             {t.label}
@@ -127,16 +132,16 @@ export default function FigoPage() {
       {kind === "cervix" && (
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="text-sm">Инвазия стромы, мм (IA)
-            <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" value={num.invasionMm ?? ""} onChange={(e) => setNum({ ...num, invasionMm: e.target.value })} />
+            <input className={calc2.field} inputMode="decimal" value={num.invasionMm ?? ""} onChange={(e) => setNum({ ...num, invasionMm: e.target.value })} />
           </label>
           <label className="text-sm">Наибольший размер, мм
-            <input className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" inputMode="decimal" value={num.tumorSizeMm ?? ""} onChange={(e) => setNum({ ...num, tumorSizeMm: e.target.value })} />
+            <input className={calc2.field} inputMode="decimal" value={num.tumorSizeMm ?? ""} onChange={(e) => setNum({ ...num, tumorSizeMm: e.target.value })} />
           </label>
         </div>
       )}
       {kind === "endometrium" && (
         <label className="mt-4 block text-sm">Инвазия миометрия
-          <select className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" value={sel.myometrialInvasion ?? "none"} onChange={(e) => setSel({ ...sel, myometrialInvasion: e.target.value })}>
+          <select className={calc2.field} value={sel.myometrialInvasion ?? "none"} onChange={(e) => setSel({ ...sel, myometrialInvasion: e.target.value })}>
             <option value="none">нет</option>
             <option value="lt50">&lt;50%</option>
             <option value="ge50">≥50%</option>
@@ -145,10 +150,10 @@ export default function FigoPage() {
       )}
 
       <fieldset className="mt-4">
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {BOOLS[kind].map((b) => (
-            <label key={b.key} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={Boolean(bools[b.key])} onChange={(e) => setBools({ ...bools, [b.key]: e.target.checked })} />
+            <label key={b.key} className="flex items-start gap-2 text-sm">
+              <input className="mt-1" type="checkbox" checked={Boolean(bools[b.key])} onChange={(e) => setBools({ ...bools, [b.key]: e.target.checked })} />
               <span>{b.label}</span>
             </label>
           ))}
@@ -159,30 +164,30 @@ export default function FigoPage() {
         {SELECTS[kind].map((s) => (
           <label key={s.key} className="text-sm">
             {s.label}
-            <select className="mt-1 w-full rounded bg-slate-800 px-2 py-1.5" value={sel[s.key] ?? ""} onChange={(e) => setSel({ ...sel, [s.key]: e.target.value })}>
+            <select className={calc2.field} value={sel[s.key] ?? ""} onChange={(e) => setSel({ ...sel, [s.key]: e.target.value })}>
               {s.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
         ))}
       </div>
 
-      <button className="mt-4 rounded bg-sky-600 px-4 py-2 font-medium disabled:opacity-50" disabled={busy} onClick={calc}>
-        {busy ? "…" : "Определить стадию"}
+      <button className={calc2.button} disabled={busy} onClick={calc}>
+        {busy ? "Считаю…" : "Определить стадию"}
       </button>
 
       {r && (
-        <section className="mt-6 rounded-lg border border-slate-700 bg-slate-900 p-4">
-          <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-sky-400">{r.stage}</span>
-            <span className="text-sm text-slate-300">{r.descriptor}</span>
+        <section className={`mt-6 ${calc2.panel}`} aria-live="polite">
+          <div className="flex flex-wrap items-baseline gap-3">
+            <span className={`text-3xl ${calc2.value}`}>{r.stage}</span>
+            <span className="text-sm">{r.descriptor}</span>
           </div>
           {r.notes.length > 0 && (
-            <ul className="mt-3 list-disc pl-5 text-sm text-amber-300">
+            <ul className={`mt-3 list-disc pl-5 text-sm ${calc2.warn}`}>
               {r.notes.map((n, i) => <li key={i}>{n}</li>)}
             </ul>
           )}
-          <p className="mt-3 text-xs text-slate-500">{r.attribution}</p>
-          <p className="mt-1 text-xs text-slate-500">{r.disclaimer}</p>
+          <p className={`mt-3 text-xs ${calc2.muted}`}>{r.attribution}</p>
+          <p className={`mt-1 text-xs ${calc2.muted}`}>{r.disclaimer}</p>
         </section>
       )}
     </main>

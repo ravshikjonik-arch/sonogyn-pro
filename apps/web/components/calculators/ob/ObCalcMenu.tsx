@@ -37,7 +37,7 @@ const SECTIONS: Section[] = [
     title: "Калькуляторы 2.0",
     hint: "Риски, стадии, лаборатория — изменение №11",
     rows: [
-      { href: "/tools/calc/ob/pul", title: "PUL: триаж беременности по β-hCG", icon: Radar, tone: "bg-rose-500" },
+      { href: "/tools/calc/ob/pul", title: "PUL: триаж беременности по β-ХГЧ", icon: Radar, tone: "bg-rose-500" },
       { href: "/tools/calc/ob/vte", title: "Риск ВТЭО беремен./послерод", icon: Activity, tone: "bg-red-500" },
       { href: "/tools/calc/ob/gdm", title: "ГСД: ОГТТ 75 г", icon: Droplet, tone: "bg-amber-500" },
       { href: "/tools/calc/ob/pph", title: "ПРК: кровопотеря и протокол", icon: Cross, tone: "bg-orange-500" },

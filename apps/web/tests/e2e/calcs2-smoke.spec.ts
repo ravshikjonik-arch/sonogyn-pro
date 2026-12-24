@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const CALC2_PAGES = [
-  { path: "/tools/calc/ob/pul", title: /PUL.*β-hCG/i },
+  { path: "/tools/calc/ob/pul", title: /PUL.*β-ХГЧ/i },
   { path: "/tools/calc/ob/vte", title: /Риск ВТЭО/i },
   { path: "/tools/calc/ob/gdm", title: /ГСД: ОГТТ/i },
   { path: "/tools/calc/ob/pph", title: /ПРК: кровопотеря/i },

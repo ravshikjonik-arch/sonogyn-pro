@@ -1,6 +1,6 @@
 /**
  * Триаж беременности неуточнённой локализации (PUL, pregnancy of unknown location).
- * Качественный контур по порогам динамики β-hCG и прогестерона — по мотивам
+ * Качественный контур по порогам динамики β-ХГЧ и прогестерона — по мотивам
  * NICE NG126 (Ectopic pregnancy and miscarriage) и моделей M4/M6
  * (Van Calster B, Kirk E и др., Ultrasound Obstet Gynecol); формулировки собственные.
  * Вероятностные модели M4/M6 не воспроизводятся — только пороговая интерпретация.
@@ -8,9 +8,9 @@
  */
 
 export type PulInput = {
-  /** β-hCG при первом заборе, МЕ/л */
+  /** β-ХГЧ при первом заборе, МЕ/л */
   hcg0: number;
-  /** β-hCG через 48 ч, МЕ/л */
+  /** β-ХГЧ через 48 ч, МЕ/л */
   hcg48: number;
   /** Прогестерон, нг/мл (опционально) */
   progesteroneNgMl?: number;
@@ -45,8 +45,8 @@ function isNum(v: number | undefined): v is number {
 
 export function evaluatePul(input: PulInput): PulResult {
   const missing: string[] = [];
-  if (!isNum(input.hcg0) || input.hcg0 <= 0) missing.push("β-hCG (0 ч), МЕ/л");
-  if (!isNum(input.hcg48) || input.hcg48 <= 0) missing.push("β-hCG (48 ч), МЕ/л");
+  if (!isNum(input.hcg0) || input.hcg0 <= 0) missing.push("β-ХГЧ (0 ч), МЕ/л");
+  if (!isNum(input.hcg48) || input.hcg48 <= 0) missing.push("β-ХГЧ (48 ч), МЕ/л");
   if (missing.length > 0) {
     return {
       ratio: null,
@@ -56,7 +56,7 @@ export function evaluatePul(input: PulInput): PulResult {
       actions: [
         "Не трактуйте отсутствие данных как отрицательный результат.",
         `Не хватает: ${missing.join(", ")}.`,
-        "До завершения пары β-hCG (0 и 48 ч) — наблюдение и повторные измерения по протоколу.",
+        "До завершения пары β-ХГЧ (0 и 48 ч) — наблюдение и повторные измерения по протоколу.",
       ],
       flags: [],
       missing,
@@ -75,12 +75,12 @@ export function evaluatePul(input: PulInput): PulResult {
     category = "likely_viable";
     headline = "Вероятна развивающаяся маточная беременность";
     actions.push("Контрольное ТВУЗИ для подтверждения маточной локализации.");
-    actions.push("β-hCG в динамике до визуализации плодного яйца.");
+    actions.push("β-ХГЧ в динамике до визуализации плодного яйца.");
   } else if (ratio < 0.5) {
     category = "likely_failing";
     headline = "Вероятен регрессирующий вариант беременности (локализация не установлена)";
-    actions.push("Повтор β-hCG и ТВУЗИ; исключить эктопическую беременность и неразвивающуюся маточную.");
-    actions.push("При снижении β-hCG — наблюдение до отрицательного уровня или ясной локализации.");
+    actions.push("Повтор β-ХГЧ и ТВУЗИ; исключить эктопическую беременность и неразвивающуюся маточную.");
+    actions.push("При снижении β-ХГЧ — наблюдение до отрицательного уровня или ясной локализации.");
   } else {
     category = "ectopic_concern";
     headline = "Высокая настороженность по эктопической беременности";
@@ -90,7 +90,7 @@ export function evaluatePul(input: PulInput): PulResult {
 
   if (input.hcg0 >= 2000 && category !== "likely_viable") {
     flags.push(
-      "β-hCG ≥2000 МЕ/л без визуализации плодного яйца в матке — сильный аргумент за эктопическую локализацию."
+      "β-ХГЧ ≥2000 МЕ/л без визуализации плодного яйца в матке — сильный аргумент за эктопическую локализацию."
     );
     actions.push("Экстренная оценка у гинеколога — дискриминационный уровень превышен.");
   }

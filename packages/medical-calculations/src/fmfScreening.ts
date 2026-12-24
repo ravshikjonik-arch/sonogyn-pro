@@ -44,7 +44,7 @@ export interface FmfScreeningInput {
   ductusVenosusAWave?: DuctusVenosusAWave;
   /** Трикуспидальная регургитация (Vmax > 60 см/с, ≥½ систолы). */
   tricuspidRegurgitation?: boolean;
-  /** Свободный β-hCG, MoM. */
+  /** Свободный β-ХГЧ, MoM. */
   freeBetaHcgMom?: number;
   /** PAPP-A, MoM. */
   pappaMom?: number;
@@ -143,11 +143,11 @@ function lrFhr(bpm?: number): [number, string] | null {
 
 function lrHcg(mom?: number): [number, string] | null {
   if (mom == null) return null;
-  if (mom >= 2.0) return [3, "бета-ХГЧ ≥2,0 MoM"];
-  if (mom >= 1.5) return [1.8, "бета-ХГЧ 1,5–2,0 MoM"];
-  if (mom >= 1.0) return [1, "бета-ХГЧ ~1,0 MoM"];
-  if (mom >= 0.5) return [0.7, "бета-ХГЧ 0,5–1,0 MoM"];
-  return [0.6, "бета-ХГЧ <0,5 MoM"];
+  if (mom >= 2.0) return [3, "β-ХГЧ ≥2,0 MoM"];
+  if (mom >= 1.5) return [1.8, "β-ХГЧ 1,5–2,0 MoM"];
+  if (mom >= 1.0) return [1, "β-ХГЧ ~1,0 MoM"];
+  if (mom >= 0.5) return [0.7, "β-ХГЧ 0,5–1,0 MoM"];
+  return [0.6, "β-ХГЧ <0,5 MoM"];
 }
 
 function lrPappa(mom?: number): [number, string] | null {
@@ -231,7 +231,7 @@ export function fmfScreening(input: FmfScreeningInput): FmfScreeningResult {
   apply("Венозный проток", lrDuctusVenosus(input.ductusVenosusAWave));
   apply("Трикуспидальный клапан", lrTricuspid(input.tricuspidRegurgitation));
   apply("ЧСС", lrFhr(input.fetalHeartRateBpm));
-  apply("бета-ХГЧ", lrHcg(input.freeBetaHcgMom));
+  apply("β-ХГЧ", lrHcg(input.freeBetaHcgMom));
   apply("PAPP-A", lrPappa(input.pappaMom));
 
   const p18 = Math.min((priorP21 / 2.5) * (p21 / priorP21), MAX_PROBABILITY);

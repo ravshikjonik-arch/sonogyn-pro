@@ -254,7 +254,7 @@ export function FmfScreening11Client() {
               </select>
             </label>
             <label className={labelCls}>
-              свободный β-hCG, MoM
+              свободный β-ХГЧ, MoM
               <input value={hcg} onChange={(e) => setHcg(e.target.value)} inputMode="decimal" placeholder="не сдан" className={inputCls} />
             </label>
             <label className={labelCls}>
